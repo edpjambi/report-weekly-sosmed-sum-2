@@ -222,6 +222,34 @@
       </div>
     </div>
 
+    <!-- Perbandingan Kinerja 11 Toko (All Stores Comparison) -->
+    <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+      <div class="p-4 border-b border-gray-200 flex flex-wrap justify-between items-center gap-2">
+        <div>
+          <h2 class="text-sm font-bold text-gray-900">Perbandingan Kinerja Antar Cabang (11 Toko Sumatera 2)</h2>
+          <p class="text-xs text-gray-500">Akumulasi Views, Reach, Followers, Net Growth & Rata-rata ER% per toko sesuai filter aktif</p>
+        </div>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs text-left">
+          <thead class="bg-pink-700 text-white uppercase">
+            <tr>
+              <th class="p-3">LOC</th>
+              <th class="p-3">Nama Cabang Toko</th>
+              <th class="p-3">Akun Utama (IG)</th>
+              <th class="p-3 text-right">Total Views</th>
+              <th class="p-3 text-right">Reach</th>
+              <th class="p-3 text-right">Followers</th>
+              <th class="p-3 text-right">Net Growth</th>
+              <th class="p-3 text-right">Avg ER %</th>
+              <th class="p-3 text-center">Skor Kesehatan</th>
+            </tr>
+          </thead>
+          <tbody id="storeComparisonBody" class="divide-y divide-gray-200"></tbody>
+        </table>
+      </div>
+    </div>
+
     <!-- Heatmap Kepatuhan Setor Mingguan (11 Toko) -->
     <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
       <div class="p-4 border-b border-gray-200 flex flex-wrap justify-between items-center gap-2">
@@ -422,6 +450,7 @@
       if (wVal) rows = rows.filter(r => r.week === wVal);
 
       currentData = rows.map(r => ({ ...r, audit: auditAccountHealth(r) }));
+      renderStoreComparison(currentData);
       renderHeatmap(wVal || getCurrentISOWeek());
       renderExecutiveSheet(currentData);
       renderDashboard(currentData);
@@ -434,12 +463,89 @@
 
     function renderExecutiveSheet(rows) {
       const box = document.getElementById("executiveDetailSheet");
-      if (rows.length !== 1) {
+      if (rows.length === 0) {
         box.classList.add("hidden");
         return;
       }
       box.classList.remove("hidden");
-      const r = rows[0];
+
+      const isSingle = rows.length === 1;
+      const r = isSingle ? rows[0] : (() => {
+        const n = rows.length;
+        const sum = (fn) => rows.reduce((a, b) => a + Number(fn(b) || 0), 0);
+        const avg = (fn) => sum(fn) / n;
+        const allContents = rows.flatMap(item => (item.contents || []).map(c => ({
+          ...c,
+          title: `[${item.loc}] ${c.title}`
+        }))).sort((a, b) => Number(b.reach || 0) - Number(a.reach || 0)).slice(0, 15);
+
+        const sVal = filterStore.value;
+        const pVal = document.getElementById("filterPlatform").value;
+        const wVal = document.getElementById("filterWeek").value || "Semua Minggu";
+        const storeLabel = sVal === "ALL" ? "GABUNGAN 11 TOKO REGIONAL SUMATERA 2" : `${sVal} — ${STORES_SUMATERA_2.find(s => s.loc === sVal)?.name || ""}`;
+
+        return {
+          loc: sVal === "ALL" ? "REGIONAL" : sVal,
+          storeName: storeLabel,
+          accountHandle: sVal === "ALL" ? "11 Akun Toko Sumatera 2" : getDefaultHandle(sVal, pVal === "ALL" ? "IG" : pVal),
+          platform: pVal === "ALL" ? "Semua Kanal (IG + TikTok + WA)" : pVal,
+          week: wVal,
+          picName: `${n} Laporan Terkonsolidasi`,
+          kpi: {
+            views: sum(x => x.kpi?.views),
+            viewsWoW: avg(x => x.kpi?.viewsWoW),
+            followerViews: sum(x => x.kpi?.followerViews),
+            nonFollowerViews: sum(x => x.kpi?.nonFollowerViews),
+            reach: sum(x => x.kpi?.reach),
+            reachWoW: avg(x => x.kpi?.reachWoW),
+            followers: sum(x => x.kpi?.followers),
+            followersWoW: avg(x => x.kpi?.followersWoW),
+            gainedFollowers: sum(x => x.kpi?.gainedFollowers),
+            lostFollowers: sum(x => x.kpi?.lostFollowers),
+            netGrowth: sum(x => x.kpi?.netGrowth),
+            profileVisits: sum(x => x.kpi?.profileVisits),
+            linkClicks: sum(x => x.kpi?.linkClicks)
+          },
+          traffic: {
+            peakTraffic: rows.map(x => x.traffic?.peakTraffic).filter(Boolean).slice(0, 3).join(" | ") || "Lihat rincian per toko",
+            dailyTrendNote: rows.map(x => x.traffic?.dailyTrendNote).filter(Boolean).slice(0, 2).join(" • ") || "Konsolidasi performa mingguan regional"
+          },
+          contentDistribution: {
+            feed: sum(x => x.contentDistribution?.feed),
+            story: sum(x => x.contentDistribution?.story),
+            reels: sum(x => x.contentDistribution?.reels),
+            live: sum(x => x.contentDistribution?.live),
+            total: sum(x => x.contentDistribution?.total),
+            topFormatNote: "Akumulasi distribusi format seluruh toko terpilih",
+            recommendation: "Optimalkan konten Reels & info event lokal di jam puncak 18.00–21.00 WIB"
+          },
+          demographics: {
+            female: avg(x => x.demographics?.female),
+            male: avg(x => x.demographics?.male),
+            age25_34: avg(x => x.demographics?.age25_34),
+            age35_44: avg(x => x.demographics?.age35_44),
+            age18_24: avg(x => x.demographics?.age18_24),
+            age45_54: avg(x => x.demographics?.age45_54),
+            ageOther: avg(x => x.demographics?.ageOther),
+            indonesia: avg(x => x.demographics?.indonesia),
+            international: avg(x => x.demographics?.international)
+          },
+          activeTime: {
+            activeDays: rows.map(x => x.activeTime?.activeDays).filter(Boolean)[0] || "Senin, Rabu, & Jumat",
+            peakHours: rows.map(x => x.activeTime?.peakHours).filter(Boolean)[0] || "18.00 – 21.00 WIB",
+            bestPostTime: rows.map(x => x.activeTime?.bestPostTime).filter(Boolean)[0] || "Pukul 18.00 WIB",
+            responseType: rows.map(x => x.activeTime?.responseType).filter(Boolean)[0] || "Info promo, event mall & loker SPG",
+            idealTone: rows.map(x => x.activeTime?.idealTone).filter(Boolean)[0] || "Hangat, informatif, ramah keluarga"
+          },
+          contents: allContents,
+          summary: {
+            keyWins: rows.map(x => x.summary?.keyWins ? `[${x.loc}] ${x.summary.keyWins}` : "").filter(Boolean).join(" | ") || "-",
+            challenges: rows.map(x => x.summary?.challenges ? `[${x.loc}] ${x.summary.challenges}` : "").filter(Boolean).join(" | ") || "-",
+            actionPlan: rows.map(x => x.summary?.actionPlan ? `[${x.loc}] ${x.summary.actionPlan}` : "").filter(Boolean).join(" | ") || "-"
+          }
+        };
+      })();
+
       const k = r.kpi || {};
       const traf = r.traffic || {};
       const dist = r.contentDistribution || {};
@@ -447,9 +553,11 @@
       const act = r.activeTime || {};
       const s = r.summary || {};
 
-      document.getElementById("sheetTitle").textContent = `LAPORAN KINERJA MEDIA SOSIAL MINGGUAN — ${r.loc} ${r.storeName}`;
-      document.getElementById("sheetSubtitle").textContent = `Akun: ${r.accountHandle || "-"} | Platform: ${r.platform} | Periode: ${r.week}`;
-      document.getElementById("sheetPic").textContent = `PIC: ${r.picName || "-"}`;
+      document.getElementById("sheetTitle").textContent = isSingle
+        ? `LAPORAN KINERJA MEDIA SOSIAL MINGGUAN — ${r.loc} ${r.storeName}`
+        : `REKAP KINERJA MEDIA SOSIAL MINGGUAN — ${r.storeName}`;
+      document.getElementById("sheetSubtitle").textContent = `Akun: ${r.accountHandle || getDefaultHandle(r.loc, r.platform) || "-"} | Platform: ${r.platform} | Periode: ${r.week}`;
+      document.getElementById("sheetPic").textContent = isSingle ? `PIC: ${r.picName || "-"}` : r.picName;
 
       const fViews = Number(k.followerViews || 0);
       const nfViews = Number(k.nonFollowerViews || 0);
@@ -528,6 +636,46 @@
       document.getElementById("sheetKeyWins").textContent = s.keyWins || "-";
       document.getElementById("sheetChallenges").textContent = s.challenges || "-";
       document.getElementById("sheetActionPlan").textContent = s.actionPlan || "-";
+    }
+
+    function renderStoreComparison(rows) {
+      const tbody = document.getElementById("storeComparisonBody");
+      tbody.innerHTML = "";
+      const storesToShow = (user && user.role === "admin")
+        ? STORES_SUMATERA_2
+        : STORES_SUMATERA_2.filter(s => user && s.loc === user.loc);
+
+      storesToShow.forEach(s => {
+        const sRows = rows.filter(r => r.loc === s.loc);
+        const views = sRows.reduce((a, b) => a + Number(b.kpi?.views || 0), 0);
+        const reach = sRows.reduce((a, b) => a + Number(b.kpi?.reach || 0), 0);
+        const followers = sRows.reduce((a, b) => a + Number(b.kpi?.followers || 0), 0);
+        const net = sRows.reduce((a, b) => a + Number(b.kpi?.netGrowth || 0), 0);
+        const avgEr = sRows.length ? (sRows.reduce((a, b) => a + Number(b.kpi?.er || 0), 0) / sRows.length).toFixed(2) : "0.00";
+        const avgScore = sRows.length ? Math.round(sRows.reduce((a, b) => a + b.audit.score, 0) / sRows.length) : null;
+
+        const scoreBadge = avgScore === null
+          ? `<span class="text-gray-400">Belum ada data</span>`
+          : avgScore >= 85
+          ? `<span class="px-2 py-0.5 rounded bg-green-100 text-green-800 font-bold">${avgScore}/100</span>`
+          : avgScore >= 60
+          ? `<span class="px-2 py-0.5 rounded bg-yellow-100 text-yellow-800 font-bold">${avgScore}/100</span>`
+          : `<span class="px-2 py-0.5 rounded bg-red-100 text-red-800 font-bold">${avgScore}/100</span>`;
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td class="p-3 font-bold">${s.loc}</td>
+          <td class="p-3 font-medium">${s.name}</td>
+          <td class="p-3 text-gray-600 font-mono">${s.ig}</td>
+          <td class="p-3 text-right font-semibold">${views.toLocaleString("id-ID")}</td>
+          <td class="p-3 text-right">${reach.toLocaleString("id-ID")}</td>
+          <td class="p-3 text-right">${followers.toLocaleString("id-ID")}</td>
+          <td class="p-3 text-right font-semibold ${net >= 0 ? "text-green-700" : "text-red-600"}">${net >= 0 ? "+" : ""}${net}</td>
+          <td class="p-3 text-right font-bold text-indigo-700">${avgEr}%</td>
+          <td class="p-3 text-center">${scoreBadge}</td>
+        `;
+        tbody.appendChild(tr);
+      });
     }
 
     function renderHeatmap(targetWeek) {

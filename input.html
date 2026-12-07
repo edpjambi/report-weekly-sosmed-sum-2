@@ -451,6 +451,7 @@
       document.getElementById("contentRows").innerHTML = "";
       document.getElementById("issueRows").innerHTML = "";
       document.getElementById("actionRows").innerHTML = "";
+      document.getElementById("accountHandle").value = getDefaultHandle(storeSelect.value, document.getElementById("platform").value);
       addContentRow(); addIssueRow(); addActionRow();
       calcAll();
       document.getElementById("autoLoadBanner").classList.add("hidden");
@@ -465,7 +466,7 @@
         const d = snap.data(), k = d.kpi || {}, c = d.community || {}, s = d.summary || {};
         const dist = d.contentDistribution || {}, demo = d.demographics || {}, act = d.activeTime || {}, traf = d.traffic || {};
 
-        document.getElementById("accountHandle").value = d.accountHandle || "";
+        document.getElementById("accountHandle").value = d.accountHandle || getDefaultHandle(loc, platform);
         document.getElementById("picName").value = d.picName || "";
         document.getElementById("followers").value = k.followers ?? "";
         document.getElementById("followersWoW").value = k.followersWoW ?? "";
@@ -534,7 +535,7 @@
       clearFormInputs();
       if (prevSnap.exists) {
         const prev = prevSnap.data();
-        document.getElementById("accountHandle").value = prev.accountHandle || "";
+        document.getElementById("accountHandle").value = prev.accountHandle || getDefaultHandle(loc, platform);
         document.getElementById("picName").value = prev.picName || "";
         document.getElementById("followers").value = prev.kpi?.followers ?? "";
         if (prev.demographics) {
