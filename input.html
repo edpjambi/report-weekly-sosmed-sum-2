@@ -4,21 +4,21 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Input Laporan Mingguan — SosmedPulse MDS</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 </head>
-<body class="bg-slate-50 text-slate-800 pb-16">
-  <header class="bg-white border-b border-slate-200 px-6 py-4 sticky top-0 z-20 flex flex-wrap justify-between items-center gap-4">
+<body class="bg-gray-50 text-gray-800 pb-16">
+  <header class="bg-white border-b border-gray-200 px-6 py-4 sticky top-0 z-20 flex flex-wrap justify-between items-center gap-4">
     <div>
-      <h1 class="font-bold text-lg text-slate-900">Form Input Laporan Mingguan Sosmed</h1>
+      <h1 class="font-bold text-lg text-gray-900">Form Input Laporan Mingguan Sosmed</h1>
       <p id="storeBadge" class="text-xs text-red-600 font-semibold"></p>
     </div>
-    <div class="flex gap-3">
-      <a href="dashboard.html" class="px-3.5 py-2 text-xs font-medium bg-slate-100 rounded-lg hover:bg-slate-200">Lihat Dashboard & Download Excel</a>
-      <button onclick="logoutUser()" class="px-3.5 py-2 text-xs font-medium text-red-600 border border-red-200 rounded-lg">Keluar</button>
-      <button type="button" onclick="document.getElementById('pwdModal').classList.remove('hidden')" class="px-3.5 py-2 text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200 rounded-lg hover:bg-amber-100">Ubah Password</button>
+    <div class="flex flex-wrap gap-2">
+      <a href="dashboard.html" class="px-3.5 py-2 text-xs font-medium bg-gray-100 rounded-lg hover:bg-gray-200">Lihat Dashboard & Download Excel</a>
+      <button type="button" onclick="document.getElementById('pwdModal').classList.remove('hidden')" class="px-3.5 py-2 text-xs font-medium bg-yellow-50 text-yellow-800 border border-yellow-300 rounded-lg hover:bg-yellow-100">Ubah Password</button>
+      <button type="button" onclick="logoutUser()" class="px-3.5 py-2 text-xs font-medium text-red-600 border border-red-200 rounded-lg hover:bg-red-50">Keluar</button>
     </div>
   </header>
 
@@ -30,14 +30,14 @@
     </div>
 
     <form id="reportForm" class="space-y-6">
-      <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm grid grid-cols-1 sm:grid-cols-4 gap-4">
+      <div class="bg-white rounded-xl border border-gray-200 p-5 shadow-sm grid grid-cols-1 sm:grid-cols-4 gap-4">
         <div>
           <label class="block text-xs font-semibold mb-1">Cabang Toko</label>
-          <select id="storeSelect" onchange="autoLoadReport()" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs bg-slate-100"></select>
+          <select id="storeSelect" onchange="autoLoadReport()" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-xs bg-gray-100"></select>
         </div>
         <div>
           <label class="block text-xs font-semibold mb-1">Platform Media Sosial</label>
-          <select id="platform" onchange="autoLoadReport()" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs bg-white">
+          <select id="platform" onchange="autoLoadReport()" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-xs bg-white">
             <option value="IG">Instagram (IG)</option>
             <option value="TIKTOK">TikTok</option>
             <option value="WA">WhatsApp Business (WA)</option>
@@ -45,82 +45,82 @@
         </div>
         <div>
           <label class="block text-xs font-semibold mb-1">Periode Minggu (Week)</label>
-          <input type="week" id="weekInput" onchange="autoLoadReport()" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs">
+          <input type="week" id="weekInput" onchange="autoLoadReport()" required class="w-full border border-gray-300 rounded-lg px-3 py-2 text-xs">
         </div>
         <div>
           <label class="block text-xs font-semibold mb-1">Nama PIC / Admin Toko</label>
-          <input type="text" id="picName" required placeholder="Contoh: iis, elvira, rachman" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs">
+          <input type="text" id="picName" required placeholder="Contoh: iis, elvira, rachman" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-xs">
         </div>
       </div>
 
-      <div class="flex flex-wrap gap-2 border-b border-slate-200 pb-2">
+      <div class="flex flex-wrap gap-2 border-b border-gray-200 pb-2">
         <button type="button" onclick="showTab(1)" id="tabBtn1" class="px-4 py-2 text-xs font-bold rounded-lg bg-red-600 text-white">1. KPI Utama & Ringkasan</button>
-        <button type="button" onclick="showTab(2)" id="tabBtn2" class="px-4 py-2 text-xs font-semibold rounded-lg bg-white border text-slate-600">2. Performa Unggahan Konten</button>
-        <button type="button" onclick="showTab(3)" id="tabBtn3" class="px-4 py-2 text-xs font-semibold rounded-lg bg-white border text-slate-600">3. Komunitas, SLA & Keluhan</button>
-        <button type="button" onclick="showTab(4)" id="tabBtn4" class="px-4 py-2 text-xs font-semibold rounded-lg bg-white border text-slate-600">4. Kesehatan Akun & Rencana Aksi</button>
+        <button type="button" onclick="showTab(2)" id="tabBtn2" class="px-4 py-2 text-xs font-semibold rounded-lg bg-white border text-gray-600">2. Performa Unggahan Konten</button>
+        <button type="button" onclick="showTab(3)" id="tabBtn3" class="px-4 py-2 text-xs font-semibold rounded-lg bg-white border text-gray-600">3. Komunitas, SLA & Keluhan</button>
+        <button type="button" onclick="showTab(4)" id="tabBtn4" class="px-4 py-2 text-xs font-semibold rounded-lg bg-white border text-gray-600">4. Kesehatan Akun & Rencana Aksi</button>
       </div>
 
-      <section id="tab1" class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm space-y-6">
-        <h2 class="text-sm font-bold text-slate-900 border-b pb-2">Metrik Kunci Mingguan (Otomatis Menghitung Pertumbuhan & ER%)</h2>
+      <section id="tab1" class="bg-white rounded-xl border border-gray-200 p-6 shadow-sm space-y-6">
+        <h2 class="text-sm font-bold text-gray-900 border-b pb-2">Metrik Kunci Mingguan (Otomatis Menghitung Pertumbuhan & ER%)</h2>
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
           <div>
-            <label class="block font-semibold text-slate-600 mb-1">Total Pengikut / Kontak</label>
+            <label class="block font-semibold text-gray-600 mb-1">Total Pengikut / Kontak</label>
             <input type="number" id="followers" required class="w-full border rounded-lg px-3 py-2" placeholder="8717">
           </div>
           <div>
-            <label class="block font-semibold text-slate-600 mb-1">Pengikut Baru (+)</label>
+            <label class="block font-semibold text-gray-600 mb-1">Pengikut Baru (+)</label>
             <input type="number" id="gainedFollowers" oninput="calcKPI()" class="w-full border rounded-lg px-3 py-2" placeholder="22">
           </div>
           <div>
-            <label class="block font-semibold text-slate-600 mb-1">Batal Mengikuti (-)</label>
+            <label class="block font-semibold text-gray-600 mb-1">Batal Mengikuti (-)</label>
             <input type="number" id="lostFollowers" oninput="calcKPI()" class="w-full border rounded-lg px-3 py-2" placeholder="17">
           </div>
           <div>
-            <label class="block font-semibold text-emerald-700 mb-1">Pertumbuhan Bersih (Otomatis)</label>
-            <input type="number" id="netGrowth" readonly class="w-full border rounded-lg px-3 py-2 bg-slate-100 font-bold" value="0">
+            <label class="block font-semibold text-green-700 mb-1">Pertumbuhan Bersih (Otomatis)</label>
+            <input type="number" id="netGrowth" readonly class="w-full border rounded-lg px-3 py-2 bg-gray-100 font-bold" value="0">
           </div>
           <div>
-            <label class="block font-semibold text-slate-600 mb-1">Jangkauan Akun (Reach)</label>
+            <label class="block font-semibold text-gray-600 mb-1">Jangkauan Akun (Reach)</label>
             <input type="number" id="reach" oninput="calcKPI()" required class="w-full border rounded-lg px-3 py-2" placeholder="3809">
           </div>
           <div>
-            <label class="block font-semibold text-slate-600 mb-1">Total Tayangan (Views)</label>
+            <label class="block font-semibold text-gray-600 mb-1">Total Tayangan (Views)</label>
             <input type="number" id="views" required class="w-full border rounded-lg px-3 py-2" placeholder="18523">
           </div>
           <div>
-            <label class="block font-semibold text-slate-600 mb-1">Kunjungan Profil (Profile Visits)</label>
+            <label class="block font-semibold text-gray-600 mb-1">Kunjungan Profil (Profile Visits)</label>
             <input type="number" id="profileVisits" class="w-full border rounded-lg px-3 py-2" placeholder="520">
           </div>
           <div>
-            <label class="block font-semibold text-slate-600 mb-1">Klik Tautan Bio / WA</label>
+            <label class="block font-semibold text-gray-600 mb-1">Klik Tautan Bio / WA</label>
             <input type="number" id="linkClicks" class="w-full border rounded-lg px-3 py-2" placeholder="48">
           </div>
           <div>
-            <label class="block font-semibold text-slate-600 mb-1">Total Interaksi / Chat</label>
+            <label class="block font-semibold text-gray-600 mb-1">Total Interaksi / Chat</label>
             <input type="number" id="engagement" oninput="calcKPI()" required class="w-full border rounded-lg px-3 py-2" placeholder="83">
           </div>
           <div>
-            <label class="block font-semibold text-slate-600 mb-1">Total Simpanan (Saves)</label>
+            <label class="block font-semibold text-gray-600 mb-1">Total Simpanan (Saves)</label>
             <input type="number" id="saves" class="w-full border rounded-lg px-3 py-2" placeholder="0">
           </div>
           <div>
-            <label class="block font-semibold text-slate-600 mb-1">Total Bagikan (Shares)</label>
+            <label class="block font-semibold text-gray-600 mb-1">Total Bagikan (Shares)</label>
             <input type="number" id="shares" class="w-full border rounded-lg px-3 py-2" placeholder="53">
           </div>
           <div>
             <label class="block font-semibold text-indigo-700 mb-1">Engagement Rate % (Otomatis)</label>
-            <input type="text" id="er" readonly class="w-full border rounded-lg px-3 py-2 bg-slate-100 font-bold" value="0.00">
+            <input type="text" id="er" readonly class="w-full border rounded-lg px-3 py-2 bg-gray-100 font-bold" value="0.00">
           </div>
         </div>
 
-        <h2 class="text-sm font-bold text-slate-900 border-b pb-2 pt-2">Ringkasan Eksekutif (Executive Summary)</h2>
+        <h2 class="text-sm font-bold text-gray-900 border-b pb-2 pt-2">Ringkasan Eksekutif (Executive Summary)</h2>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
           <div>
-            <label class="block font-bold text-emerald-700 mb-1">Pencapaian Utama (Key Wins)</label>
+            <label class="block font-bold text-green-700 mb-1">Pencapaian Utama (Key Wins)</label>
             <textarea id="keyWins" rows="4" class="w-full border rounded-lg p-2.5" placeholder="• Pemirsa naik +34,7%..."></textarea>
           </div>
           <div>
-            <label class="block font-bold text-amber-700 mb-1">Tantangan & Evaluasi</label>
+            <label class="block font-bold text-yellow-700 mb-1">Tantangan & Evaluasi</label>
             <textarea id="challenges" rows="4" class="w-full border rounded-lg p-2.5" placeholder="• Tayangan non-pengikut turun..."></textarea>
           </div>
           <div>
@@ -130,17 +130,17 @@
         </div>
       </section>
 
-      <section id="tab2" class="hidden bg-white rounded-xl border border-slate-200 p-6 shadow-sm space-y-4">
+      <section id="tab2" class="hidden bg-white rounded-xl border border-gray-200 p-6 shadow-sm space-y-4">
         <div class="flex justify-between items-center">
           <div>
-            <h2 class="text-sm font-bold text-slate-900">Rekap Performa Unggahan Konten Mingguan</h2>
-            <p class="text-xs text-slate-500">Input setiap konten yang terbit pada minggu ini (Reels, Story, Feed, atau TikTok).</p>
+            <h2 class="text-sm font-bold text-gray-900">Rekap Performa Unggahan Konten Mingguan</h2>
+            <p class="text-xs text-gray-500">Input setiap konten yang terbit pada minggu ini (Reels, Story, Feed, atau TikTok).</p>
           </div>
           <button type="button" onclick="addContentRow()" class="bg-indigo-600 text-white text-xs font-semibold px-3 py-2 rounded-lg">+ Tambah Konten</button>
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-xs text-left border">
-            <thead class="bg-slate-100 text-slate-600">
+            <thead class="bg-gray-100 text-gray-600">
               <tr>
                 <th class="p-2">Tanggal</th>
                 <th class="p-2">Judul / Topik Konten</th>
@@ -159,8 +159,8 @@
         </div>
       </section>
 
-      <section id="tab3" class="hidden bg-white rounded-xl border border-slate-200 p-6 shadow-sm space-y-6">
-        <h2 class="text-sm font-bold text-slate-900 border-b pb-2">Ringkasan Interaksi & SLA Respons Admin</h2>
+      <section id="tab3" class="hidden bg-white rounded-xl border border-gray-200 p-6 shadow-sm space-y-6">
+        <h2 class="text-sm font-bold text-gray-900 border-b pb-2">Ringkasan Interaksi & SLA Respons Admin</h2>
         <div class="grid grid-cols-2 sm:grid-cols-5 gap-4 text-xs">
           <div>
             <label class="block font-semibold mb-1">Total Chat / DM Masuk</label>
@@ -171,11 +171,11 @@
             <input type="number" id="slaMinutes" required class="w-full border rounded-lg px-3 py-2" value="15">
           </div>
           <div>
-            <label class="block font-semibold text-emerald-700 mb-1">Sentimen Positif</label>
+            <label class="block font-semibold text-green-700 mb-1">Sentimen Positif</label>
             <input type="number" id="sentPos" class="w-full border rounded-lg px-3 py-2" placeholder="404">
           </div>
           <div>
-            <label class="block font-semibold text-slate-600 mb-1">Sentimen Netral</label>
+            <label class="block font-semibold text-gray-600 mb-1">Sentimen Netral</label>
             <input type="number" id="sentNeu" class="w-full border rounded-lg px-3 py-2" placeholder="66">
           </div>
           <div>
@@ -185,12 +185,12 @@
         </div>
 
         <div class="flex justify-between items-center pt-2">
-          <h3 class="text-sm font-bold text-slate-900">Log Pertanyaan Populer & Keluhan Pelanggan</h3>
+          <h3 class="text-sm font-bold text-gray-900">Log Pertanyaan Populer & Keluhan Pelanggan</h3>
           <button type="button" onclick="addIssueRow()" class="bg-indigo-600 text-white text-xs font-semibold px-3 py-2 rounded-lg">+ Tambah Log Isu</button>
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-xs text-left border">
-            <thead class="bg-slate-100 text-slate-600">
+            <thead class="bg-gray-100 text-gray-600">
               <tr>
                 <th class="p-2">Kategori Isu</th>
                 <th class="p-2">Pertanyaan / Keluhan Pelanggan</th>
@@ -205,7 +205,7 @@
         </div>
       </section>
 
-      <section id="tab4" class="hidden bg-white rounded-xl border border-slate-200 p-6 shadow-sm space-y-6">
+      <section id="tab4" class="hidden bg-white rounded-xl border border-gray-200 p-6 shadow-sm space-y-6">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
           <div>
             <label class="block font-bold mb-1">Status Kesehatan Akun Saat Ini</label>
@@ -222,12 +222,12 @@
         </div>
 
         <div class="flex justify-between items-center pt-2">
-          <h3 class="text-sm font-bold text-slate-900">Matriks Rencana Aksi Minggu Depan</h3>
+          <h3 class="text-sm font-bold text-gray-900">Matriks Rencana Aksi Minggu Depan</h3>
           <button type="button" onclick="addActionRow()" class="bg-indigo-600 text-white text-xs font-semibold px-3 py-2 rounded-lg">+ Tambah Rencana Aksi</button>
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-xs text-left border">
-            <thead class="bg-slate-100 text-slate-600">
+            <thead class="bg-gray-100 text-gray-600">
               <tr>
                 <th class="p-2">Kategori Kerja</th>
                 <th class="p-2">Rencana Aksi / Tugas Spesifik</th>
@@ -251,6 +251,27 @@
     </form>
   </main>
 
+  <!-- Modal Ubah Password Mandiri -->
+  <div id="pwdModal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 space-y-4 shadow-xl">
+      <div class="flex justify-between items-center border-b pb-2">
+        <h3 class="font-bold text-sm text-gray-900">Ubah Password Akun Toko</h3>
+        <button type="button" onclick="document.getElementById('pwdModal').classList.add('hidden')" class="text-gray-400 font-bold">✕</button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block font-semibold mb-1">Password Lama</label>
+          <input type="password" id="oldPwd" class="w-full border rounded-lg px-3 py-2" placeholder="Masukkan sandi saat ini">
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">Password Baru (Min. 6 Karakter)</label>
+          <input type="password" id="newPwdSelf" class="w-full border rounded-lg px-3 py-2" placeholder="Masukkan sandi baru">
+        </div>
+      </div>
+      <button type="button" onclick="changeOwnPassword()" class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-2.5 rounded-lg text-xs">Simpan Password Baru</button>
+    </div>
+  </div>
+
   <script src="config.js"></script>
   <script>
     const user = getSessionUser();
@@ -264,6 +285,7 @@
         storeSelect.appendChild(opt);
       }
     });
+    if (user.role !== "admin") storeSelect.disabled = true;
     document.getElementById("storeBadge").textContent = `Login sebagai: ${user.storeName} (${user.loc})`;
 
     function getCurrentISOWeek() {
@@ -292,7 +314,7 @@
         document.getElementById("tab" + i).classList.toggle("hidden", i !== num);
         document.getElementById("tabBtn" + i).className = i === num
           ? "px-4 py-2 text-xs font-bold rounded-lg bg-red-600 text-white"
-          : "px-4 py-2 text-xs font-semibold rounded-lg bg-white border text-slate-600";
+          : "px-4 py-2 text-xs font-semibold rounded-lg bg-white border text-gray-600";
       });
     }
 
@@ -435,12 +457,11 @@
           document.getElementById("actionRows").innerHTML = "";
           (d.actions && d.actions.length ? d.actions : [{}]).forEach(item => addActionRow(item));
 
-          banner.className = "rounded-xl p-3.5 text-xs font-medium flex items-center justify-between border bg-emerald-50 border-emerald-200 text-emerald-800";
+          banner.className = "rounded-xl p-3.5 text-xs font-medium flex items-center justify-between border bg-green-50 border-green-200 text-green-800";
           bannerText.textContent = `✓ Data tersimpan untuk ${week} (${platform}) ditemukan & dimuat otomatis. Anda dapat langsung mengedit dan menyimpan ulang.`;
           return;
         }
 
-        // Cek minggu sebelumnya jika minggu berjalan kosong
         const prevWeek = getPreviousISOWeek(week);
         const prevSnap = await db.collection("weekly_reports").doc(`${loc}_${prevWeek}_${platform}`).get();
         clearFormInputs();
@@ -455,7 +476,7 @@
             document.getElementById("actionRows").innerHTML = "";
             prev.actions.forEach(a => addActionRow(a));
           }
-          banner.className = "rounded-xl p-3.5 text-xs font-medium flex items-center justify-between border bg-amber-50 border-amber-200 text-amber-900";
+          banner.className = "rounded-xl p-3.5 text-xs font-medium flex items-center justify-between border bg-yellow-50 border-yellow-200 text-yellow-900";
           bannerText.textContent = `ℹ Minggu ${week} belum diisi. Nama PIC, Followers terakhir & Rencana Aksi disalin otomatis dari minggu ${prevWeek}.`;
         }
       } catch (err) {
@@ -464,6 +485,25 @@
     }
 
     autoLoadReport();
+
+    async function changeOwnPassword() {
+      const oldPwd = document.getElementById("oldPwd").value;
+      const newPwd = document.getElementById("newPwdSelf").value;
+      const currentUser = auth.currentUser;
+      if (!currentUser) return alert("Sesi login tidak ditemukan, silakan login ulang.");
+      if (!oldPwd || newPwd.length < 6) return alert("Isi password lama dan password baru minimal 6 karakter.");
+      try {
+        const cred = firebase.auth.EmailAuthProvider.credential(currentUser.email, oldPwd);
+        await currentUser.reauthenticateWithCredential(cred);
+        await currentUser.updatePassword(newPwd);
+        alert("Password Anda berhasil diperbarui! Gunakan sandi baru saat login berikutnya.");
+        document.getElementById("oldPwd").value = "";
+        document.getElementById("newPwdSelf").value = "";
+        document.getElementById("pwdModal").classList.add("hidden");
+      } catch (err) {
+        alert("Gagal mengubah password: " + err.message);
+      }
+    }
 
     document.getElementById("reportForm").addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -545,46 +585,6 @@
       await db.collection("weekly_reports").doc(docId).set(payload, { merge: true });
       alert(`Laporan lengkap ${storeObj.name} (${platform} - ${week}) berhasil disimpan!`);
     });
-    <!-- Modal Ubah Password Mandiri -->
-  <div id="pwdModal" class="hidden fixed inset-0 bg-slate-900/50 z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-sm w-full p-6 space-y-4 shadow-xl">
-      <div class="flex justify-between items-center border-b pb-2">
-        <h3 class="font-bold text-sm text-slate-900">Ubah Password Akun Toko</h3>
-        <button type="button" onclick="document.getElementById('pwdModal').classList.add('hidden')" class="text-slate-400 font-bold">✕</button>
-      </div>
-      <div class="space-y-3 text-xs">
-        <div>
-          <label class="block font-semibold mb-1">Password Lama</label>
-          <input type="password" id="oldPwd" class="w-full border rounded-lg px-3 py-2" placeholder="Masukkan sandi saat ini">
-        </div>
-        <div>
-          <label class="block font-semibold mb-1">Password Baru (Min. 6 Karakter)</label>
-          <input type="password" id="newPwdSelf" class="w-full border rounded-lg px-3 py-2" placeholder="Masukkan sandi baru">
-        </div>
-      </div>
-      <button type="button" onclick="changeOwnPassword()" class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-2.5 rounded-lg text-xs">Simpan Password Baru</button>
-    </div>
-  </div>
-
-  <script>
-    async function changeOwnPassword() {
-      const oldPwd = document.getElementById("oldPwd").value;
-      const newPwd = document.getElementById("newPwdSelf").value;
-      const currentUser = auth.currentUser;
-      if (!currentUser) return alert("Sesi login tidak ditemukan, silakan login ulang.");
-      if (!oldPwd || newPwd.length < 6) return alert("Isi password lama dan password baru minimal 6 karakter.");
-      try {
-        const cred = firebase.auth.EmailAuthProvider.credential(currentUser.email, oldPwd);
-        await currentUser.reauthenticateWithCredential(cred);
-        await currentUser.updatePassword(newPwd);
-        alert("Password Anda berhasil diperbarui! Gunakan sandi baru saat login berikutnya.");
-        document.getElementById("oldPwd").value = "";
-        document.getElementById("newPwdSelf").value = "";
-        document.getElementById("pwdModal").classList.add("hidden");
-      } catch (err) {
-        alert("Gagal mengubah password: " + err.message);
-      }
-    }
   </script>
 </body>
 </html>
