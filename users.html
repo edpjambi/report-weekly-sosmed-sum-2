@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manajemen Akun 11 Toko — SosmedPulse MDS</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 pb-16">
+  <header class="bg-white border-b border-slate-200 px-6 py-4 sticky top-0 z-20 flex flex-wrap justify-between items-center gap-4">
+    <div>
+      <h1 class="font-bold text-lg text-slate-900">Manajemen Akun Admin & 11 Toko</h1>
+      <p class="text-xs text-slate-500">Regional Sumatera 2 — Aktivasi & Kelola Hak Akses Cabang tanpa keluar dari sesi Admin</p>
+    </div>
+    <div class="flex gap-2">
+      <a href="dashboard.html" class="px-3.5 py-2 text-xs font-semibold bg-slate-800 text-white rounded-lg hover:bg-slate-900">Kembali ke Dashboard</a>
+      <button onclick="logoutUser()" class="px-3.5 py-2 text-xs font-medium text-red-600 border border-red-200 rounded-lg">Keluar</button>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto p-6 space-y-6">
+    <!-- Panduan & Aktivasi Massal 11 Toko -->
+    <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 text-xs text-amber-900 space-y-1">
+      <p><strong>Panduan Aktivasi Cepat 11 Toko (LOC 300–445):</strong></p>
+      <p>Gunakan password standar di bawah untuk mendaftarkan email resmi cabang (<code>[LOC]@mds-sumatera2.id</code>) ke Firebase Authentication & Firestore secara otomatis.</p>
+    </div>
+
+    <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex flex-wrap gap-4 items-end">
+      <div class="flex-1 min-w-[220px]">
+        <label class="block text-xs font-bold mb-1">Password Default Akun Toko (Min. 6 Karakter)</label>
+        <input type="text" id="defaultPass" value="MdsSum2@2026" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs font-mono">
+      </div>
+      <button onclick="provisionAllStores()" id="btnBulk" class="bg-red-600 hover:bg-red-700 text-white font-bold px-5 py-2.5 rounded-lg text-xs shadow-sm">
+        Aktifkan Sekaligus Semua 11 Toko
+      </button>
+    </div>
+
+    <!-- Form Tambah Akun Kustom (Admin HO tambahan / Email khusus) -->
+    <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-4">
+      <h2 class="text-sm font-bold text-slate-900 border-b pb-2">Daftarkan Akun Login Kustom / Admin Tambahan</h2>
+      <form id="customUserForm" class="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end text-xs">
+        <div>
+          <label class="block font-semibold mb-1">Cabang / Peran</label>
+          <select id="customUnit" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white">
+            <option value="ADMIN">ADMIN PUSAT / HO</option>
+          </select>
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">Email Login</label>
+          <input type="email" id="customEmail" required placeholder="nama@mds-sumatera2.id" class="w-full border border-slate-300 rounded-lg px-3 py-2">
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">Password (Min. 6 Karakter)</label>
+          <input type="text" id="customPass" required minlength="6" placeholder="Min. 6 karakter" class="w-full border border-slate-300 rounded-lg px-3 py-2">
+        </div>
+        <button type="submit" id="btnCustomCreate" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-4 rounded-lg">
+          + Buat Akun
+        </button>
+      </form>
+    </div>
+
+    <!-- Tabel 11 Toko Standar -->
+    <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="p-4 border-b border-slate-200 flex justify-between items-center">
+        <h2 class="text-sm font-bold text-slate-900">Daftar Standar 11 Toko Regional Sumatera 2</h2>
+        <span class="text-xs text-slate-500">Format Login: [LOC]@mds-sumatera2.id</span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs text-left">
+          <thead class="bg-slate-100 text-slate-600">
+            <tr>
+              <th class="p-3">LOC</th>
+              <th class="p-3">Nama Cabang Toko</th>
+              <th class="p-3">Email Login</th>
+              <th class="p-3">Status Database</th>
+              <th class="p-3 text-right">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="storeUserList" class="divide-y"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Daftar Akun Aktif di Firestore -->
+    <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="p-4 border-b border-slate-200 flex justify-between items-center">
+        <h2 class="text-sm font-bold text-slate-900">Semua Akun Tercatat di Database (Firestore)</h2>
+        <button onclick="loadRegisteredUsers()" class="text-xs text-indigo-600 font-semibold hover:underline">Muat Ulang</button>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs text-left">
+          <thead class="bg-slate-100 text-slate-600">
+            <tr>
+              <th class="p-3">LOC</th>
+              <th class="p-3">Nama Toko / Unit</th>
+              <th class="p-3">Email Login</th>
+              <th class="p-3">Role</th>
+              <th class="p-3 text-right">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="registeredUsersBody" class="divide-y"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <script src="config.js"></script>
+  <script>
+    const user = getSessionUser();
+    if (!user || user.role !== "admin") {
+      window.location.href = "input.html";
+    }
+
+    // Secondary Firebase App agar pembuatan user tidak me-logout sesi Admin HO saat ini
+    const secondaryApp = firebase.initializeApp(firebaseConfig, "SecondaryApp");
+    const secondaryAuth = secondaryApp.auth();
+
+    const customUnit = document.getElementById("customUnit");
+    const tbody = document.getElementById("storeUserList");
+
+    STORES_SUMATERA_2.forEach(s => {
+      // Isi dropdown form kustom
+      const opt = document.createElement("option");
+      opt.value = s.loc;
+      opt.textContent = `${s.loc} — ${s.name}`;
+      customUnit.appendChild(opt);
+
+      // Isi tabel standar 11 toko
+      const email = `${s.loc.toLowerCase()}@mds-sumatera2.id`;
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td class="p-3 font-bold">${s.loc}</td>
+        <td class="p-3">${s.name}</td>
+        <td class="p-3 font-mono text-slate-600">${email}</td>
+        <td class="p-3" id="stat_${s.loc}"><span class="text-slate-400">Belum dicek</span></td>
+        <td class="p-3 text-right">
+          <button onclick="createStoreUser('${s.loc}', '${s.name}')" class="px-3 py-1.5 bg-indigo-600 text-white rounded-lg font-semibold hover:bg-indigo-700">Aktifkan Akun</button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    async function createStoreUser(loc, name) {
+      const email = `${loc.toLowerCase()}@mds-sumatera2.id`;
+      const pass = document.getElementById("defaultPass").value.trim();
+      const statEl = document.getElementById(`stat_${loc}`);
+
+      if (pass.length < 6) {
+        alert("Password minimal 6 karakter.");
+        return;
+      }
+
+      statEl.innerHTML = `<span class="text-amber-600 font-semibold">Memproses...</span>`;
+
+      try {
+        const cred = await secondaryAuth.createUserWithEmailAndPassword(email, pass);
+        await db.collection("users").doc(cred.user.uid).set({
+          email,
+          loc,
+          storeName: name,
+          role: "store",
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        await secondaryAuth.signOut();
+        statEl.innerHTML = `<span class="text-emerald-600 font-bold">✓ Aktif</span>`;
+        loadRegisteredUsers();
+      } catch (err) {
+        if (err.code === "auth/email-already-in-use") {
+          statEl.innerHTML = `<span class="text-emerald-600 font-bold">✓ Sudah Terdaftar</span>`;
+        } else {
+          statEl.innerHTML = `<span class="text-red-600 font-semibold">${err.message}</span>`;
+        }
+      }
+    }
+
+    async function provisionAllStores() {
+      const btn = document.getElementById("btnBulk");
+      btn.disabled = true;
+      btn.textContent = "Mengaktifkan 11 Toko...";
+      for (const s of STORES_SUMATERA_2) {
+        await createStoreUser(s.loc, s.name);
+      }
+      btn.disabled = false;
+      btn.textContent = "Aktifkan Sekaligus Semua 11 Toko";
+      alert("Proses aktivasi akun 11 toko selesai.");
+    }
+
+    document.getElementById("customUserForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const unitVal = customUnit.value;
+      const email = document.getElementById("customEmail").value.trim().toLowerCase();
+      const pass = document.getElementById("customPass").value.trim();
+      const btn = document.getElementById("btnCustomCreate");
+
+      const storeObj = STORES_SUMATERA_2.find(s => s.loc === unitVal);
+      const role = unitVal === "ADMIN" ? "admin" : "store";
+      const loc = unitVal === "ADMIN" ? "ALL" : storeObj.loc;
+      const storeName = unitVal === "ADMIN" ? "Admin HO Sumatera 2" : storeObj.name;
+
+      btn.disabled = true;
+      btn.textContent = "Menyimpan...";
+      try {
+        const cred = await secondaryAuth.createUserWithEmailAndPassword(email, pass);
+        await db.collection("users").doc(cred.user.uid).set({
+          email,
+          loc,
+          storeName,
+          role,
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        await secondaryAuth.signOut();
+        document.getElementById("customUserForm").reset();
+        alert(`Akun ${email} (${storeName}) berhasil dibuat.`);
+        loadRegisteredUsers();
+      } catch (err) {
+        alert("Gagal membuat akun: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "+ Buat Akun";
+      }
+    });
+
+    async function loadRegisteredUsers() {
+      const snap = await db.collection("users").get();
+      const regBody = document.getElementById("registeredUsersBody");
+      regBody.innerHTML = "";
+
+      if (snap.empty) {
+        regBody.innerHTML = `<tr><td colspan="5" class="p-4 text-center text-slate-400">Belum ada data akun di koleksi users Firestore.</td></tr>`;
+        return;
+      }
+
+      snap.forEach(doc => {
+        const u = doc.data();
+        if (u.loc && document.getElementById(`stat_${u.loc}`)) {
+          document.getElementById(`stat_${u.loc}`).innerHTML = `<span class="text-emerald-600 font-bold">✓ Aktif</span>`;
+        }
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td class="p-3 font-bold">${u.loc || "-"}</td>
+          <td class="p-3">${u.storeName || "-"}</td>
+          <td class="p-3 font-mono text-slate-600">${u.email}</td>
+          <td class="p-3"><span class="px-2 py-0.5 rounded font-bold ${u.role === "admin" ? "bg-red-100 text-red-700" : "bg-slate-100 text-slate-700"}">${(u.role || "store").toUpperCase()}</span></td>
+          <td class="p-3 text-right">
+            <button onclick="deleteUserRecord('${doc.id}', '${u.email}')" class="text-red-600 hover:underline font-semibold">Hapus Catatan</button>
+          </td>
+        `;
+        regBody.appendChild(tr);
+      });
+    }
+
+    async function deleteUserRecord(uid, email) {
+      if (!confirm(`Hapus catatan database untuk ${email}? (Catatan: untuk menghapus akses login permanen, hapus juga dari Firebase Console -> Authentication)`)) return;
+      await db.collection("users").doc(uid).delete();
+      loadRegisteredUsers();
+    }
+
+    loadRegisteredUsers();
+  </script>
+</body>
+</html>
