@@ -16,7 +16,7 @@ const STORES_SUMATERA_2 = [
 // Konfigurasi Firebase Project: report-weekly-sosmed-sum-2
 const firebaseConfig = {
   apiKey: "AIzaSyBOEivfVdWJwLOrVUaFz-EKb6wLANp3R6Q",
-  authDomain: "https://firebaseapp.com",
+  authDomain: "report-weekly-sosmed-sum-2.firebaseapp.com",
   projectId: "report-weekly-sosmed-sum-2",
   storageBucket: "report-weekly-sosmed-sum-2.firebasestorage.app",
   messagingSenderId: "60455307380",
