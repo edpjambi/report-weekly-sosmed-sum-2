@@ -18,6 +18,7 @@
     <div class="flex gap-3">
       <a href="dashboard.html" class="px-3.5 py-2 text-xs font-medium bg-slate-100 rounded-lg hover:bg-slate-200">Lihat Dashboard & Download Excel</a>
       <button onclick="logoutUser()" class="px-3.5 py-2 text-xs font-medium text-red-600 border border-red-200 rounded-lg">Keluar</button>
+      <button type="button" onclick="document.getElementById('pwdModal').classList.remove('hidden')" class="px-3.5 py-2 text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200 rounded-lg hover:bg-amber-100">Ubah Password</button>
     </div>
   </header>
 
@@ -544,6 +545,46 @@
       await db.collection("weekly_reports").doc(docId).set(payload, { merge: true });
       alert(`Laporan lengkap ${storeObj.name} (${platform} - ${week}) berhasil disimpan!`);
     });
+    <!-- Modal Ubah Password Mandiri -->
+  <div id="pwdModal" class="hidden fixed inset-0 bg-slate-900/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 space-y-4 shadow-xl">
+      <div class="flex justify-between items-center border-b pb-2">
+        <h3 class="font-bold text-sm text-slate-900">Ubah Password Akun Toko</h3>
+        <button type="button" onclick="document.getElementById('pwdModal').classList.add('hidden')" class="text-slate-400 font-bold">✕</button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block font-semibold mb-1">Password Lama</label>
+          <input type="password" id="oldPwd" class="w-full border rounded-lg px-3 py-2" placeholder="Masukkan sandi saat ini">
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">Password Baru (Min. 6 Karakter)</label>
+          <input type="password" id="newPwdSelf" class="w-full border rounded-lg px-3 py-2" placeholder="Masukkan sandi baru">
+        </div>
+      </div>
+      <button type="button" onclick="changeOwnPassword()" class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-2.5 rounded-lg text-xs">Simpan Password Baru</button>
+    </div>
+  </div>
+
+  <script>
+    async function changeOwnPassword() {
+      const oldPwd = document.getElementById("oldPwd").value;
+      const newPwd = document.getElementById("newPwdSelf").value;
+      const currentUser = auth.currentUser;
+      if (!currentUser) return alert("Sesi login tidak ditemukan, silakan login ulang.");
+      if (!oldPwd || newPwd.length < 6) return alert("Isi password lama dan password baru minimal 6 karakter.");
+      try {
+        const cred = firebase.auth.EmailAuthProvider.credential(currentUser.email, oldPwd);
+        await currentUser.reauthenticateWithCredential(cred);
+        await currentUser.updatePassword(newPwd);
+        alert("Password Anda berhasil diperbarui! Gunakan sandi baru saat login berikutnya.");
+        document.getElementById("oldPwd").value = "";
+        document.getElementById("newPwdSelf").value = "";
+        document.getElementById("pwdModal").classList.add("hidden");
+      } catch (err) {
+        alert("Gagal mengubah password: " + err.message);
+      }
+    }
   </script>
 </body>
 </html>
