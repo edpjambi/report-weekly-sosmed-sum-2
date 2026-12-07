@@ -15,12 +15,13 @@ const STORES_SUMATERA_2 = [
 
 // Ganti dengan konfigurasi dari Firebase Console Anda
 const firebaseConfig = {
-  apiKey: "API_KEY_ANDA",
-  authDomain: "PROJECT_ID.firebaseapp.com",
-  projectId: "PROJECT_ID",
-  storageBucket: "PROJECT_ID.appspot.com",
-  messagingSenderId: "SENDER_ID",
-  appId: "APP_ID"
+apiKey: "AIzaSyBOEivfVdWJwLOrVUaFz-EKb6wLANp3R6Q",
+  authDomain: "report-weekly-sosmed-sum-2.firebaseapp.com",
+  projectId: "report-weekly-sosmed-sum-2",
+  storageBucket: "report-weekly-sosmed-sum-2.firebasestorage.app",
+  messagingSenderId: "60455307380",
+  appId: "1:60455307380:web:8fd8015978ed0de65a2921",
+  measurementId: "G-8PF4STZ2KW"
 };
 
 if (typeof firebase !== 'undefined' && !firebase.apps.length) {
