@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Input Laporan Mingguan — SosmedPulse MDS</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+</head>
+<body class="bg-slate-50 text-slate-800">
+  <header class="bg-white border-b border-slate-200 px-6 py-4 flex justify-between items-center">
+    <div>
+      <h1 class="font-bold text-lg text-slate-900">Input Laporan Mingguan Sosmed</h1>
+      <p id="storeBadge" class="text-xs text-red-600 font-semibold"></p>
+    </div>
+    <div class="flex gap-3">
+      <a href="dashboard.html" class="px-3 py-2 text-xs font-medium bg-slate-100 rounded-lg hover:bg-slate-200">Lihat Dashboard</a>
+      <button onclick="logoutUser()" class="px-3 py-2 text-xs font-medium text-red-600 border border-red-200 rounded-lg">Keluar</button>
+    </div>
+  </header>
+
+  <main class="max-w-4xl mx-auto p-6 space-y-6">
+    <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-4 flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <h2 class="text-sm font-bold text-indigo-900">Import Otomatis dari File Excel Mingguan</h2>
+        <p class="text-xs text-indigo-700">Unggah file .xlsx format laporan untuk mengisi kolom KPI secara otomatis.</p>
+      </div>
+      <input type="file" id="excelUpload" accept=".xlsx,.xls" class="text-xs file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-indigo-600 file:text-white file:font-semibold">
+    </div>
+
+    <form id="reportForm" class="bg-white rounded-xl border border-slate-200 p-6 space-y-6 shadow-sm">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div>
+          <label class="block text-xs font-semibold mb-1">Toko (Terkunci sesuai Login)</label>
+          <select id="storeSelect" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-slate-100"></select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Platform Media Sosial</label>
+          <select id="platform" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+            <option value="IG">Instagram (IG)</option>
+            <option value="TIKTOK">TikTok</option>
+            <option value="WA">WhatsApp Business (WA)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Periode Minggu (Week)</label>
+          <input type="week" id="weekInput" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+        </div>
+      </div>
+
+      <div class="border-t pt-4">
+        <h3 class="text-sm font-bold text-slate-900 mb-3">1. Ringkasan KPI Utama</h3>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+          <div>
+            <label class="block text-xs text-slate-600 mb-1">Total Pengikut / Kontak</label>
+            <input type="number" id="followers" required class="w-full border rounded-lg px-3 py-2 text-sm" placeholder="8717">
+          </div>
+          <div>
+            <label class="block text-xs text-slate-600 mb-1">Pengikut Baru Bersih</label>
+            <input type="number" id="netGrowth" required class="w-full border rounded-lg px-3 py-2 text-sm" placeholder="5">
+          </div>
+          <div>
+            <label class="block text-xs text-slate-600 mb-1">Jangkauan (Reach)</label>
+            <input type="number" id="reach" required class="w-full border rounded-lg px-3 py-2 text-sm" placeholder="3809">
+          </div>
+          <div>
+            <label class="block text-xs text-slate-600 mb-1">Total Tayangan (Views)</label>
+            <input type="number" id="views" required class="w-full border rounded-lg px-3 py-2 text-sm" placeholder="18523">
+          </div>
+          <div>
+            <label class="block text-xs text-slate-600 mb-1">Total Interaksi / Chat</label>
+            <input type="number" id="engagement" required class="w-full border rounded-lg px-3 py-2 text-sm" placeholder="83">
+          </div>
+          <div>
+            <label class="block text-xs text-slate-600 mb-1">Engagement Rate (%)</label>
+            <input type="number" step="0.01" id="er" required class="w-full border rounded-lg px-3 py-2 text-sm" placeholder="3.50">
+          </div>
+          <div>
+            <label class="block text-xs text-slate-600 mb-1">SLA Respon Rata-rata (Menit)</label>
+            <input type="number" id="slaMinutes" required class="w-full border rounded-lg px-3 py-2 text-sm" placeholder="18">
+          </div>
+          <div>
+            <label class="block text-xs text-slate-600 mb-1">Status Kesehatan Akun</label>
+            <select id="healthStatus" class="w-full border rounded-lg px-3 py-2 text-sm">
+              <option value="Aman / Hijau">Aman / Hijau</option>
+              <option value="Peringatan / Kuning">Peringatan / Kuning</option>
+              <option value="Pelanggaran / Merah">Pelanggaran / Merah</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="border-t pt-4 grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div>
+          <label class="block text-xs font-semibold text-emerald-700 mb-1">Pencapaian Utama (Key Wins)</label>
+          <textarea id="keyWins" rows="3" class="w-full border rounded-lg p-2.5 text-xs" placeholder="Contoh: Reach naik +34,7%, info loker viral..."></textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-amber-700 mb-1">Tantangan & Evaluasi</label>
+          <textarea id="challenges" rows="3" class="w-full border rounded-lg p-2.5 text-xs" placeholder="Contoh: Komentar masih minim pada postingan feed..."></textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-indigo-700 mb-1">Rencana Aksi Minggu Depan</label>
+          <textarea id="actionPlan" rows="3" class="w-full border rounded-lg p-2.5 text-xs" placeholder="Contoh: Posting Reels prime time 18.00-21.00 WIB..."></textarea>
+        </div>
+      </div>
+
+      <div class="flex justify-end">
+        <button type="submit" class="bg-red-600 hover:bg-red-700 text-white font-semibold px-6 py-2.5 rounded-lg text-sm">
+          Simpan Laporan ke Database
+        </button>
+      </div>
+    </form>
+  </main>
+
+  <script src="config.js"></script>
+  <script>
+    const user = getSessionUser();
+    const storeSelect = document.getElementById("storeSelect");
+
+    if (user) {
+      STORES_SUMATERA_2.forEach(s => {
+        if (user.role === "admin" || user.loc === s.loc) {
+          const opt = document.createElement("option");
+          opt.value = s.loc;
+          opt.textContent = `${s.loc} — ${s.name}`;
+          storeSelect.appendChild(opt);
+        }
+      });
+      document.getElementById("storeBadge").textContent = `Login sebagai: ${user.storeName} (${user.loc})`;
+    }
+
+    document.getElementById("reportForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const loc = storeSelect.value;
+      const storeObj = STORES_SUMATERA_2.find(s => s.loc === loc);
+      const platform = document.getElementById("platform").value;
+      const week = document.getElementById("weekInput").value;
+      const docId = `${loc}_${week}_${platform}`;
+
+      const payload = {
+        loc,
+        storeName: storeObj.name,
+        platform,
+        week,
+        kpi: {
+          followers: Number(document.getElementById("followers").value),
+          netGrowth: Number(document.getElementById("netGrowth").value),
+          reach: Number(document.getElementById("reach").value),
+          views: Number(document.getElementById("views").value),
+          engagement: Number(document.getElementById("engagement").value),
+          er: Number(document.getElementById("er").value),
+          slaMinutes: Number(document.getElementById("slaMinutes").value)
+        },
+        healthStatus: document.getElementById("healthStatus").value,
+        summary: {
+          keyWins: document.getElementById("keyWins").value,
+          challenges: document.getElementById("challenges").value,
+          actionPlan: document.getElementById("actionPlan").value
+        },
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      };
+
+      await db.collection("weekly_reports").doc(docId).set(payload, { merge: true });
+      alert(`Laporan ${storeObj.name} (${platform} - ${week}) berhasil tersimpan!`);
+    });
+  </script>
+</body>
+</html>
