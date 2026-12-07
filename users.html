@@ -100,7 +100,7 @@
   <script src="config.js"></script>
   <script>
     const user = getSessionUser();
-    if (user.role !== "admin") window.location.href = "input.html";
+    if (user && user.role !== "admin") window.location.href = "input.html";
 
     const secondaryApp = firebase.initializeApp(firebaseConfig, "SecondaryApp");
     const secondaryAuth = secondaryApp.auth();
@@ -120,13 +120,14 @@
       snap.forEach(doc => {
         const d = doc.data();
         const tr = document.createElement("tr");
+        const safeData = JSON.stringify(d).replace(/'/g, "&apos;");
         tr.innerHTML = `
           <td class="p-3 font-bold">${d.loc}</td>
           <td class="p-3">${d.storeName}</td>
           <td class="p-3 font-mono text-gray-700">${d.email}</td>
           <td class="p-3"><span class="px-2 py-0.5 rounded bg-gray-100 font-bold uppercase">${d.role}</span></td>
           <td class="p-3 text-right space-x-2">
-            <button onclick='openEditModal("${doc.id}", ${JSON.stringify(d)})' class="px-2.5 py-1 bg-indigo-50 text-indigo-700 border border-indigo-200 rounded font-semibold hover:bg-indigo-100">Edit Email / Sandi</button>
+            <button onclick='openEditModal("${doc.id}", ${safeData})' class="px-2.5 py-1 bg-indigo-50 text-indigo-700 border border-indigo-200 rounded font-semibold hover:bg-indigo-100">Edit Email / Sandi</button>
             <button onclick="deleteUserRecord('${doc.id}')" class="text-red-600 hover:underline font-medium">Hapus</button>
           </td>
         `;

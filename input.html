@@ -12,7 +12,7 @@
 <body class="bg-gray-50 text-gray-800 pb-16">
   <header class="bg-white border-b border-gray-200 px-6 py-4 sticky top-0 z-20 flex flex-wrap justify-between items-center gap-4">
     <div>
-      <h1 class="font-bold text-lg text-gray-900">Form Input Laporan Mingguan Sosmed</h1>
+      <h1 class="font-bold text-lg text-gray-900">Form Input Laporan Kinerja Media Sosial Mingguan</h1>
       <p id="storeBadge" class="text-xs text-red-600 font-semibold"></p>
     </div>
     <div class="flex flex-wrap gap-2">
@@ -29,7 +29,8 @@
     </div>
 
     <form id="reportForm" class="space-y-6">
-      <div class="bg-white rounded-xl border border-gray-200 p-5 shadow-sm grid grid-cols-1 sm:grid-cols-4 gap-4">
+      <!-- Identitas Laporan -->
+      <div class="bg-white rounded-xl border border-gray-200 p-5 shadow-sm grid grid-cols-1 sm:grid-cols-5 gap-4">
         <div>
           <label class="block text-xs font-semibold mb-1">Cabang Toko</label>
           <select id="storeSelect" onchange="autoLoadReport()" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-xs bg-gray-100"></select>
@@ -43,6 +44,10 @@
           </select>
         </div>
         <div>
+          <label class="block text-xs font-semibold mb-1">Username / Akun</label>
+          <input type="text" id="accountHandle" placeholder="@matahari_lippo_plaza_jambi" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-xs">
+        </div>
+        <div>
           <label class="block text-xs font-semibold mb-1">Periode Minggu (Week)</label>
           <input type="week" id="weekInput" onchange="autoLoadReport()" required class="w-full border border-gray-300 rounded-lg px-3 py-2 text-xs">
         </div>
@@ -52,51 +57,147 @@
         </div>
       </div>
 
+      <!-- Navigasi Tab -->
       <div class="flex flex-wrap gap-2 border-b border-gray-200 pb-2">
-        <button type="button" onclick="showTab(1)" id="tabBtn1" class="px-4 py-2 text-xs font-bold rounded-lg bg-red-600 text-white">1. KPI Utama & Ringkasan</button>
-        <button type="button" onclick="showTab(2)" id="tabBtn2" class="px-4 py-2 text-xs font-semibold rounded-lg bg-white border text-gray-600">2. Performa Konten</button>
-        <button type="button" onclick="showTab(3)" id="tabBtn3" class="px-4 py-2 text-xs font-semibold rounded-lg bg-white border text-gray-600">3. Komunitas & Keluhan</button>
-        <button type="button" onclick="showTab(4)" id="tabBtn4" class="px-4 py-2 text-xs font-semibold rounded-lg bg-white border text-gray-600">4. Kesehatan Akun (Otomatis)</button>
+        <button type="button" onclick="showTab(1)" id="tabBtn1" class="px-4 py-2 text-xs font-bold rounded-lg bg-red-600 text-white">1. KPI Utama & Trafik</button>
+        <button type="button" onclick="showTab(2)" id="tabBtn2" class="px-4 py-2 text-xs font-semibold rounded-lg bg-white border text-gray-600">2. Distribusi & Top Konten</button>
+        <button type="button" onclick="showTab(3)" id="tabBtn3" class="px-4 py-2 text-xs font-semibold rounded-lg bg-white border text-gray-600">3. Audiens & Jam Aktif</button>
+        <button type="button" onclick="showTab(4)" id="tabBtn4" class="px-4 py-2 text-xs font-semibold rounded-lg bg-white border text-gray-600">4. Komunitas & SLA</button>
+        <button type="button" onclick="showTab(5)" id="tabBtn5" class="px-4 py-2 text-xs font-semibold rounded-lg bg-white border text-gray-600">5. Kesehatan & Rekomendasi</button>
       </div>
 
+      <!-- TAB 1: KPI UTAMA, PERBANDINGAN MINGGU LALU & TRAFIK HARIAN -->
       <section id="tab1" class="bg-white rounded-xl border border-gray-200 p-6 shadow-sm space-y-6">
-        <h2 class="text-sm font-bold text-gray-900 border-b pb-2">Metrik Kunci Mingguan (Kalkulasi Otomatis)</h2>
+        <h2 class="text-sm font-bold text-gray-900 border-b pb-2">Ringkasan Kinerja & Perbandingan Minggu Sebelumnya (Kalkulasi Otomatis)</h2>
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
-          <div><label class="block font-semibold mb-1">Total Pengikut</label><input type="number" id="followers" required class="w-full border rounded-lg px-3 py-2"></div>
+          <div><label class="block font-semibold mb-1">Total Tayangan (Views)</label><input type="number" id="views" oninput="calcAll()" required class="w-full border rounded-lg px-3 py-2"></div>
+          <div><label class="block font-semibold mb-1">Views vs Minggu Lalu (%)</label><input type="number" step="0.1" id="viewsWoW" placeholder="-7.1" class="w-full border rounded-lg px-3 py-2"></div>
+          <div><label class="block font-semibold mb-1">Tayangan dari Pengikut</label><input type="number" id="followerViews" oninput="calcAll()" class="w-full border rounded-lg px-3 py-2"></div>
+          <div><label class="block font-semibold mb-1">Tayangan Non-Pengikut</label><input type="number" id="nonFollowerViews" oninput="calcAll()" class="w-full border rounded-lg px-3 py-2"></div>
+
+          <div><label class="block font-semibold mb-1">Pemirsa Terjangkau (Reach)</label><input type="number" id="reach" oninput="calcAll()" required class="w-full border rounded-lg px-3 py-2"></div>
+          <div><label class="block font-semibold mb-1">Reach vs Minggu Lalu (%)</label><input type="number" step="0.1" id="reachWoW" placeholder="+34.7" class="w-full border rounded-lg px-3 py-2"></div>
+          <div><label class="block font-semibold text-indigo-700 mb-1">Rasio Follower : Non-Follower</label><input type="text" id="followerViewsRatio" readonly class="w-full border rounded-lg px-3 py-2 bg-gray-100 font-bold" value="0% vs 0%"></div>
+          <div><label class="block font-semibold mb-1">Kunjungan Profil</label><input type="number" id="profileVisits" class="w-full border rounded-lg px-3 py-2"></div>
+
+          <div><label class="block font-semibold mb-1">Total Pengikut (Followers)</label><input type="number" id="followers" required class="w-full border rounded-lg px-3 py-2"></div>
+          <div><label class="block font-semibold mb-1">Followers vs Minggu Lalu (%)</label><input type="number" step="0.1" id="followersWoW" placeholder="+0.1" class="w-full border rounded-lg px-3 py-2"></div>
           <div><label class="block font-semibold mb-1">Pengikut Baru (+)</label><input type="number" id="gainedFollowers" oninput="calcAll()" class="w-full border rounded-lg px-3 py-2"></div>
           <div><label class="block font-semibold mb-1">Batal Mengikuti (-)</label><input type="number" id="lostFollowers" oninput="calcAll()" class="w-full border rounded-lg px-3 py-2"></div>
-          <div><label class="block font-semibold text-green-700 mb-1">Net Growth (Otomatis)</label><input type="number" id="netGrowth" readonly class="w-full border rounded-lg px-3 py-2 bg-gray-100 font-bold" value="0"></div>
-          <div><label class="block font-semibold mb-1">Jangkauan (Reach)</label><input type="number" id="reach" oninput="calcAll()" required class="w-full border rounded-lg px-3 py-2"></div>
-          <div><label class="block font-semibold mb-1">Total Tayangan (Views)</label><input type="number" id="views" required class="w-full border rounded-lg px-3 py-2"></div>
-          <div><label class="block font-semibold mb-1">Kunjungan Profil</label><input type="number" id="profileVisits" class="w-full border rounded-lg px-3 py-2"></div>
-          <div><label class="block font-semibold mb-1">Klik Tautan Bio/WA</label><input type="number" id="linkClicks" class="w-full border rounded-lg px-3 py-2"></div>
+
+          <div><label class="block font-semibold text-green-700 mb-1">Pertumbuhan Bersih (Net)</label><input type="number" id="netGrowth" readonly class="w-full border rounded-lg px-3 py-2 bg-gray-100 font-bold" value="0"></div>
           <div><label class="block font-semibold mb-1">Total Interaksi / Chat</label><input type="number" id="engagement" oninput="calcAll()" required class="w-full border rounded-lg px-3 py-2"></div>
-          <div><label class="block font-semibold mb-1">Simpanan (Saves)</label><input type="number" id="saves" class="w-full border rounded-lg px-3 py-2"></div>
-          <div><label class="block font-semibold mb-1">Bagikan (Shares)</label><input type="number" id="shares" class="w-full border rounded-lg px-3 py-2"></div>
-          <div><label class="block font-semibold text-indigo-700 mb-1">Engagement Rate %</label><input type="text" id="er" readonly class="w-full border rounded-lg px-3 py-2 bg-gray-100 font-bold" value="0.00"></div>
+          <div><label class="block font-semibold mb-1">Simpanan (Saves) & Bagikan (Shares)</label><div class="grid grid-cols-2 gap-1"><input type="number" id="saves" placeholder="Saves" class="w-full border rounded-lg px-2 py-2"><input type="number" id="shares" placeholder="Shares" class="w-full border rounded-lg px-2 py-2"></div></div>
+          <div><label class="block font-semibold text-indigo-700 mb-1">Engagement Rate (ER %)</label><input type="text" id="er" readonly class="w-full border rounded-lg px-3 py-2 bg-gray-100 font-bold" value="0.00"></div>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs pt-2">
-          <div><label class="block font-bold text-green-700 mb-1">Pencapaian Utama (Key Wins)</label><textarea id="keyWins" rows="3" class="w-full border rounded-lg p-2.5"></textarea></div>
-          <div><label class="block font-bold text-yellow-700 mb-1">Tantangan & Evaluasi</label><textarea id="challenges" rows="3" class="w-full border rounded-lg p-2.5"></textarea></div>
-          <div><label class="block font-bold text-indigo-700 mb-1">Fokus Minggu Depan</label><textarea id="actionPlanSummary" rows="3" class="w-full border rounded-lg p-2.5"></textarea></div>
+
+        <div class="border-t pt-4">
+          <h3 class="text-xs font-bold text-gray-800 uppercase mb-3">Trafik Harian & Dinamika Audiens</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-4 text-xs">
+            <div><label class="block font-semibold mb-1">Klik Tautan Bio/WA</label><input type="number" id="linkClicks" class="w-full border rounded-lg px-3 py-2"></div>
+            <div><label class="block font-semibold mb-1">Puncak Trafik Harian</label><input type="text" id="peakTraffic" placeholder="Contoh: 30 Nov (~2.500 tayangan)" class="w-full border rounded-lg px-3 py-2"></div>
+            <div class="sm:col-span-2"><label class="block font-semibold mb-1">Tren Harian Minggu Ini</label><input type="text" id="dailyTrendNote" placeholder="Contoh: Melandai stabil pasca-puncak 1–4 Desember" class="w-full border rounded-lg px-3 py-2"></div>
+          </div>
         </div>
       </section>
 
-      <section id="tab2" class="hidden bg-white rounded-xl border border-gray-200 p-6 shadow-sm space-y-4">
-        <div class="flex justify-between items-center">
-          <h2 class="text-sm font-bold text-gray-900">Rekap Performa Unggahan Konten</h2>
-          <button type="button" onclick="addContentRow()" class="bg-indigo-600 text-white text-xs font-semibold px-3 py-2 rounded-lg">+ Tambah Konten</button>
+      <!-- TAB 2: DISTRIBUSI JENIS KONTEN & TOP PERFORMING CONTENT -->
+      <section id="tab2" class="hidden bg-white rounded-xl border border-gray-200 p-6 shadow-sm space-y-6">
+        <div>
+          <h2 class="text-sm font-bold text-gray-900 border-b pb-2 mb-4">Distribusi Tayangan Berdasarkan Jenis Konten</h2>
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-4 text-xs">
+            <div>
+              <label class="block font-semibold mb-1">Postingan (Feeds/Carousel)</label>
+              <input type="number" id="viewsFeed" oninput="calcAll()" class="w-full border rounded-lg px-3 py-2" placeholder="0">
+              <p id="pctFeed" class="text-xs text-indigo-600 font-semibold mt-1">0.0%</p>
+            </div>
+            <div>
+              <label class="block font-semibold mb-1">Cerita (Stories)</label>
+              <input type="number" id="viewsStory" oninput="calcAll()" class="w-full border rounded-lg px-3 py-2" placeholder="0">
+              <p id="pctStory" class="text-xs text-indigo-600 font-semibold mt-1">0.0%</p>
+            </div>
+            <div>
+              <label class="block font-semibold mb-1">Reels / Short Video</label>
+              <input type="number" id="viewsReels" oninput="calcAll()" class="w-full border rounded-lg px-3 py-2" placeholder="0">
+              <p id="pctReels" class="text-xs text-indigo-600 font-semibold mt-1">0.0%</p>
+            </div>
+            <div>
+              <label class="block font-semibold mb-1">Siaran Langsung (Live)</label>
+              <input type="number" id="viewsLive" oninput="calcAll()" class="w-full border rounded-lg px-3 py-2" placeholder="0">
+              <p id="pctLive" class="text-xs text-indigo-600 font-semibold mt-1">0.0%</p>
+            </div>
+            <div>
+              <label class="block font-semibold text-gray-700 mb-1">Total Tayangan Konten</label>
+              <input type="number" id="totalContentViews" readonly class="w-full border rounded-lg px-3 py-2 bg-gray-100 font-bold" value="0">
+              <p class="text-xs text-gray-500 mt-1">Akumulasi 4 Format</p>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs mt-4">
+            <div><label class="block font-semibold mb-1">Format Unggulan Minggu Ini</label><input type="text" id="topFormatNote" placeholder="Contoh: Feeds & Stories (80,4%) — Kontributor utama tayangan" class="w-full border rounded-lg px-3 py-2"></div>
+            <div><label class="block font-semibold mb-1">Rekomendasi Format Minggu Depan</label><input type="text" id="formatRecommendation" placeholder="Contoh: Perbanyak Reels untuk audiens baru & carousel event" class="w-full border rounded-lg px-3 py-2"></div>
+          </div>
         </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-xs text-left border">
-            <thead class="bg-gray-100"><tr><th class="p-2">Tanggal</th><th class="p-2">Judul Konten</th><th class="p-2">Format</th><th class="p-2">Pilar</th><th class="p-2">Reach</th><th class="p-2">Likes</th><th class="p-2">Komen</th><th class="p-2">Shares</th><th class="p-2">Saves</th><th class="p-2">Hapus</th></tr></thead>
-            <tbody id="contentRows" class="divide-y"></tbody>
-          </table>
+
+        <div class="border-t pt-4 space-y-3">
+          <div class="flex justify-between items-center">
+            <div>
+              <h2 class="text-sm font-bold text-gray-900">Konten Teratas Minggu Ini (Top Performing Content)</h2>
+              <p class="text-xs text-gray-500">ER (%) per baris dihitung otomatis dari (Likes + Komen + Shares + Saves) / Tayangan</p>
+            </div>
+            <button type="button" onclick="addContentRow()" class="bg-indigo-600 text-white text-xs font-semibold px-3 py-2 rounded-lg">+ Tambah Konten</button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left border">
+              <thead class="bg-gray-100">
+                <tr>
+                  <th class="p-2">Tanggal</th>
+                  <th class="p-2">Judul Konten</th>
+                  <th class="p-2">Format</th>
+                  <th class="p-2">Pilar</th>
+                  <th class="p-2">Tayangan</th>
+                  <th class="p-2">Likes</th>
+                  <th class="p-2">Komen</th>
+                  <th class="p-2">Shares</th>
+                  <th class="p-2">Saves</th>
+                  <th class="p-2 text-right">Interaksi</th>
+                  <th class="p-2 text-right">ER %</th>
+                  <th class="p-2">Hapus</th>
+                </tr>
+              </thead>
+              <tbody id="contentRows" class="divide-y"></tbody>
+            </table>
+          </div>
         </div>
       </section>
 
+      <!-- TAB 3: DEMOGRAFI AUDIENS & WAKTU PALING AKTIF -->
       <section id="tab3" class="hidden bg-white rounded-xl border border-gray-200 p-6 shadow-sm space-y-6">
-        <h2 class="text-sm font-bold text-gray-900 border-b pb-2">Interaksi, SLA & Sentimen Pelanggan</h2>
+        <h2 class="text-sm font-bold text-gray-900 border-b pb-2">Demografi Audiens & Waktu Paling Aktif Pengikut</h2>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
+          <div><label class="block font-semibold mb-1">Gender: Wanita (%)</label><input type="number" step="0.1" id="demoFemale" placeholder="79.8" class="w-full border rounded-lg px-3 py-2"></div>
+          <div><label class="block font-semibold mb-1">Gender: Laki-laki (%)</label><input type="number" step="0.1" id="demoMale" placeholder="20.2" class="w-full border rounded-lg px-3 py-2"></div>
+          <div><label class="block font-semibold mb-1">Lokasi: Indonesia (%)</label><input type="number" step="0.1" id="demoId" placeholder="99.6" class="w-full border rounded-lg px-3 py-2"></div>
+          <div><label class="block font-semibold mb-1">Lokasi: Internasional (%)</label><input type="number" step="0.1" id="demoIntl" placeholder="0.4" class="w-full border rounded-lg px-3 py-2"></div>
+
+          <div><label class="block font-semibold mb-1">Usia 18–24 Tahun (%)</label><input type="number" step="0.1" id="age18_24" placeholder="7.3" class="w-full border rounded-lg px-3 py-2"></div>
+          <div><label class="block font-semibold mb-1">Usia 25–34 Tahun (%)</label><input type="number" step="0.1" id="age25_34" placeholder="51.9" class="w-full border rounded-lg px-3 py-2"></div>
+          <div><label class="block font-semibold mb-1">Usia 35–44 Tahun (%)</label><input type="number" step="0.1" id="age35_44" placeholder="30.6" class="w-full border rounded-lg px-3 py-2"></div>
+          <div><label class="block font-semibold mb-1">Usia 45–54 Tahun (%)</label><input type="number" step="0.1" id="age45_54" placeholder="7.8" class="w-full border rounded-lg px-3 py-2"></div>
+          <div><label class="block font-semibold mb-1">Usia Lainnya (%)</label><input type="number" step="0.1" id="ageOther" placeholder="2.4" class="w-full border rounded-lg px-3 py-2"></div>
+
+          <div><label class="block font-semibold mb-1">Hari Paling Aktif</label><input type="text" id="activeDays" placeholder="Senin, Rabu, & Jumat" class="w-full border rounded-lg px-3 py-2"></div>
+          <div><label class="block font-semibold mb-1">Jam Puncak (Peak Hours)</label><input type="text" id="peakHours" placeholder="18.00 – 21.00 WIB" class="w-full border rounded-lg px-3 py-2"></div>
+          <div><label class="block font-semibold mb-1">Rekomendasi Jam Posting</label><input type="text" id="bestPostTime" placeholder="Pukul 18.00 WIB" class="w-full border rounded-lg px-3 py-2"></div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+          <div><label class="block font-semibold mb-1">Tipe Respon Konten Audiens</label><input type="text" id="audienceResponseType" placeholder="Contoh: Sensitif terhadap info loker & event mall" class="w-full border rounded-lg px-3 py-2"></div>
+          <div><label class="block font-semibold mb-1">Tone of Voice Ideal</label><input type="text" id="idealTone" placeholder="Contoh: Hangat, informatif, ramah keluarga" class="w-full border rounded-lg px-3 py-2"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: KOMUNITAS, SLA & KELUHAN -->
+      <section id="tab4" class="hidden bg-white rounded-xl border border-gray-200 p-6 shadow-sm space-y-6">
+        <h2 class="text-sm font-bold text-gray-900 border-b pb-2">Interaksi Komunitas, SLA & Sentimen Pelanggan</h2>
         <div class="grid grid-cols-2 sm:grid-cols-5 gap-4 text-xs">
           <div><label class="block font-semibold mb-1">Total Chat / DM</label><input type="number" id="totalChat" oninput="calcAll()" class="w-full border rounded-lg px-3 py-2"></div>
           <div><label class="block font-semibold mb-1">Rata-rata SLA (Mnt)</label><input type="number" id="slaMinutes" oninput="calcAll()" required class="w-full border rounded-lg px-3 py-2" value="15"></div>
@@ -116,7 +217,8 @@
         </div>
       </section>
 
-      <section id="tab4" class="hidden bg-white rounded-xl border border-gray-200 p-6 shadow-sm space-y-6">
+      <!-- TAB 5: KESEHATAN AKUN, EVALUASI & REKOMENDASI STRATEGIS -->
+      <section id="tab5" class="hidden bg-white rounded-xl border border-gray-200 p-6 shadow-sm space-y-6">
         <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-4 space-y-3">
           <div class="flex flex-wrap justify-between items-center gap-2">
             <div>
@@ -130,6 +232,22 @@
           </div>
           <p id="autoHealthReason" class="text-xs text-gray-700 bg-white p-3 rounded-lg border border-indigo-100">Performa KPI, kecepatan SLA, dan sentimen komunitas dalam batas aman.</p>
         </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+          <div>
+            <label class="block font-bold text-green-700 mb-1">1. Pencapaian Utama (Key Wins)</label>
+            <textarea id="keyWins" rows="4" placeholder="Contoh: Maksimalkan konten shareable (Info Event & Loker SPG) yang memicu lonjakan reach +34,7%" class="w-full border rounded-lg p-2.5"></textarea>
+          </div>
+          <div>
+            <label class="block font-bold text-yellow-700 mb-1">2. Tantangan & Evaluasi Kinerja</label>
+            <textarea id="challenges" rows="4" placeholder="Contoh: Tayangan non-pengikut turun -21,5%, perlu dorongan konten Reels dinamis" class="w-full border rounded-lg p-2.5"></textarea>
+          </div>
+          <div>
+            <label class="block font-bold text-indigo-700 mb-1">3. Rekomendasi Strategis Minggu Depan</label>
+            <textarea id="actionPlanSummary" rows="4" placeholder="Contoh: Optimalkan jadwal penayangan tepat pukul 18.00 WIB pada hari Senin, Rabu & Jumat" class="w-full border rounded-lg p-2.5"></textarea>
+          </div>
+        </div>
+
         <div class="flex justify-between items-center pt-2">
           <h3 class="text-sm font-bold text-gray-900">Matriks Rencana Aksi Minggu Depan</h3>
           <button type="button" onclick="addActionRow()" class="bg-indigo-600 text-white text-xs font-semibold px-3 py-2 rounded-lg">+ Tambah Aksi</button>
@@ -168,15 +286,15 @@
     const storeSelect = document.getElementById("storeSelect");
 
     STORES_SUMATERA_2.forEach(s => {
-      if (user.role === "admin" || user.loc === s.loc) {
+      if (user && (user.role === "admin" || user.loc === s.loc)) {
         const opt = document.createElement("option");
         opt.value = s.loc;
         opt.textContent = `${s.loc} — ${s.name}`;
         storeSelect.appendChild(opt);
       }
     });
-    if (user.role !== "admin") storeSelect.disabled = true;
-    document.getElementById("storeBadge").textContent = `Login sebagai: ${user.storeName} (${user.loc})`;
+    if (user && user.role !== "admin") storeSelect.disabled = true;
+    if (user) document.getElementById("storeBadge").textContent = `Login sebagai: ${user.storeName} (${user.loc})`;
 
     function getCurrentISOWeek() {
       const now = new Date();
@@ -199,7 +317,7 @@
     document.getElementById("weekInput").value = getCurrentISOWeek();
 
     function showTab(num) {
-      [1, 2, 3, 4].forEach(i => {
+      [1, 2, 3, 4, 5].forEach(i => {
         document.getElementById("tab" + i).classList.toggle("hidden", i !== num);
         document.getElementById("tabBtn" + i).className = i === num
           ? "px-4 py-2 text-xs font-bold rounded-lg bg-red-600 text-white"
@@ -219,6 +337,43 @@
       const eng = Number(document.getElementById("engagement").value || 0);
       const er = reach > 0 ? Number(((eng / reach) * 100).toFixed(2)) : 0;
       document.getElementById("er").value = er.toFixed(2);
+
+      // Rasio Follower vs Non-Follower Views
+      const fViews = Number(document.getElementById("followerViews").value || 0);
+      const nfViews = Number(document.getElementById("nonFollowerViews").value || 0);
+      const totSplitViews = fViews + nfViews;
+      if (totSplitViews > 0) {
+        const fPct = ((fViews / totSplitViews) * 100).toFixed(1);
+        const nfPct = ((nfViews / totSplitViews) * 100).toFixed(1);
+        document.getElementById("followerViewsRatio").value = `${fPct}% vs ${nfPct}%`;
+      } else {
+        document.getElementById("followerViewsRatio").value = "0% vs 0%";
+      }
+
+      // Distribusi Konten
+      const vFeed = Number(document.getElementById("viewsFeed").value || 0);
+      const vStory = Number(document.getElementById("viewsStory").value || 0);
+      const vReels = Number(document.getElementById("viewsReels").value || 0);
+      const vLive = Number(document.getElementById("viewsLive").value || 0);
+      const totContentViews = vFeed + vStory + vReels + vLive;
+      document.getElementById("totalContentViews").value = totContentViews;
+      document.getElementById("pctFeed").textContent = totContentViews > 0 ? ((vFeed / totContentViews) * 100).toFixed(1) + "%" : "0.0%";
+      document.getElementById("pctStory").textContent = totContentViews > 0 ? ((vStory / totContentViews) * 100).toFixed(1) + "%" : "0.0%";
+      document.getElementById("pctReels").textContent = totContentViews > 0 ? ((vReels / totContentViews) * 100).toFixed(1) + "%" : "0.0%";
+      document.getElementById("pctLive").textContent = totContentViews > 0 ? ((vLive / totContentViews) * 100).toFixed(1) + "%" : "0.0%";
+
+      // Hitung interaksi & ER per baris konten
+      document.querySelectorAll("#contentRows tr").forEach(tr => {
+        const cViews = Number(tr.querySelector(".c-reach").value || 0);
+        const likes = Number(tr.querySelector(".c-likes").value || 0);
+        const comments = Number(tr.querySelector(".c-comments").value || 0);
+        const shares = Number(tr.querySelector(".c-shares").value || 0);
+        const saves = Number(tr.querySelector(".c-saves").value || 0);
+        const totInt = likes + comments + shares + saves;
+        const rowEr = cViews > 0 ? ((totInt / cViews) * 100).toFixed(2) : "0.00";
+        tr.querySelector(".c-total-int").textContent = totInt;
+        tr.querySelector(".c-er").textContent = rowEr + "%";
+      });
 
       const sla = Number(document.getElementById("slaMinutes").value || 0);
       const pos = Number(document.getElementById("sentPos").value || 0);
@@ -250,8 +405,22 @@
 
     function addContentRow(d = {}) {
       const tr = document.createElement("tr");
-      tr.innerHTML = `<td class="p-1.5"><input type="date" value="${d.date||""}" class="c-date border rounded px-2 py-1"></td><td class="p-1.5"><input type="text" value="${d.title||""}" class="c-title border rounded px-2 py-1 w-full"></td><td class="p-1.5"><select class="c-format border rounded px-2 py-1"><option ${d.format==="Reels"?"selected":""}>Reels</option><option ${d.format==="Story"?"selected":""}>Story</option><option ${d.format==="Postingan"?"selected":""}>Postingan</option><option ${d.format==="TikTok Video"?"selected":""}>TikTok Video</option></select></td><td class="p-1.5"><input type="text" value="${d.pillar||""}" class="c-pillar border rounded px-2 py-1 w-24"></td><td class="p-1.5"><input type="number" value="${d.reach||0}" class="c-reach border rounded px-2 py-1 w-16"></td><td class="p-1.5"><input type="number" value="${d.likes||0}" class="c-likes border rounded px-2 py-1 w-16"></td><td class="p-1.5"><input type="number" value="${d.comments||0}" class="c-comments border rounded px-2 py-1 w-16"></td><td class="p-1.5"><input type="number" value="${d.shares||0}" class="c-shares border rounded px-2 py-1 w-16"></td><td class="p-1.5"><input type="number" value="${d.saves||0}" class="c-saves border rounded px-2 py-1 w-16"></td><td class="p-1.5 text-center"><button type="button" onclick="this.closest('tr').remove()" class="text-red-600 font-bold">X</button></td>`;
+      tr.innerHTML = `
+        <td class="p-1.5"><input type="date" value="${d.date||""}" class="c-date border rounded px-2 py-1"></td>
+        <td class="p-1.5"><input type="text" value="${d.title||""}" placeholder="Judul konten" class="c-title border rounded px-2 py-1 w-44"></td>
+        <td class="p-1.5"><select class="c-format border rounded px-2 py-1"><option ${d.format==="Postingan"?"selected":""}>Postingan</option><option ${d.format==="Reels"?"selected":""}>Reels</option><option ${d.format==="Story"?"selected":""}>Story</option><option ${d.format==="TikTok Video"?"selected":""}>TikTok Video</option></select></td>
+        <td class="p-1.5"><input type="text" value="${d.pillar||""}" placeholder="Promo/Event" class="c-pillar border rounded px-2 py-1 w-24"></td>
+        <td class="p-1.5"><input type="number" oninput="calcAll()" value="${d.reach||0}" class="c-reach border rounded px-2 py-1 w-16"></td>
+        <td class="p-1.5"><input type="number" oninput="calcAll()" value="${d.likes||0}" class="c-likes border rounded px-2 py-1 w-14"></td>
+        <td class="p-1.5"><input type="number" oninput="calcAll()" value="${d.comments||0}" class="c-comments border rounded px-2 py-1 w-14"></td>
+        <td class="p-1.5"><input type="number" oninput="calcAll()" value="${d.shares||0}" class="c-shares border rounded px-2 py-1 w-14"></td>
+        <td class="p-1.5"><input type="number" oninput="calcAll()" value="${d.saves||0}" class="c-saves border rounded px-2 py-1 w-14"></td>
+        <td class="p-1.5 text-right font-bold c-total-int">0</td>
+        <td class="p-1.5 text-right font-bold text-indigo-700 c-er">0.00%</td>
+        <td class="p-1.5 text-center"><button type="button" onclick="this.closest('tr').remove(); calcAll();" class="text-red-600 font-bold">X</button></td>
+      `;
       document.getElementById("contentRows").appendChild(tr);
+      calcAll();
     }
 
     function addIssueRow(d = {}) {
@@ -267,7 +436,16 @@
     }
 
     function clearFormInputs() {
-      ["picName","followers","gainedFollowers","lostFollowers","reach","views","profileVisits","linkClicks","engagement","saves","shares","keyWins","challenges","actionPlanSummary","totalChat","sentPos","sentNeu","sentNeg"].forEach(id => document.getElementById(id).value = "");
+      [
+        "accountHandle","picName","followers","followersWoW","gainedFollowers","lostFollowers",
+        "reach","reachWoW","views","viewsWoW","followerViews","nonFollowerViews",
+        "profileVisits","linkClicks","engagement","saves","shares",
+        "peakTraffic","dailyTrendNote","viewsFeed","viewsStory","viewsReels","viewsLive",
+        "topFormatNote","formatRecommendation","demoFemale","demoMale","demoId","demoIntl",
+        "age18_24","age25_34","age35_44","age45_54","ageOther","activeDays","peakHours",
+        "bestPostTime","audienceResponseType","idealTone","keyWins","challenges",
+        "actionPlanSummary","totalChat","sentPos","sentNeu","sentNeg"
+      ].forEach(id => document.getElementById(id).value = "");
       document.getElementById("slaMinutes").value = "15";
       document.getElementById("hasViolation").checked = false;
       document.getElementById("contentRows").innerHTML = "";
@@ -285,18 +463,53 @@
       const snap = await db.collection("weekly_reports").doc(`${loc}_${week}_${platform}`).get();
       if (snap.exists) {
         const d = snap.data(), k = d.kpi || {}, c = d.community || {}, s = d.summary || {};
+        const dist = d.contentDistribution || {}, demo = d.demographics || {}, act = d.activeTime || {}, traf = d.traffic || {};
+
+        document.getElementById("accountHandle").value = d.accountHandle || "";
         document.getElementById("picName").value = d.picName || "";
         document.getElementById("followers").value = k.followers ?? "";
+        document.getElementById("followersWoW").value = k.followersWoW ?? "";
         document.getElementById("gainedFollowers").value = k.gainedFollowers ?? "";
         document.getElementById("lostFollowers").value = k.lostFollowers ?? "";
         document.getElementById("reach").value = k.reach ?? "";
+        document.getElementById("reachWoW").value = k.reachWoW ?? "";
         document.getElementById("views").value = k.views ?? "";
+        document.getElementById("viewsWoW").value = k.viewsWoW ?? "";
+        document.getElementById("followerViews").value = k.followerViews ?? "";
+        document.getElementById("nonFollowerViews").value = k.nonFollowerViews ?? "";
         document.getElementById("profileVisits").value = k.profileVisits ?? "";
         document.getElementById("linkClicks").value = k.linkClicks ?? "";
         document.getElementById("engagement").value = k.engagement ?? "";
         document.getElementById("saves").value = k.saves ?? "";
         document.getElementById("shares").value = k.shares ?? "";
         document.getElementById("slaMinutes").value = k.slaMinutes ?? 15;
+
+        document.getElementById("peakTraffic").value = traf.peakTraffic || "";
+        document.getElementById("dailyTrendNote").value = traf.dailyTrendNote || "";
+
+        document.getElementById("viewsFeed").value = dist.feed ?? "";
+        document.getElementById("viewsStory").value = dist.story ?? "";
+        document.getElementById("viewsReels").value = dist.reels ?? "";
+        document.getElementById("viewsLive").value = dist.live ?? "";
+        document.getElementById("topFormatNote").value = dist.topFormatNote || "";
+        document.getElementById("formatRecommendation").value = dist.recommendation || "";
+
+        document.getElementById("demoFemale").value = demo.female ?? "";
+        document.getElementById("demoMale").value = demo.male ?? "";
+        document.getElementById("demoId").value = demo.indonesia ?? "";
+        document.getElementById("demoIntl").value = demo.international ?? "";
+        document.getElementById("age18_24").value = demo.age18_24 ?? "";
+        document.getElementById("age25_34").value = demo.age25_34 ?? "";
+        document.getElementById("age35_44").value = demo.age35_44 ?? "";
+        document.getElementById("age45_54").value = demo.age45_54 ?? "";
+        document.getElementById("ageOther").value = demo.ageOther ?? "";
+
+        document.getElementById("activeDays").value = act.activeDays || "";
+        document.getElementById("peakHours").value = act.peakHours || "";
+        document.getElementById("bestPostTime").value = act.bestPostTime || "";
+        document.getElementById("audienceResponseType").value = act.responseType || "";
+        document.getElementById("idealTone").value = act.idealTone || "";
+
         document.getElementById("keyWins").value = s.keyWins || "";
         document.getElementById("challenges").value = s.challenges || "";
         document.getElementById("actionPlanSummary").value = s.actionPlan || "";
@@ -305,6 +518,7 @@
         document.getElementById("sentNeu").value = c.neutral ?? "";
         document.getElementById("sentNeg").value = c.negative ?? "";
         document.getElementById("hasViolation").checked = (d.healthStatus === "Pelanggaran / Merah");
+
         document.getElementById("contentRows").innerHTML = "";
         (d.contents?.length ? d.contents : [{}]).forEach(addContentRow);
         document.getElementById("issueRows").innerHTML = "";
@@ -320,12 +534,31 @@
       clearFormInputs();
       if (prevSnap.exists) {
         const prev = prevSnap.data();
+        document.getElementById("accountHandle").value = prev.accountHandle || "";
         document.getElementById("picName").value = prev.picName || "";
         document.getElementById("followers").value = prev.kpi?.followers ?? "";
+        if (prev.demographics) {
+          document.getElementById("demoFemale").value = prev.demographics.female ?? "";
+          document.getElementById("demoMale").value = prev.demographics.male ?? "";
+          document.getElementById("demoId").value = prev.demographics.indonesia ?? "";
+          document.getElementById("demoIntl").value = prev.demographics.international ?? "";
+          document.getElementById("age18_24").value = prev.demographics.age18_24 ?? "";
+          document.getElementById("age25_34").value = prev.demographics.age25_34 ?? "";
+          document.getElementById("age35_44").value = prev.demographics.age35_44 ?? "";
+          document.getElementById("age45_54").value = prev.demographics.age45_54 ?? "";
+          document.getElementById("ageOther").value = prev.demographics.ageOther ?? "";
+        }
+        if (prev.activeTime) {
+          document.getElementById("activeDays").value = prev.activeTime.activeDays || "";
+          document.getElementById("peakHours").value = prev.activeTime.peakHours || "";
+          document.getElementById("bestPostTime").value = prev.activeTime.bestPostTime || "";
+          document.getElementById("audienceResponseType").value = prev.activeTime.responseType || "";
+          document.getElementById("idealTone").value = prev.activeTime.idealTone || "";
+        }
         if (prev.actions?.length) { document.getElementById("actionRows").innerHTML = ""; prev.actions.forEach(addActionRow); }
         calcAll();
         banner.className = "rounded-xl p-3.5 text-xs font-medium flex items-center justify-between border bg-yellow-50 border-yellow-200 text-yellow-900";
-        bannerText.textContent = `ℹ PIC, Followers & Rencana Aksi disalin otomatis dari minggu sebelumnya.`;
+        bannerText.textContent = `ℹ Akun, PIC, Followers, Demografi & Rencana Aksi disalin otomatis dari minggu sebelumnya.`;
       }
     }
 
@@ -348,16 +581,116 @@
       calcAll();
       const loc = storeSelect.value, storeObj = STORES_SUMATERA_2.find(s => s.loc === loc);
       const platform = document.getElementById("platform").value, week = document.getElementById("weekInput").value;
-      const contents = Array.from(document.querySelectorAll("#contentRows tr")).map(tr => ({ date: tr.querySelector(".c-date").value, title: tr.querySelector(".c-title").value, format: tr.querySelector(".c-format").value, pillar: tr.querySelector(".c-pillar").value, reach: Number(tr.querySelector(".c-reach").value||0), likes: Number(tr.querySelector(".c-likes").value||0), comments: Number(tr.querySelector(".c-comments").value||0), shares: Number(tr.querySelector(".c-shares").value||0), saves: Number(tr.querySelector(".c-saves").value||0) })).filter(c => c.title);
-      const issues = Array.from(document.querySelectorAll("#issueRows tr")).map(tr => ({ category: tr.querySelector(".i-cat").value, question: tr.querySelector(".i-q").value, solution: tr.querySelector(".i-sol").value, responseMinutes: Number(tr.querySelector(".i-time").value||0), status: tr.querySelector(".i-stat").value })).filter(i => i.question);
-      const actions = Array.from(document.querySelectorAll("#actionRows tr")).map(tr => ({ category: tr.querySelector(".a-cat").value, task: tr.querySelector(".a-task").value, target: tr.querySelector(".a-target").value, pic: tr.querySelector(".a-pic").value, deadline: tr.querySelector(".a-due").value, status: tr.querySelector(".a-stat").value })).filter(a => a.task);
+
+      const contents = Array.from(document.querySelectorAll("#contentRows tr")).map(tr => {
+        const reach = Number(tr.querySelector(".c-reach").value || 0);
+        const likes = Number(tr.querySelector(".c-likes").value || 0);
+        const comments = Number(tr.querySelector(".c-comments").value || 0);
+        const shares = Number(tr.querySelector(".c-shares").value || 0);
+        const saves = Number(tr.querySelector(".c-saves").value || 0);
+        const totalInteractions = likes + comments + shares + saves;
+        const er = reach > 0 ? Number(((totalInteractions / reach) * 100).toFixed(2)) : 0;
+        return {
+          date: tr.querySelector(".c-date").value,
+          title: tr.querySelector(".c-title").value,
+          format: tr.querySelector(".c-format").value,
+          pillar: tr.querySelector(".c-pillar").value,
+          reach, likes, comments, shares, saves, totalInteractions, er
+        };
+      }).filter(c => c.title);
+
+      const issues = Array.from(document.querySelectorAll("#issueRows tr")).map(tr => ({
+        category: tr.querySelector(".i-cat").value,
+        question: tr.querySelector(".i-q").value,
+        solution: tr.querySelector(".i-sol").value,
+        responseMinutes: Number(tr.querySelector(".i-time").value || 0),
+        status: tr.querySelector(".i-stat").value
+      })).filter(i => i.question);
+
+      const actions = Array.from(document.querySelectorAll("#actionRows tr")).map(tr => ({
+        category: tr.querySelector(".a-cat").value,
+        task: tr.querySelector(".a-task").value,
+        target: tr.querySelector(".a-target").value,
+        pic: tr.querySelector(".a-pic").value,
+        deadline: tr.querySelector(".a-due").value,
+        status: tr.querySelector(".a-stat").value
+      })).filter(a => a.task);
 
       await db.collection("weekly_reports").doc(`${loc}_${week}_${platform}`).set({
-        loc, storeName: storeObj.name, platform, week, picName: document.getElementById("picName").value,
-        kpi: { followers: Number(document.getElementById("followers").value), gainedFollowers: Number(document.getElementById("gainedFollowers").value||0), lostFollowers: Number(document.getElementById("lostFollowers").value||0), netGrowth: Number(document.getElementById("netGrowth").value), reach: Number(document.getElementById("reach").value), views: Number(document.getElementById("views").value), profileVisits: Number(document.getElementById("profileVisits").value||0), linkClicks: Number(document.getElementById("linkClicks").value||0), engagement: Number(document.getElementById("engagement").value), saves: Number(document.getElementById("saves").value||0), shares: Number(document.getElementById("shares").value||0), er: Number(document.getElementById("er").value), slaMinutes: Number(document.getElementById("slaMinutes").value) },
-        community: { totalChat: Number(document.getElementById("totalChat").value||0), positive: Number(document.getElementById("sentPos").value||0), neutral: Number(document.getElementById("sentNeu").value||0), negative: Number(document.getElementById("sentNeg").value||0), issues },
-        contents, actions, healthScore: currentHealth.score, healthStatus: currentHealth.status, healthNote: currentHealth.note,
-        summary: { keyWins: document.getElementById("keyWins").value, challenges: document.getElementById("challenges").value, actionPlan: document.getElementById("actionPlanSummary").value },
+        loc,
+        storeName: storeObj.name,
+        accountHandle: document.getElementById("accountHandle").value,
+        platform,
+        week,
+        picName: document.getElementById("picName").value,
+        kpi: {
+          followers: Number(document.getElementById("followers").value),
+          followersWoW: Number(document.getElementById("followersWoW").value || 0),
+          gainedFollowers: Number(document.getElementById("gainedFollowers").value || 0),
+          lostFollowers: Number(document.getElementById("lostFollowers").value || 0),
+          netGrowth: Number(document.getElementById("netGrowth").value),
+          reach: Number(document.getElementById("reach").value),
+          reachWoW: Number(document.getElementById("reachWoW").value || 0),
+          views: Number(document.getElementById("views").value),
+          viewsWoW: Number(document.getElementById("viewsWoW").value || 0),
+          followerViews: Number(document.getElementById("followerViews").value || 0),
+          nonFollowerViews: Number(document.getElementById("nonFollowerViews").value || 0),
+          profileVisits: Number(document.getElementById("profileVisits").value || 0),
+          linkClicks: Number(document.getElementById("linkClicks").value || 0),
+          engagement: Number(document.getElementById("engagement").value),
+          saves: Number(document.getElementById("saves").value || 0),
+          shares: Number(document.getElementById("shares").value || 0),
+          er: Number(document.getElementById("er").value),
+          slaMinutes: Number(document.getElementById("slaMinutes").value)
+        },
+        traffic: {
+          peakTraffic: document.getElementById("peakTraffic").value,
+          dailyTrendNote: document.getElementById("dailyTrendNote").value
+        },
+        contentDistribution: {
+          feed: Number(document.getElementById("viewsFeed").value || 0),
+          story: Number(document.getElementById("viewsStory").value || 0),
+          reels: Number(document.getElementById("viewsReels").value || 0),
+          live: Number(document.getElementById("viewsLive").value || 0),
+          total: Number(document.getElementById("totalContentViews").value || 0),
+          topFormatNote: document.getElementById("topFormatNote").value,
+          recommendation: document.getElementById("formatRecommendation").value
+        },
+        demographics: {
+          female: Number(document.getElementById("demoFemale").value || 0),
+          male: Number(document.getElementById("demoMale").value || 0),
+          indonesia: Number(document.getElementById("demoId").value || 0),
+          international: Number(document.getElementById("demoIntl").value || 0),
+          age18_24: Number(document.getElementById("age18_24").value || 0),
+          age25_34: Number(document.getElementById("age25_34").value || 0),
+          age35_44: Number(document.getElementById("age35_44").value || 0),
+          age45_54: Number(document.getElementById("age45_54").value || 0),
+          ageOther: Number(document.getElementById("ageOther").value || 0)
+        },
+        activeTime: {
+          activeDays: document.getElementById("activeDays").value,
+          peakHours: document.getElementById("peakHours").value,
+          bestPostTime: document.getElementById("bestPostTime").value,
+          responseType: document.getElementById("audienceResponseType").value,
+          idealTone: document.getElementById("idealTone").value
+        },
+        community: {
+          totalChat: Number(document.getElementById("totalChat").value || 0),
+          positive: Number(document.getElementById("sentPos").value || 0),
+          neutral: Number(document.getElementById("sentNeu").value || 0),
+          negative: Number(document.getElementById("sentNeg").value || 0),
+          issues
+        },
+        contents,
+        actions,
+        healthScore: currentHealth.score,
+        healthStatus: currentHealth.status,
+        healthNote: currentHealth.note,
+        summary: {
+          keyWins: document.getElementById("keyWins").value,
+          challenges: document.getElementById("challenges").value,
+          actionPlan: document.getElementById("actionPlanSummary").value
+        },
         updatedAt: firebase.firestore.FieldValue.serverTimestamp()
       }, { merge: true });
       alert(`Laporan ${storeObj.name} (${platform} - ${week}) berhasil disimpan!`);
