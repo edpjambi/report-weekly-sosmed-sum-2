@@ -3,53 +3,69 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Input Laporan — SosmedPulse MDS</title>
+  <title>Input Laporan Mingguan — SosmedPulse MDS</title>
   <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 </head>
 <body class="bg-gray-50 text-gray-800 pb-16">
-  <header class="bg-white border-b px-6 py-4 sticky top-0 z-20 flex flex-wrap justify-between items-center gap-3">
+  <header class="bg-white border-b border-gray-200 px-6 py-4 sticky top-0 z-20 flex flex-wrap justify-between items-center gap-4">
     <div>
-      <h1 class="font-bold text-lg text-gray-900">Input Laporan Mingguan Sosmed</h1>
+      <h1 class="font-bold text-lg text-gray-900">Form Input Laporan Mingguan Sosmed</h1>
       <p id="storeBadge" class="text-xs text-red-600 font-semibold"></p>
     </div>
-    <div class="flex gap-2">
-      <a href="dashboard.html" class="px-3 py-2 text-xs font-medium bg-gray-100 rounded-lg">Dashboard</a>
-      <button type="button" onclick="document.getElementById('pwdModal').classList.remove('hidden')" class="px-3 py-2 text-xs font-medium bg-yellow-50 text-yellow-800 border border-yellow-200 rounded-lg">Ubah Password</button>
-      <button type="button" onclick="logoutUser()" class="px-3 py-2 text-xs font-medium text-red-600 border border-red-200 rounded-lg">Keluar</button>
+    <div class="flex flex-wrap gap-2">
+      <a href="dashboard.html" class="px-3.5 py-2 text-xs font-medium bg-gray-100 rounded-lg hover:bg-gray-200">Lihat Dashboard</a>
+      <button type="button" onclick="document.getElementById('pwdModal').classList.remove('hidden')" class="px-3.5 py-2 text-xs font-medium bg-yellow-50 text-yellow-800 border border-yellow-200 rounded-lg hover:bg-yellow-100">Ubah Password</button>
+      <button type="button" onclick="logoutUser()" class="px-3.5 py-2 text-xs font-medium text-red-600 border border-red-200 rounded-lg">Keluar</button>
     </div>
   </header>
 
   <main class="max-w-6xl mx-auto p-6 space-y-6">
-    <div id="autoLoadBanner" class="hidden rounded-xl p-3 text-xs font-medium flex justify-between border">
+    <div id="autoLoadBanner" class="hidden rounded-xl p-3.5 text-xs font-medium flex items-center justify-between border">
       <span id="autoLoadText"></span>
-      <button type="button" onclick="clearFormInputs()" class="underline font-bold ml-4">Reset</button>
+      <button type="button" onclick="clearFormInputs()" class="underline font-bold ml-4">Reset Kosong</button>
     </div>
 
     <form id="reportForm" class="space-y-6">
-      <div class="bg-white rounded-xl border p-5 shadow-sm grid grid-cols-1 sm:grid-cols-4 gap-4 text-xs">
-        <div><label class="block font-semibold mb-1">Cabang Toko</label><select id="storeSelect" onchange="autoLoadReport()" class="w-full border rounded-lg px-3 py-2 bg-gray-100"></select></div>
-        <div><label class="block font-semibold mb-1">Platform</label><select id="platform" onchange="autoLoadReport()" class="w-full border rounded-lg px-3 py-2 bg-white"><option value="IG">Instagram (IG)</option><option value="TIKTOK">TikTok</option><option value="WA">WhatsApp (WA)</option></select></div>
-        <div><label class="block font-semibold mb-1">Minggu (Week)</label><input type="week" id="weekInput" onchange="autoLoadReport()" required class="w-full border rounded-lg px-3 py-2"></div>
-        <div><label class="block font-semibold mb-1">Nama PIC</label><input type="text" id="picName" required class="w-full border rounded-lg px-3 py-2"></div>
+      <div class="bg-white rounded-xl border border-gray-200 p-5 shadow-sm grid grid-cols-1 sm:grid-cols-4 gap-4">
+        <div>
+          <label class="block text-xs font-semibold mb-1">Cabang Toko</label>
+          <select id="storeSelect" onchange="autoLoadReport()" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-xs bg-gray-100"></select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Platform Media Sosial</label>
+          <select id="platform" onchange="autoLoadReport()" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-xs bg-white">
+            <option value="IG">Instagram (IG)</option>
+            <option value="TIKTOK">TikTok</option>
+            <option value="WA">WhatsApp Business (WA)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Periode Minggu (Week)</label>
+          <input type="week" id="weekInput" onchange="autoLoadReport()" required class="w-full border border-gray-300 rounded-lg px-3 py-2 text-xs">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Nama PIC / Admin Toko</label>
+          <input type="text" id="picName" required placeholder="Contoh: iis, elvira" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-xs">
+        </div>
       </div>
 
-      <div class="flex flex-wrap gap-2 border-b pb-2">
-        <button type="button" onclick="showTab(1)" id="tabBtn1" class="px-4 py-2 text-xs font-bold rounded-lg bg-red-600 text-white">1. KPI Utama</button>
-        <button type="button" onclick="showTab(2)" id="tabBtn2" class="px-4 py-2 text-xs font-semibold rounded-lg bg-white border">2. Konten</button>
-        <button type="button" onclick="showTab(3)" id="tabBtn3" class="px-4 py-2 text-xs font-semibold rounded-lg bg-white border">3. Komunitas & SLA</button>
-        <button type="button" onclick="showTab(4)" id="tabBtn4" class="px-4 py-2 text-xs font-semibold rounded-lg bg-white border">4. Kesehatan (Otomatis)</button>
+      <div class="flex flex-wrap gap-2 border-b border-gray-200 pb-2">
+        <button type="button" onclick="showTab(1)" id="tabBtn1" class="px-4 py-2 text-xs font-bold rounded-lg bg-red-600 text-white">1. KPI Utama & Ringkasan</button>
+        <button type="button" onclick="showTab(2)" id="tabBtn2" class="px-4 py-2 text-xs font-semibold rounded-lg bg-white border text-gray-600">2. Performa Konten</button>
+        <button type="button" onclick="showTab(3)" id="tabBtn3" class="px-4 py-2 text-xs font-semibold rounded-lg bg-white border text-gray-600">3. Komunitas & Keluhan</button>
+        <button type="button" onclick="showTab(4)" id="tabBtn4" class="px-4 py-2 text-xs font-semibold rounded-lg bg-white border text-gray-600">4. Kesehatan Akun (Otomatis)</button>
       </div>
 
-      <section id="tab1" class="bg-white rounded-xl border p-6 shadow-sm space-y-6">
-        <h2 class="text-sm font-bold border-b pb-2">Metrik Kunci Mingguan (Kalkulasi Otomatis)</h2>
+      <section id="tab1" class="bg-white rounded-xl border border-gray-200 p-6 shadow-sm space-y-6">
+        <h2 class="text-sm font-bold text-gray-900 border-b pb-2">Metrik Kunci Mingguan (Kalkulasi Otomatis)</h2>
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
           <div><label class="block font-semibold mb-1">Total Pengikut</label><input type="number" id="followers" required class="w-full border rounded-lg px-3 py-2"></div>
           <div><label class="block font-semibold mb-1">Pengikut Baru (+)</label><input type="number" id="gainedFollowers" oninput="calcAll()" class="w-full border rounded-lg px-3 py-2"></div>
           <div><label class="block font-semibold mb-1">Batal Mengikuti (-)</label><input type="number" id="lostFollowers" oninput="calcAll()" class="w-full border rounded-lg px-3 py-2"></div>
-          <div><label class="block font-semibold text-green-700 mb-1">Net Growth</label><input type="number" id="netGrowth" readonly class="w-full border rounded-lg px-3 py-2 bg-gray-100 font-bold" value="0"></div>
+          <div><label class="block font-semibold text-green-700 mb-1">Net Growth (Otomatis)</label><input type="number" id="netGrowth" readonly class="w-full border rounded-lg px-3 py-2 bg-gray-100 font-bold" value="0"></div>
           <div><label class="block font-semibold mb-1">Jangkauan (Reach)</label><input type="number" id="reach" oninput="calcAll()" required class="w-full border rounded-lg px-3 py-2"></div>
           <div><label class="block font-semibold mb-1">Total Tayangan (Views)</label><input type="number" id="views" required class="w-full border rounded-lg px-3 py-2"></div>
           <div><label class="block font-semibold mb-1">Kunjungan Profil</label><input type="number" id="profileVisits" class="w-full border rounded-lg px-3 py-2"></div>
@@ -60,27 +76,27 @@
           <div><label class="block font-semibold text-indigo-700 mb-1">Engagement Rate %</label><input type="text" id="er" readonly class="w-full border rounded-lg px-3 py-2 bg-gray-100 font-bold" value="0.00"></div>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs pt-2">
-          <div><label class="block font-bold text-green-700 mb-1">Key Wins</label><textarea id="keyWins" rows="3" class="w-full border rounded-lg p-2"></textarea></div>
-          <div><label class="block font-bold text-yellow-700 mb-1">Tantangan</label><textarea id="challenges" rows="3" class="w-full border rounded-lg p-2"></textarea></div>
-          <div><label class="block font-bold text-indigo-700 mb-1">Fokus Minggu Depan</label><textarea id="actionPlanSummary" rows="3" class="w-full border rounded-lg p-2"></textarea></div>
+          <div><label class="block font-bold text-green-700 mb-1">Pencapaian Utama (Key Wins)</label><textarea id="keyWins" rows="3" class="w-full border rounded-lg p-2.5"></textarea></div>
+          <div><label class="block font-bold text-yellow-700 mb-1">Tantangan & Evaluasi</label><textarea id="challenges" rows="3" class="w-full border rounded-lg p-2.5"></textarea></div>
+          <div><label class="block font-bold text-indigo-700 mb-1">Fokus Minggu Depan</label><textarea id="actionPlanSummary" rows="3" class="w-full border rounded-lg p-2.5"></textarea></div>
         </div>
       </section>
 
-      <section id="tab2" class="hidden bg-white rounded-xl border p-6 shadow-sm space-y-4">
+      <section id="tab2" class="hidden bg-white rounded-xl border border-gray-200 p-6 shadow-sm space-y-4">
         <div class="flex justify-between items-center">
-          <h2 class="text-sm font-bold">Rekap Performa Unggahan Konten</h2>
+          <h2 class="text-sm font-bold text-gray-900">Rekap Performa Unggahan Konten</h2>
           <button type="button" onclick="addContentRow()" class="bg-indigo-600 text-white text-xs font-semibold px-3 py-2 rounded-lg">+ Tambah Konten</button>
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-xs text-left border">
-            <thead class="bg-gray-100"><tr><th class="p-2">Tanggal</th><th class="p-2">Judul</th><th class="p-2">Format</th><th class="p-2">Pilar</th><th class="p-2">Reach</th><th class="p-2">Likes</th><th class="p-2">Komen</th><th class="p-2">Shares</th><th class="p-2">Saves</th><th class="p-2">Hapus</th></tr></thead>
+            <thead class="bg-gray-100"><tr><th class="p-2">Tanggal</th><th class="p-2">Judul Konten</th><th class="p-2">Format</th><th class="p-2">Pilar</th><th class="p-2">Reach</th><th class="p-2">Likes</th><th class="p-2">Komen</th><th class="p-2">Shares</th><th class="p-2">Saves</th><th class="p-2">Hapus</th></tr></thead>
             <tbody id="contentRows" class="divide-y"></tbody>
           </table>
         </div>
       </section>
 
-      <section id="tab3" class="hidden bg-white rounded-xl border p-6 shadow-sm space-y-6">
-        <h2 class="text-sm font-bold border-b pb-2">Interaksi, SLA & Sentimen Pelanggan</h2>
+      <section id="tab3" class="hidden bg-white rounded-xl border border-gray-200 p-6 shadow-sm space-y-6">
+        <h2 class="text-sm font-bold text-gray-900 border-b pb-2">Interaksi, SLA & Sentimen Pelanggan</h2>
         <div class="grid grid-cols-2 sm:grid-cols-5 gap-4 text-xs">
           <div><label class="block font-semibold mb-1">Total Chat / DM</label><input type="number" id="totalChat" oninput="calcAll()" class="w-full border rounded-lg px-3 py-2"></div>
           <div><label class="block font-semibold mb-1">Rata-rata SLA (Mnt)</label><input type="number" id="slaMinutes" oninput="calcAll()" required class="w-full border rounded-lg px-3 py-2" value="15"></div>
@@ -89,7 +105,7 @@
           <div><label class="block font-semibold text-red-600 mb-1">Sentimen Negatif</label><input type="number" id="sentNeg" oninput="calcAll()" class="w-full border rounded-lg px-3 py-2"></div>
         </div>
         <div class="flex justify-between items-center pt-2">
-          <h3 class="text-sm font-bold">Log Pertanyaan & Keluhan</h3>
+          <h3 class="text-sm font-bold text-gray-900">Log Pertanyaan & Keluhan</h3>
           <button type="button" onclick="addIssueRow()" class="bg-indigo-600 text-white text-xs font-semibold px-3 py-2 rounded-lg">+ Tambah Isu</button>
         </div>
         <div class="overflow-x-auto">
@@ -100,7 +116,7 @@
         </div>
       </section>
 
-      <section id="tab4" class="hidden bg-white rounded-xl border p-6 shadow-sm space-y-6">
+      <section id="tab4" class="hidden bg-white rounded-xl border border-gray-200 p-6 shadow-sm space-y-6">
         <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-4 space-y-3">
           <div class="flex flex-wrap justify-between items-center gap-2">
             <div>
@@ -115,7 +131,7 @@
           <p id="autoHealthReason" class="text-xs text-gray-700 bg-white p-3 rounded-lg border border-indigo-100">Performa KPI, kecepatan SLA, dan sentimen komunitas dalam batas aman.</p>
         </div>
         <div class="flex justify-between items-center pt-2">
-          <h3 class="text-sm font-bold">Matriks Rencana Aksi Minggu Depan</h3>
+          <h3 class="text-sm font-bold text-gray-900">Matriks Rencana Aksi Minggu Depan</h3>
           <button type="button" onclick="addActionRow()" class="bg-indigo-600 text-white text-xs font-semibold px-3 py-2 rounded-lg">+ Tambah Aksi</button>
         </div>
         <div class="overflow-x-auto">
@@ -222,13 +238,13 @@
       if (negRatio > 15) { score -= 20; notes.push(`Sentimen negatif tinggi (${negRatio.toFixed(1)}%).`); }
 
       score = Math.max(0, score);
-      const status = score >= 80 ? "Aman / Hijau" : score >= 55 ? "Peringatan / Kuning" : "Pelanggaran / Merah";
+      const status = score >= 85 ? "Aman / Hijau" : score >= 60 ? "Peringatan / Kuning" : "Pelanggaran / Merah";
       const note = notes.length ? notes.join(" ") : "Performa KPI, kecepatan SLA, dan sentimen komunitas dalam batas aman.";
 
       currentHealth = { score, status, note };
       const badge = document.getElementById("autoHealthBadge");
       badge.textContent = `Skor: ${score}/100 — ${status}`;
-      badge.className = `text-base font-bold mt-0.5 ${score >= 80 ? "text-green-700" : score >= 55 ? "text-yellow-700" : "text-red-700"}`;
+      badge.className = `text-base font-bold mt-0.5 ${score >= 85 ? "text-green-700" : score >= 60 ? "text-yellow-700" : "text-red-700"}`;
       document.getElementById("autoHealthReason").textContent = note;
     }
 
@@ -296,7 +312,7 @@
         document.getElementById("actionRows").innerHTML = "";
         (d.actions?.length ? d.actions : [{}]).forEach(addActionRow);
         calcAll();
-        banner.className = "rounded-xl p-3 text-xs font-medium flex justify-between border bg-green-50 border-green-200 text-green-800";
+        banner.className = "rounded-xl p-3.5 text-xs font-medium flex items-center justify-between border bg-green-50 border-green-200 text-green-800";
         bannerText.textContent = `✓ Laporan ${week} (${platform}) dimuat otomatis untuk diedit.`;
         return;
       }
@@ -308,7 +324,7 @@
         document.getElementById("followers").value = prev.kpi?.followers ?? "";
         if (prev.actions?.length) { document.getElementById("actionRows").innerHTML = ""; prev.actions.forEach(addActionRow); }
         calcAll();
-        banner.className = "rounded-xl p-3 text-xs font-medium flex justify-between border bg-yellow-50 border-yellow-200 text-yellow-900";
+        banner.className = "rounded-xl p-3.5 text-xs font-medium flex items-center justify-between border bg-yellow-50 border-yellow-200 text-yellow-900";
         bannerText.textContent = `ℹ PIC, Followers & Rencana Aksi disalin otomatis dari minggu sebelumnya.`;
       }
     }
