@@ -1,4 +1,4 @@
-// Master Data 11 Toko Sumatera 2
+// Master Data 11 Toko Regional Sumatera 2
 const STORES_SUMATERA_2 = [
   { loc: "300", name: "MDS LUBUK LINGGAU" },
   { loc: "312", name: "MDS LIPPO PLAZA JAMBI" },
@@ -13,10 +13,10 @@ const STORES_SUMATERA_2 = [
   { loc: "445", name: "MDS PTC PALEMBANG" }
 ];
 
-// Ganti dengan konfigurasi dari Firebase Console Anda
+// Konfigurasi Firebase Project: report-weekly-sosmed-sum-2
 const firebaseConfig = {
-apiKey: "AIzaSyBOEivfVdWJwLOrVUaFz-EKb6wLANp3R6Q",
-  authDomain: "report-weekly-sosmed-sum-2.firebaseapp.com",
+  apiKey: "AIzaSyBOEivfVdWJwLOrVUaFz-EKb6wLANp3R6Q",
+  authDomain: "https://firebaseapp.com",
   projectId: "report-weekly-sosmed-sum-2",
   storageBucket: "report-weekly-sosmed-sum-2.firebasestorage.app",
   messagingSenderId: "60455307380",
@@ -24,14 +24,12 @@ apiKey: "AIzaSyBOEivfVdWJwLOrVUaFz-EKb6wLANp3R6Q",
   measurementId: "G-8PF4STZ2KW"
 };
 
-if (typeof firebase !== 'undefined' && !firebase.apps.length) {
-  firebase.initializeApp(firebaseConfig);
-}
-const auth = typeof firebase !== 'undefined' ? firebase.auth() : null;
-const db = typeof firebase !== 'undefined' ? firebase.firestore() : null;
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
 
 function getSessionUser() {
-  const raw = sessionStorage.getItem("mds_sosmed_user");
+  const raw = localStorage.getItem("mds_session") || sessionStorage.getItem("mds_sosmed_user");
   if (!raw) {
     window.location.href = "index.html";
     return null;
@@ -40,13 +38,9 @@ function getSessionUser() {
 }
 
 function logoutUser() {
-  if (auth) {
-    auth.signOut().finally(() => {
-      sessionStorage.removeItem("mds_sosmed_user");
-      window.location.href = "index.html";
-    });
-  } else {
+  auth.signOut().finally(() => {
+    localStorage.removeItem("mds_session");
     sessionStorage.removeItem("mds_sosmed_user");
     window.location.href = "index.html";
-  }
+  });
 }
