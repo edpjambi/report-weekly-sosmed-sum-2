@@ -626,18 +626,9 @@
 
     function renderDetailTabs(rows) {
       // Tab 1 Executive Summary
-      document.getElementById("detKeyWins").textContent = rows.map(r => r.summary?.keyWins ? `[${r.loc} - ${r.platform}]
-${r.summary.keyWins}` : "").filter(Boolean).join("
-
-") || "Belum ada catatan pencapaian utama.";
-      document.getElementById("detChallenges").textContent = rows.map(r => r.summary?.challenges ? `[${r.loc} - ${r.platform}]
-${r.summary.challenges}` : "").filter(Boolean).join("
-
-") || "Belum ada catatan tantangan.";
-      document.getElementById("detActionPlan").textContent = rows.map(r => r.summary?.actionPlan ? `[${r.loc} - ${r.platform}]
-${r.summary.actionPlan}` : "").filter(Boolean).join("
-
-") || "Belum ada catatan fokus minggu depan.";
+      document.getElementById("detKeyWins").textContent = rows.map(r => r.summary?.keyWins ? `[${r.loc} - ${r.platform}]\n${r.summary.keyWins}` : "").filter(Boolean).join("\n\n") || "Belum ada catatan pencapaian utama.";
+      document.getElementById("detChallenges").textContent = rows.map(r => r.summary?.challenges ? `[${r.loc} - ${r.platform}]\n${r.summary.challenges}` : "").filter(Boolean).join("\n\n") || "Belum ada catatan tantangan.";
+      document.getElementById("detActionPlan").textContent = rows.map(r => r.summary?.actionPlan ? `[${r.loc} - ${r.platform}]\n${r.summary.actionPlan}` : "").filter(Boolean).join("\n\n") || "Belum ada catatan fokus minggu depan.";
 
       // Tab 2 Content Distribution & Top Content
       const sumDist = (k) => rows.reduce((a, b) => a + Number(b.contentDistribution?.[k] || 0), 0);
