@@ -3,280 +3,481 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Input Laporan Mingguan — SosmedPulse MDS</title>
-  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+  <title>Input Laporan Mingguan — SosmedPulse MDS Command Hub</title>
+  <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+  </style>
 </head>
-<body class="bg-gray-50 text-gray-800 pb-16">
-  <header class="bg-white border-b border-gray-200 px-6 py-4 sticky top-0 z-20 flex flex-wrap justify-between items-center gap-4">
-    <div>
-      <h1 class="font-bold text-lg text-gray-900">Form Input Laporan Kinerja Media Sosial Mingguan</h1>
-      <p id="storeBadge" class="text-xs text-red-600 font-semibold"></p>
-    </div>
-    <div class="flex flex-wrap gap-2">
-      <a href="dashboard.html" class="px-3.5 py-2 text-xs font-medium bg-gray-100 rounded-lg hover:bg-gray-200">Lihat Dashboard</a>
-      <button type="button" onclick="document.getElementById('pwdModal').classList.remove('hidden')" class="px-3.5 py-2 text-xs font-medium bg-yellow-50 text-yellow-800 border border-yellow-200 rounded-lg hover:bg-yellow-100">Ubah Password</button>
-      <button type="button" onclick="logoutUser()" class="px-3.5 py-2 text-xs font-medium text-red-600 border border-red-200 rounded-lg">Keluar</button>
+<body class="bg-slate-50 text-slate-800 pb-20">
+  <!-- Command Hub Top Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap justify-between items-center gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-red-600 to-rose-700 text-white font-extrabold flex items-center justify-center shadow-sm text-lg">M</div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-red-600">MATAHARI • COMMAND HUB</span>
+            <span id="platformPill" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-pink-100 text-pink-800">INSTAGRAM</span>
+          </div>
+          <h1 class="font-bold text-base sm:text-lg text-slate-900">Input Laporan Mingguan Media Sosial</h1>
+          <p id="storeBadge" class="text-xs text-slate-500 font-medium"></p>
+        </div>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <a href="dashboard.html" class="px-3.5 py-2 text-xs font-bold bg-slate-900 text-white rounded-xl hover:bg-slate-800 transition">Buka Dashboard Hub</a>
+        <button type="button" onclick="document.getElementById('pwdModal').classList.remove('hidden')" class="px-3.5 py-2 text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 rounded-xl hover:bg-amber-100">Ubah Password</button>
+        <button type="button" onclick="logoutUser()" class="px-3.5 py-2 text-xs font-semibold text-red-600 border border-red-200 rounded-xl hover:bg-red-50">Keluar</button>
+      </div>
     </div>
   </header>
 
-  <main class="max-w-6xl mx-auto p-6 space-y-6">
-    <div id="autoLoadBanner" class="hidden rounded-xl p-3.5 text-xs font-medium flex items-center justify-between border">
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 pt-6 space-y-6">
+    <!-- Banner Status Auto-Load / Template -->
+    <div id="autoLoadBanner" class="hidden rounded-2xl p-3.5 text-xs font-semibold flex items-center justify-between border shadow-sm">
       <span id="autoLoadText"></span>
       <button type="button" onclick="clearFormInputs()" class="underline font-bold ml-4">Reset Kosong</button>
     </div>
 
     <form id="reportForm" class="space-y-6">
-      <!-- Identitas Laporan -->
-      <div class="bg-white rounded-xl border border-gray-200 p-5 shadow-sm grid grid-cols-1 sm:grid-cols-5 gap-4">
-        <div>
-          <label class="block text-xs font-semibold mb-1">Cabang Toko</label>
-          <select id="storeSelect" onchange="autoLoadReport()" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-xs bg-gray-100"></select>
+      <!-- Identitas Laporan (Sesuai Header Sheet 1: Ringkasan & Metrik) -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+        <div class="flex flex-wrap justify-between items-center border-b border-slate-100 pb-3">
+          <div>
+            <h2 class="text-sm font-bold text-slate-900">Identitas Laporan & Kanal Platform</h2>
+            <p class="text-xs text-slate-500">Pilih cabang, kanal (IG / TikTok / WA Business), dan minggu laporan — label metrik otomatis menyesuaikan kanal.</p>
+          </div>
+          <span class="text-xs font-semibold text-slate-500 bg-slate-100 px-3 py-1 rounded-lg">Departemen: Marketing / Visual Merchandise</span>
         </div>
-        <div>
-          <label class="block text-xs font-semibold mb-1">Platform Media Sosial</label>
-          <select id="platform" onchange="autoLoadReport()" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-xs bg-white">
-            <option value="IG">Instagram (IG)</option>
-            <option value="TIKTOK">TikTok</option>
-            <option value="WA">WhatsApp Business (WA)</option>
-          </select>
-        </div>
-        <div>
-          <label class="block text-xs font-semibold mb-1">Username / Akun</label>
-          <input type="text" id="accountHandle" placeholder="@matahari_lippo_plaza_jambi" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-xs">
-        </div>
-        <div>
-          <label class="block text-xs font-semibold mb-1">Periode Minggu (Week)</label>
-          <input type="week" id="weekInput" onchange="autoLoadReport()" required class="w-full border border-gray-300 rounded-lg px-3 py-2 text-xs">
-        </div>
-        <div>
-          <label class="block text-xs font-semibold mb-1">Nama PIC / Admin Toko</label>
-          <input type="text" id="picName" required placeholder="Contoh: iis, elvira" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-xs">
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3.5 text-xs">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Cabang Toko</label>
+            <select id="storeSelect" onchange="autoLoadReport()" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-slate-50 font-semibold"></select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Platform Media Sosial</label>
+            <select id="platform" onchange="onPlatformChange()" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white font-bold text-red-700">
+              <option value="IG">Instagram (IG)</option>
+              <option value="TIKTOK">TikTok</option>
+              <option value="WA">WhatsApp Business (WA)</option>
+            </select>
+          </div>
+          <div>
+            <label id="lblAccountHandle" class="block font-bold text-slate-700 mb-1">Nama Akun / Brand</label>
+            <input type="text" id="accountHandle" placeholder="@matahari_lippo_plaza_jambi" class="w-full border border-slate-300 rounded-xl px-3 py-2">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Siklus Minggu (Week)</label>
+            <input type="week" id="weekInput" onchange="autoLoadReport()" required class="w-full border border-slate-300 rounded-xl px-3 py-2">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Rentang Tanggal (7 Hari)</label>
+            <input type="text" id="periodLabel" placeholder="28 Nov – 4 Des 2026" class="w-full border border-slate-300 rounded-xl px-3 py-2">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">PIC / Admin Toko</label>
+            <input type="text" id="picName" required placeholder="iis, elvira, rachman" class="w-full border border-slate-300 rounded-xl px-3 py-2">
+          </div>
         </div>
       </div>
 
-      <!-- Navigasi Tab -->
-      <div class="flex flex-wrap gap-2 border-b border-gray-200 pb-2">
-        <button type="button" onclick="showTab(1)" id="tabBtn1" class="px-4 py-2 text-xs font-bold rounded-lg bg-red-600 text-white">1. KPI Utama & Trafik</button>
-        <button type="button" onclick="showTab(2)" id="tabBtn2" class="px-4 py-2 text-xs font-semibold rounded-lg bg-white border text-gray-600">2. Distribusi & Top Konten</button>
-        <button type="button" onclick="showTab(3)" id="tabBtn3" class="px-4 py-2 text-xs font-semibold rounded-lg bg-white border text-gray-600">3. Audiens & Jam Aktif</button>
-        <button type="button" onclick="showTab(4)" id="tabBtn4" class="px-4 py-2 text-xs font-semibold rounded-lg bg-white border text-gray-600">4. Komunitas & SLA</button>
-        <button type="button" onclick="showTab(5)" id="tabBtn5" class="px-4 py-2 text-xs font-semibold rounded-lg bg-white border text-gray-600">5. Kesehatan & Rekomendasi</button>
+      <!-- 5 Tab Sesuai 6 Sheet Excel -->
+      <div class="flex flex-wrap gap-2 bg-white p-2 rounded-2xl border border-slate-200 shadow-sm">
+        <button type="button" onclick="showTab(1)" id="tabBtn1" class="px-4 py-2 text-xs font-bold rounded-xl bg-red-600 text-white shadow-sm">1. Ringkasan & Metrik (KPI)</button>
+        <button type="button" onclick="showTab(2)" id="tabBtn2" class="px-4 py-2 text-xs font-semibold rounded-xl text-slate-600 hover:bg-slate-100">2. Rekap Unggahan & Distribusi</button>
+        <button type="button" onclick="showTab(3)" id="tabBtn3" class="px-4 py-2 text-xs font-semibold rounded-xl text-slate-600 hover:bg-slate-100">3. Interaksi & Komunitas (SLA)</button>
+        <button type="button" onclick="showTab(4)" id="tabBtn4" class="px-4 py-2 text-xs font-semibold rounded-xl text-slate-600 hover:bg-slate-100">4. Kesehatan Akun & Keamanan</button>
+        <button type="button" onclick="showTab(5)" id="tabBtn5" class="px-4 py-2 text-xs font-semibold rounded-xl text-slate-600 hover:bg-slate-100">5. Demografi, Tren & Rencana Aksi</button>
       </div>
 
-      <!-- TAB 1: KPI UTAMA, PERBANDINGAN MINGGU LALU & TRAFIK HARIAN -->
-      <section id="tab1" class="bg-white rounded-xl border border-gray-200 p-6 shadow-sm space-y-6">
-        <h2 class="text-sm font-bold text-gray-900 border-b pb-2">Ringkasan Kinerja & Perbandingan Minggu Sebelumnya (Kalkulasi Otomatis)</h2>
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
-          <div><label class="block font-semibold mb-1">Total Tayangan (Views)</label><input type="number" id="views" oninput="calcAll()" required class="w-full border rounded-lg px-3 py-2"></div>
-          <div><label class="block font-semibold mb-1">Views vs Minggu Lalu (%)</label><input type="number" step="0.1" id="viewsWoW" placeholder="-7.1" class="w-full border rounded-lg px-3 py-2"></div>
-          <div><label class="block font-semibold mb-1">Tayangan dari Pengikut</label><input type="number" id="followerViews" oninput="calcAll()" class="w-full border rounded-lg px-3 py-2"></div>
-          <div><label class="block font-semibold mb-1">Tayangan Non-Pengikut</label><input type="number" id="nonFollowerViews" oninput="calcAll()" class="w-full border rounded-lg px-3 py-2"></div>
-
-          <div><label class="block font-semibold mb-1">Pemirsa Terjangkau (Reach)</label><input type="number" id="reach" oninput="calcAll()" required class="w-full border rounded-lg px-3 py-2"></div>
-          <div><label class="block font-semibold mb-1">Reach vs Minggu Lalu (%)</label><input type="number" step="0.1" id="reachWoW" placeholder="+34.7" class="w-full border rounded-lg px-3 py-2"></div>
-          <div><label class="block font-semibold text-indigo-700 mb-1">Rasio Follower : Non-Follower</label><input type="text" id="followerViewsRatio" readonly class="w-full border rounded-lg px-3 py-2 bg-gray-100 font-bold" value="0% vs 0%"></div>
-          <div><label class="block font-semibold mb-1">Kunjungan Profil</label><input type="number" id="profileVisits" class="w-full border rounded-lg px-3 py-2"></div>
-
-          <div><label class="block font-semibold mb-1">Total Pengikut (Followers)</label><input type="number" id="followers" required class="w-full border rounded-lg px-3 py-2"></div>
-          <div><label class="block font-semibold mb-1">Followers vs Minggu Lalu (%)</label><input type="number" step="0.1" id="followersWoW" placeholder="+0.1" class="w-full border rounded-lg px-3 py-2"></div>
-          <div><label class="block font-semibold mb-1">Pengikut Baru (+)</label><input type="number" id="gainedFollowers" oninput="calcAll()" class="w-full border rounded-lg px-3 py-2"></div>
-          <div><label class="block font-semibold mb-1">Batal Mengikuti (-)</label><input type="number" id="lostFollowers" oninput="calcAll()" class="w-full border rounded-lg px-3 py-2"></div>
-
-          <div><label class="block font-semibold text-green-700 mb-1">Pertumbuhan Bersih (Net)</label><input type="number" id="netGrowth" readonly class="w-full border rounded-lg px-3 py-2 bg-gray-100 font-bold" value="0"></div>
-          <div><label class="block font-semibold mb-1">Total Interaksi / Chat</label><input type="number" id="engagement" oninput="calcAll()" required class="w-full border rounded-lg px-3 py-2"></div>
-          <div><label class="block font-semibold mb-1">Simpanan (Saves) & Bagikan (Shares)</label><div class="grid grid-cols-2 gap-1"><input type="number" id="saves" placeholder="Saves" class="w-full border rounded-lg px-2 py-2"><input type="number" id="shares" placeholder="Shares" class="w-full border rounded-lg px-2 py-2"></div></div>
-          <div><label class="block font-semibold text-indigo-700 mb-1">Engagement Rate (ER %)</label><input type="text" id="er" readonly class="w-full border rounded-lg px-3 py-2 bg-gray-100 font-bold" value="0.00"></div>
+      <!-- TAB 1: RINGKASAN & METRIK (SHEET 1 & SUMMARY) -->
+      <section id="tab1" class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-6">
+        <div class="flex flex-wrap justify-between items-center border-b border-slate-100 pb-3">
+          <div>
+            <h2 class="text-sm font-bold text-slate-900" id="tab1Title">Ringkasan KPI Utama & Perbandingan Mingguan (Instagram)</h2>
+            <p class="text-xs text-slate-500">Isi metrik minggu ini (W) dan minggu lalu (W-1) — pertumbuhan (%) dan Net Growth terhitung otomatis.</p>
+          </div>
+          <div class="flex items-center gap-2 text-xs">
+            <span class="font-semibold text-slate-600">Target ER (%):</span>
+            <input type="number" step="0.1" id="targetER" value="3.5" class="w-20 border border-slate-300 rounded-lg px-2 py-1 text-right font-bold">
+          </div>
         </div>
 
-        <div class="border-t pt-4">
-          <h3 class="text-xs font-bold text-gray-800 uppercase mb-3">Trafik Harian & Dinamika Audiens</h3>
-          <div class="grid grid-cols-1 sm:grid-cols-4 gap-4 text-xs">
-            <div><label class="block font-semibold mb-1">Klik Tautan Bio/WA</label><input type="number" id="linkClicks" class="w-full border rounded-lg px-3 py-2"></div>
-            <div><label class="block font-semibold mb-1">Puncak Trafik Harian</label><input type="text" id="peakTraffic" placeholder="Contoh: 30 Nov (~2.500 tayangan)" class="w-full border rounded-lg px-3 py-2"></div>
-            <div class="sm:col-span-2"><label class="block font-semibold mb-1">Tren Harian Minggu Ini</label><input type="text" id="dailyTrendNote" placeholder="Contoh: Melandai stabil pasca-puncak 1–4 Desember" class="w-full border rounded-lg px-3 py-2"></div>
+        <!-- Baris 1: Audiens / Kontak -->
+        <div>
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-red-700 mb-3" id="secAudienceTitle">A. Metrik Audiens & Pertumbuhan Pengikut</h3>
+          <div class="grid grid-cols-2 sm:grid-cols-6 gap-3.5 text-xs">
+            <div>
+              <label id="lblFollowersPrev" class="block font-semibold text-slate-600 mb-1">Pengikut Minggu Lalu (W-1)</label>
+              <input type="number" id="followersPrev" oninput="calcAll()" class="w-full border border-slate-300 rounded-xl px-3 py-2" placeholder="8712">
+            </div>
+            <div>
+              <label id="lblFollowers" class="block font-bold text-slate-800 mb-1">Total Pengikut Kini (W) *</label>
+              <input type="number" id="followers" oninput="calcAll()" required class="w-full border border-slate-300 rounded-xl px-3 py-2" placeholder="8717">
+            </div>
+            <div>
+              <label id="lblGained" class="block font-semibold text-emerald-700 mb-1">Pengikut Baru (+)</label>
+              <input type="number" id="gainedFollowers" oninput="calcAll()" class="w-full border border-slate-300 rounded-xl px-3 py-2" placeholder="22">
+            </div>
+            <div>
+              <label id="lblLost" class="block font-semibold text-rose-600 mb-1">Batal Mengikuti (-)</label>
+              <input type="number" id="lostFollowers" oninput="calcAll()" class="w-full border border-slate-300 rounded-xl px-3 py-2" placeholder="17">
+            </div>
+            <div>
+              <label class="block font-bold text-emerald-800 mb-1">Pertumbuhan Bersih (Net)</label>
+              <input type="number" id="netGrowth" readonly class="w-full border border-emerald-200 rounded-xl px-3 py-2 bg-emerald-50 font-extrabold text-emerald-800" value="0">
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">Pertumbuhan Audiens (%)</label>
+              <input type="text" id="followersWoWDisplay" readonly class="w-full border border-slate-200 rounded-xl px-3 py-2 bg-slate-100 font-bold" value="0.0%">
+            </div>
+          </div>
+        </div>
+
+        <!-- Baris 2: Visibilitas (Views & Reach) -->
+        <div class="border-t border-slate-100 pt-4">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-indigo-700 mb-3" id="secVisibilityTitle">B. Visibilitas, Jangkauan (Reach) & Tayangan (Views)</h3>
+          <div class="grid grid-cols-2 sm:grid-cols-6 gap-3.5 text-xs">
+            <div>
+              <label id="lblReachPrev" class="block font-semibold text-slate-600 mb-1">Reach Minggu Lalu (W-1)</label>
+              <input type="number" id="reachPrev" oninput="calcAll()" class="w-full border border-slate-300 rounded-xl px-3 py-2" placeholder="2828">
+            </div>
+            <div>
+              <label id="lblReach" class="block font-bold text-slate-800 mb-1">Jangkauan / Reach (W) *</label>
+              <input type="number" id="reach" oninput="calcAll()" required class="w-full border border-slate-300 rounded-xl px-3 py-2" placeholder="3809">
+            </div>
+            <div>
+              <label id="lblViewsPrev" class="block font-semibold text-slate-600 mb-1">Views Minggu Lalu (W-1)</label>
+              <input type="number" id="viewsPrev" oninput="calcAll()" class="w-full border border-slate-300 rounded-xl px-3 py-2" placeholder="19969">
+            </div>
+            <div>
+              <label id="lblViews" class="block font-bold text-slate-800 mb-1">Total Tayangan / Views (W) *</label>
+              <input type="number" id="views" oninput="calcAll()" required class="w-full border border-slate-300 rounded-xl px-3 py-2" placeholder="18523">
+            </div>
+            <div>
+              <label id="lblFollowerViews" class="block font-semibold text-slate-600 mb-1">Tayangan Pengikut</label>
+              <input type="number" id="followerViews" oninput="calcAll()" class="w-full border border-slate-300 rounded-xl px-3 py-2" placeholder="13441">
+            </div>
+            <div>
+              <label id="lblNonFollowerViews" class="block font-semibold text-slate-600 mb-1">Tayangan Non-Pengikut</label>
+              <input type="number" id="nonFollowerViews" oninput="calcAll()" class="w-full border border-slate-300 rounded-xl px-3 py-2" placeholder="5082">
+            </div>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5 text-xs mt-3">
+            <div class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 flex justify-between items-center">
+              <span class="text-slate-500">Pertumbuhan Reach:</span>
+              <span id="reachWoWBadge" class="font-extrabold text-indigo-700">0.0%</span>
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 flex justify-between items-center">
+              <span class="text-slate-500">Pertumbuhan Views:</span>
+              <span id="viewsWoWBadge" class="font-extrabold text-slate-800">0.0%</span>
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 flex justify-between items-center sm:col-span-2">
+              <span class="text-slate-500" id="lblSplitRatio">Rasio Pengikut vs Non-Pengikut:</span>
+              <span id="followerViewsRatio" class="font-extrabold text-slate-800">0% vs 0%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Baris 3: Profil & Interaksi -->
+        <div class="border-t border-slate-100 pt-4">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-amber-700 mb-3" id="secEngagementTitle">C. Konversi Profil & Interaksi Konten</h3>
+          <div class="grid grid-cols-2 sm:grid-cols-6 gap-3.5 text-xs">
+            <div>
+              <label id="lblProfileVisits" class="block font-semibold text-slate-600 mb-1">Kunjungan Profil</label>
+              <input type="number" id="profileVisits" class="w-full border border-slate-300 rounded-xl px-3 py-2" placeholder="520">
+            </div>
+            <div>
+              <label id="lblLinkClicks" class="block font-semibold text-slate-600 mb-1">Klik Tautan Bio / CTA</label>
+              <input type="number" id="linkClicks" class="w-full border border-slate-300 rounded-xl px-3 py-2" placeholder="48">
+            </div>
+            <div>
+              <label id="lblEngagement" class="block font-bold text-slate-800 mb-1">Total Interaksi / Respon *</label>
+              <input type="number" id="engagement" oninput="calcAll()" required class="w-full border border-slate-300 rounded-xl px-3 py-2" placeholder="83">
+            </div>
+            <div>
+              <label id="lblSaves" class="block font-semibold text-slate-600 mb-1">Total Simpanan (Saves)</label>
+              <input type="number" id="saves" class="w-full border border-slate-300 rounded-xl px-3 py-2" placeholder="0">
+            </div>
+            <div>
+              <label id="lblShares" class="block font-semibold text-slate-600 mb-1">Total Bagikan (Shares)</label>
+              <input type="number" id="shares" class="w-full border border-slate-300 rounded-xl px-3 py-2" placeholder="53">
+            </div>
+            <div>
+              <label class="block font-bold text-indigo-800 mb-1">Engagement Rate (ER %)</label>
+              <input type="text" id="er" readonly class="w-full border border-indigo-200 rounded-xl px-3 py-2 bg-indigo-50 font-extrabold text-indigo-800" value="0.00">
+            </div>
+          </div>
+        </div>
+
+        <!-- Baris 4: Ringkasan Eksekutif (Sesuai 3 Kolom Utama Sheet 1) -->
+        <div class="border-t border-slate-100 pt-4">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-3">D. Ringkasan Eksekutif (Executive Summary)</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+            <div>
+              <label class="block font-bold text-emerald-700 mb-1">🌟 Pencapaian Utama (Key Wins)</label>
+              <textarea id="keyWins" rows="3" placeholder="• Reach naik +34,7% (3.809 pemirsa)&#10;• Konten info loker SPG & promo mall viral shares" class="w-full border border-slate-300 rounded-xl p-2.5"></textarea>
+            </div>
+            <div>
+              <label class="block font-bold text-amber-700 mb-1">⚠️ Tantangan & Evaluasi</label>
+              <textarea id="challenges" rows="3" placeholder="• Tayangan non-pengikut turun -21,5%&#10;• Komentar masih minim pada postingan feed" class="w-full border border-slate-300 rounded-xl p-2.5"></textarea>
+            </div>
+            <div>
+              <label class="block font-bold text-indigo-700 mb-1">🎯 Fokus & Rekomendasi Minggu Depan</label>
+              <textarea id="actionPlanSummary" rows="3" placeholder="• Optimalkan jam tayang prime time 18.00–21.00 WIB&#10;• Tambahkan CTA diskusi & perbanyak Reels" class="w-full border border-slate-300 rounded-xl p-2.5"></textarea>
+            </div>
           </div>
         </div>
       </section>
 
-      <!-- TAB 2: DISTRIBUSI JENIS KONTEN & TOP PERFORMING CONTENT -->
-      <section id="tab2" class="hidden bg-white rounded-xl border border-gray-200 p-6 shadow-sm space-y-6">
+      <!-- TAB 2: REKAP UNGGAHAN KONTEN & DISTRIBUSI FORMAT (SHEET 2 & SUMMARY) -->
+      <section id="tab2" class="hidden bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-6">
         <div>
-          <h2 class="text-sm font-bold text-gray-900 border-b pb-2 mb-4">Distribusi Tayangan Berdasarkan Jenis Konten</h2>
+          <h2 class="text-sm font-bold text-slate-900 border-b border-slate-100 pb-2 mb-4" id="distSectionTitle">Distribusi Tayangan Berdasarkan Jenis Konten</h2>
           <div class="grid grid-cols-2 sm:grid-cols-5 gap-4 text-xs">
             <div>
-              <label class="block font-semibold mb-1">Postingan (Feeds/Carousel)</label>
-              <input type="number" id="viewsFeed" oninput="calcAll()" class="w-full border rounded-lg px-3 py-2" placeholder="0">
-              <p id="pctFeed" class="text-xs text-indigo-600 font-semibold mt-1">0.0%</p>
+              <label id="lblFormat1" class="block font-semibold text-slate-700 mb-1">Postingan (Feeds / Carousel)</label>
+              <input type="number" id="viewsFeed" oninput="calcAll()" class="w-full border border-slate-300 rounded-xl px-3 py-2" placeholder="7600">
+              <p id="pctFeed" class="text-xs text-red-600 font-bold mt-1">0.0%</p>
             </div>
             <div>
-              <label class="block font-semibold mb-1">Cerita (Stories)</label>
-              <input type="number" id="viewsStory" oninput="calcAll()" class="w-full border rounded-lg px-3 py-2" placeholder="0">
-              <p id="pctStory" class="text-xs text-indigo-600 font-semibold mt-1">0.0%</p>
+              <label id="lblFormat2" class="block font-semibold text-slate-700 mb-1">Cerita (Stories / Status)</label>
+              <input type="number" id="viewsStory" oninput="calcAll()" class="w-full border border-slate-300 rounded-xl px-3 py-2" placeholder="7300">
+              <p id="pctStory" class="text-xs text-red-600 font-bold mt-1">0.0%</p>
             </div>
             <div>
-              <label class="block font-semibold mb-1">Reels / Short Video</label>
-              <input type="number" id="viewsReels" oninput="calcAll()" class="w-full border rounded-lg px-3 py-2" placeholder="0">
-              <p id="pctReels" class="text-xs text-indigo-600 font-semibold mt-1">0.0%</p>
+              <label id="lblFormat3" class="block font-semibold text-slate-700 mb-1">Reels / Short Video</label>
+              <input type="number" id="viewsReels" oninput="calcAll()" class="w-full border border-slate-300 rounded-xl px-3 py-2" placeholder="3500">
+              <p id="pctReels" class="text-xs text-red-600 font-bold mt-1">0.0%</p>
             </div>
             <div>
-              <label class="block font-semibold mb-1">Siaran Langsung (Live)</label>
-              <input type="number" id="viewsLive" oninput="calcAll()" class="w-full border rounded-lg px-3 py-2" placeholder="0">
-              <p id="pctLive" class="text-xs text-indigo-600 font-semibold mt-1">0.0%</p>
+              <label id="lblFormat4" class="block font-semibold text-slate-700 mb-1">Live / Katalog / Group</label>
+              <input type="number" id="viewsLive" oninput="calcAll()" class="w-full border border-slate-300 rounded-xl px-3 py-2" placeholder="0">
+              <p id="pctLive" class="text-xs text-red-600 font-bold mt-1">0.0%</p>
             </div>
             <div>
-              <label class="block font-semibold text-gray-700 mb-1">Total Tayangan Konten</label>
-              <input type="number" id="totalContentViews" readonly class="w-full border rounded-lg px-3 py-2 bg-gray-100 font-bold" value="0">
-              <p class="text-xs text-gray-500 mt-1">Akumulasi 4 Format</p>
+              <label class="block font-bold text-slate-800 mb-1">Total Tayangan Konten</label>
+              <input type="number" id="totalContentViews" readonly class="w-full border border-slate-200 rounded-xl px-3 py-2 bg-slate-100 font-extrabold" value="0">
+              <p class="text-[11px] text-slate-500 mt-1">100% Akumulasi</p>
             </div>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs mt-4">
-            <div><label class="block font-semibold mb-1">Format Unggulan Minggu Ini</label><input type="text" id="topFormatNote" placeholder="Contoh: Feeds & Stories (80,4%) — Kontributor utama tayangan" class="w-full border rounded-lg px-3 py-2"></div>
-            <div><label class="block font-semibold mb-1">Rekomendasi Format Minggu Depan</label><input type="text" id="formatRecommendation" placeholder="Contoh: Perbanyak Reels untuk audiens baru & carousel event" class="w-full border rounded-lg px-3 py-2"></div>
+            <div><label class="block font-semibold text-slate-700 mb-1">Format Unggulan Minggu Ini</label><input type="text" id="topFormatNote" placeholder="Feeds & Stories (80,4%) — Kontributor utama tayangan" class="w-full border border-slate-300 rounded-xl px-3 py-2"></div>
+            <div><label class="block font-semibold text-slate-700 mb-1">Rekomendasi Format Minggu Depan</label><input type="text" id="formatRecommendation" placeholder="Perbanyak Reels promo tenant & carousel event" class="w-full border border-slate-300 rounded-xl px-3 py-2"></div>
           </div>
         </div>
 
-        <div class="border-t pt-4 space-y-3">
-          <div class="flex justify-between items-center">
+        <div class="border-t border-slate-100 pt-4 space-y-3">
+          <div class="flex flex-wrap justify-between items-center gap-2">
             <div>
-              <h2 class="text-sm font-bold text-gray-900">Konten Teratas Minggu Ini (Top Performing Content)</h2>
-              <p class="text-xs text-gray-500">ER (%) per baris dihitung otomatis dari (Likes + Komen + Shares + Saves) / Tayangan</p>
+              <h2 class="text-sm font-bold text-slate-900">Rekap Performa Unggahan Konten (Content Performance)</h2>
+              <p class="text-xs text-slate-500">Total Interaksi, ER (%), dan Status Kinerja dihitung otomatis per baris konten.</p>
             </div>
-            <button type="button" onclick="addContentRow()" class="bg-indigo-600 text-white text-xs font-semibold px-3 py-2 rounded-lg">+ Tambah Konten</button>
+            <button type="button" onclick="addContentRow()" class="bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-sm">+ Tambah Konten</button>
           </div>
-          <div class="overflow-x-auto">
-            <table class="w-full text-xs text-left border">
-              <thead class="bg-gray-100">
+          <div class="overflow-x-auto rounded-xl border border-slate-200">
+            <table class="w-full text-xs text-left">
+              <thead class="bg-slate-100 text-slate-700 font-bold">
                 <tr>
-                  <th class="p-2">Tanggal</th>
-                  <th class="p-2">Judul Konten</th>
-                  <th class="p-2">Format</th>
-                  <th class="p-2">Pilar</th>
-                  <th class="p-2">Tayangan</th>
-                  <th class="p-2">Likes</th>
-                  <th class="p-2">Komen</th>
-                  <th class="p-2">Shares</th>
-                  <th class="p-2">Saves</th>
-                  <th class="p-2 text-right">Interaksi</th>
-                  <th class="p-2 text-right">ER %</th>
-                  <th class="p-2">Hapus</th>
+                  <th class="p-2.5">Tanggal</th>
+                  <th class="p-2.5">Hari & Jam</th>
+                  <th class="p-2.5">Judul / Topik Konten</th>
+                  <th class="p-2.5">Format</th>
+                  <th class="p-2.5">Pilar</th>
+                  <th class="p-2.5">Reach/Views</th>
+                  <th class="p-2.5" id="thContentMetric1">Likes</th>
+                  <th class="p-2.5" id="thContentMetric2">Komen</th>
+                  <th class="p-2.5" id="thContentMetric3">Shares</th>
+                  <th class="p-2.5" id="thContentMetric4">Saves</th>
+                  <th class="p-2.5 text-right">Interaksi</th>
+                  <th class="p-2.5 text-right">ER %</th>
+                  <th class="p-2.5">Catatan</th>
+                  <th class="p-2.5">Hapus</th>
                 </tr>
               </thead>
-              <tbody id="contentRows" class="divide-y"></tbody>
+              <tbody id="contentRows" class="divide-y divide-slate-200"></tbody>
             </table>
           </div>
         </div>
       </section>
 
-      <!-- TAB 3: DEMOGRAFI AUDIENS & WAKTU PALING AKTIF -->
-      <section id="tab3" class="hidden bg-white rounded-xl border border-gray-200 p-6 shadow-sm space-y-6">
-        <h2 class="text-sm font-bold text-gray-900 border-b pb-2">Demografi Audiens & Waktu Paling Aktif Pengikut</h2>
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
-          <div><label class="block font-semibold mb-1">Gender: Wanita (%)</label><input type="number" step="0.1" id="demoFemale" placeholder="79.8" class="w-full border rounded-lg px-3 py-2"></div>
-          <div><label class="block font-semibold mb-1">Gender: Laki-laki (%)</label><input type="number" step="0.1" id="demoMale" placeholder="20.2" class="w-full border rounded-lg px-3 py-2"></div>
-          <div><label class="block font-semibold mb-1">Lokasi: Indonesia (%)</label><input type="number" step="0.1" id="demoId" placeholder="99.6" class="w-full border rounded-lg px-3 py-2"></div>
-          <div><label class="block font-semibold mb-1">Lokasi: Internasional (%)</label><input type="number" step="0.1" id="demoIntl" placeholder="0.4" class="w-full border rounded-lg px-3 py-2"></div>
-
-          <div><label class="block font-semibold mb-1">Usia 18–24 Tahun (%)</label><input type="number" step="0.1" id="age18_24" placeholder="7.3" class="w-full border rounded-lg px-3 py-2"></div>
-          <div><label class="block font-semibold mb-1">Usia 25–34 Tahun (%)</label><input type="number" step="0.1" id="age25_34" placeholder="51.9" class="w-full border rounded-lg px-3 py-2"></div>
-          <div><label class="block font-semibold mb-1">Usia 35–44 Tahun (%)</label><input type="number" step="0.1" id="age35_44" placeholder="30.6" class="w-full border rounded-lg px-3 py-2"></div>
-          <div><label class="block font-semibold mb-1">Usia 45–54 Tahun (%)</label><input type="number" step="0.1" id="age45_54" placeholder="7.8" class="w-full border rounded-lg px-3 py-2"></div>
-          <div><label class="block font-semibold mb-1">Usia Lainnya (%)</label><input type="number" step="0.1" id="ageOther" placeholder="2.4" class="w-full border rounded-lg px-3 py-2"></div>
-
-          <div><label class="block font-semibold mb-1">Hari Paling Aktif</label><input type="text" id="activeDays" placeholder="Senin, Rabu, & Jumat" class="w-full border rounded-lg px-3 py-2"></div>
-          <div><label class="block font-semibold mb-1">Jam Puncak (Peak Hours)</label><input type="text" id="peakHours" placeholder="18.00 – 21.00 WIB" class="w-full border rounded-lg px-3 py-2"></div>
-          <div><label class="block font-semibold mb-1">Rekomendasi Jam Posting</label><input type="text" id="bestPostTime" placeholder="Pukul 18.00 WIB" class="w-full border rounded-lg px-3 py-2"></div>
+      <!-- TAB 3: INTERAKSI & MANAJEMEN KOMUNITAS (SHEET 3) -->
+      <section id="tab3" class="hidden bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-6">
+        <div class="flex flex-wrap justify-between items-center border-b border-slate-100 pb-3">
+          <div>
+            <h2 class="text-sm font-bold text-slate-900">Interaksi & Manajemen Komunitas (Community Management)</h2>
+            <p class="text-xs text-slate-500">Monitoring percakapan masuk, waktu respons (SLA), sentimen audiens, dan tingkat penyelesaian isu.</p>
+          </div>
+          <div class="flex gap-3 text-xs">
+            <span class="px-3 py-1 rounded-lg bg-emerald-50 text-emerald-800 font-bold" id="badgePosPct">Sentimen Positif: 0%</span>
+            <span class="px-3 py-1 rounded-lg bg-indigo-50 text-indigo-800 font-bold" id="badgeResRate">Penyelesaian Isu: 100%</span>
+          </div>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-          <div><label class="block font-semibold mb-1">Tipe Respon Konten Audiens</label><input type="text" id="audienceResponseType" placeholder="Contoh: Sensitif terhadap info loker & event mall" class="w-full border rounded-lg px-3 py-2"></div>
-          <div><label class="block font-semibold mb-1">Tone of Voice Ideal</label><input type="text" id="idealTone" placeholder="Contoh: Hangat, informatif, ramah keluarga" class="w-full border rounded-lg px-3 py-2"></div>
-        </div>
-      </section>
 
-      <!-- TAB 4: KOMUNITAS, SLA & KELUHAN -->
-      <section id="tab4" class="hidden bg-white rounded-xl border border-gray-200 p-6 shadow-sm space-y-6">
-        <h2 class="text-sm font-bold text-gray-900 border-b pb-2">Interaksi Komunitas, SLA & Sentimen Pelanggan</h2>
-        <div class="grid grid-cols-2 sm:grid-cols-5 gap-4 text-xs">
-          <div><label class="block font-semibold mb-1">Total Chat / DM</label><input type="number" id="totalChat" oninput="calcAll()" class="w-full border rounded-lg px-3 py-2"></div>
-          <div><label class="block font-semibold mb-1">Rata-rata SLA (Mnt)</label><input type="number" id="slaMinutes" oninput="calcAll()" required class="w-full border rounded-lg px-3 py-2" value="15"></div>
-          <div><label class="block font-semibold text-green-700 mb-1">Sentimen Positif</label><input type="number" id="sentPos" oninput="calcAll()" class="w-full border rounded-lg px-3 py-2"></div>
-          <div><label class="block font-semibold mb-1">Sentimen Netral</label><input type="number" id="sentNeu" oninput="calcAll()" class="w-full border rounded-lg px-3 py-2"></div>
-          <div><label class="block font-semibold text-red-600 mb-1">Sentimen Negatif</label><input type="number" id="sentNeg" oninput="calcAll()" class="w-full border rounded-lg px-3 py-2"></div>
+        <div class="grid grid-cols-2 sm:grid-cols-6 gap-3.5 text-xs">
+          <div><label class="block font-bold text-slate-700 mb-1">Total Percakapan Masuk</label><input type="number" id="totalChat" oninput="calcAll()" class="w-full border border-slate-300 rounded-xl px-3 py-2" placeholder="485"></div>
+          <div><label class="block font-semibold text-slate-700 mb-1">Ditanggapi / Dibalas</label><input type="number" id="repliedChat" oninput="calcAll()" class="w-full border border-slate-300 rounded-xl px-3 py-2" placeholder="483"></div>
+          <div><label class="block font-bold text-slate-700 mb-1">Rata-rata SLA (Menit)</label><input type="number" id="slaMinutes" oninput="calcAll()" required class="w-full border border-slate-300 rounded-xl px-3 py-2" value="18"></div>
+          <div><label class="block font-semibold text-emerald-700 mb-1">Sentimen Positif</label><input type="number" id="sentPos" oninput="calcAll()" class="w-full border border-slate-300 rounded-xl px-3 py-2" placeholder="404"></div>
+          <div><label class="block font-semibold text-slate-600 mb-1">Sentimen Netral</label><input type="number" id="sentNeu" oninput="calcAll()" class="w-full border border-slate-300 rounded-xl px-3 py-2" placeholder="66"></div>
+          <div><label class="block font-semibold text-rose-600 mb-1">Sentimen Negatif</label><input type="number" id="sentNeg" oninput="calcAll()" class="w-full border border-slate-300 rounded-xl px-3 py-2" placeholder="15"></div>
         </div>
+
         <div class="flex justify-between items-center pt-2">
-          <h3 class="text-sm font-bold text-gray-900">Log Pertanyaan & Keluhan</h3>
-          <button type="button" onclick="addIssueRow()" class="bg-indigo-600 text-white text-xs font-semibold px-3 py-2 rounded-lg">+ Tambah Isu</button>
+          <h3 class="text-sm font-bold text-slate-900">Log Pertanyaan Populer, Keluhan & Status Tindak Lanjut</h3>
+          <button type="button" onclick="addIssueRow()" class="bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl">+ Tambah Log Isu</button>
         </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-xs text-left border">
-            <thead class="bg-gray-100"><tr><th class="p-2">Kategori</th><th class="p-2">Pertanyaan/Keluhan</th><th class="p-2">Solusi Admin</th><th class="p-2">Respon (Mnt)</th><th class="p-2">Status</th><th class="p-2">Hapus</th></tr></thead>
-            <tbody id="issueRows" class="divide-y"></tbody>
+        <div class="overflow-x-auto rounded-xl border border-slate-200">
+          <table class="w-full text-xs text-left">
+            <thead class="bg-slate-100 text-slate-700 font-bold">
+              <tr>
+                <th class="p-2.5">Sub-Kanal</th>
+                <th class="p-2.5">Kategori Isu</th>
+                <th class="p-2.5">Pertanyaan / Keluhan</th>
+                <th class="p-2.5">Solusi Admin</th>
+                <th class="p-2.5">Respon (Mnt)</th>
+                <th class="p-2.5">Status</th>
+                <th class="p-2.5">Hapus</th>
+              </tr>
+            </thead>
+            <tbody id="issueRows" class="divide-y divide-slate-200"></tbody>
           </table>
         </div>
       </section>
 
-      <!-- TAB 5: KESEHATAN AKUN, EVALUASI & REKOMENDASI STRATEGIS -->
-      <section id="tab5" class="hidden bg-white rounded-xl border border-gray-200 p-6 shadow-sm space-y-6">
-        <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-4 space-y-3">
+      <!-- TAB 4: KESEHATAN AKUN & LOG PELANGGARAN (SHEET 4) -->
+      <section id="tab4" class="hidden bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-6">
+        <div class="bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-200 rounded-2xl p-4 space-y-2" id="healthBannerBox">
           <div class="flex flex-wrap justify-between items-center gap-2">
             <div>
-              <span class="text-xs font-bold uppercase text-indigo-800">Hasil Analisa Kesehatan Akun Otomatis</span>
-              <p id="autoHealthBadge" class="text-base font-bold text-green-700 mt-0.5">Skor: 100/100 — Aman / Hijau</p>
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-800">Audit Otomatis Kesehatan & Keamanan Akun</span>
+              <p id="autoHealthBadge" class="text-base font-extrabold text-emerald-700 mt-0.5">Skor: 100/100 — Aman / Hijau</p>
             </div>
-            <label class="flex items-center gap-2 text-xs font-semibold bg-white px-3 py-2 rounded-lg border cursor-pointer">
+            <label class="flex items-center gap-2 text-xs font-bold bg-white px-3.5 py-2 rounded-xl border border-slate-200 cursor-pointer shadow-sm">
               <input type="checkbox" id="hasViolation" onchange="calcAll()">
-              <span>Ada Pelanggaran Hak Cipta / Pembatasan Platform</span>
+              <span>Ada Pelanggaran / Pembatasan / Blokir Nomor</span>
             </label>
           </div>
-          <p id="autoHealthReason" class="text-xs text-gray-700 bg-white p-3 rounded-lg border border-indigo-100">Performa KPI, kecepatan SLA, dan sentimen komunitas dalam batas aman.</p>
+          <p id="autoHealthReason" class="text-xs text-slate-700 bg-white/90 p-3 rounded-xl border border-emerald-100">Performa KPI, kecepatan SLA, dan sentimen komunitas dalam batas aman.</p>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
-          <div>
-            <label class="block font-bold text-green-700 mb-1">1. Pencapaian Utama (Key Wins)</label>
-            <textarea id="keyWins" rows="4" placeholder="Contoh: Maksimalkan konten shareable (Info Event & Loker SPG) yang memicu lonjakan reach +34,7%" class="w-full border rounded-lg p-2.5"></textarea>
-          </div>
-          <div>
-            <label class="block font-bold text-yellow-700 mb-1">2. Tantangan & Evaluasi Kinerja</label>
-            <textarea id="challenges" rows="4" placeholder="Contoh: Tayangan non-pengikut turun -21,5%, perlu dorongan konten Reels dinamis" class="w-full border rounded-lg p-2.5"></textarea>
-          </div>
-          <div>
-            <label class="block font-bold text-indigo-700 mb-1">3. Rekomendasi Strategis Minggu Depan</label>
-            <textarea id="actionPlanSummary" rows="4" placeholder="Contoh: Optimalkan jadwal penayangan tepat pukul 18.00 WIB pada hari Senin, Rabu & Jumat" class="w-full border rounded-lg p-2.5"></textarea>
+        <div>
+          <h3 class="text-sm font-bold text-slate-900 mb-3">4 Indikator Keamanan Akun (Sesuai Sheet Kesehatan Akun)</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+            <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/60 space-y-2">
+              <label class="block font-bold text-slate-800">1. Pedoman Komunitas / Kebijakan Platform</label>
+              <select id="indGuideline" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white font-semibold">
+                <option value="Baik / Hijau">✅ Baik / Hijau (Bebas Pelanggaran)</option>
+                <option value="Peringatan / Kuning">⚠️ Peringatan / Kuning</option>
+                <option value="Pelanggaran / Merah">❌ Pelanggaran / Merah</option>
+              </select>
+            </div>
+            <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/60 space-y-2">
+              <label class="block font-bold text-slate-800">2. Kelayakan Rekomendasi (Explore / FYP / Centang Hijau)</label>
+              <select id="indEligible" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white font-semibold">
+                <option value="Layak (Eligible)">✅ Layak (Eligible)</option>
+                <option value="Terbatas Sebagian">⚠️ Terbatas Sebagian</option>
+                <option value="Tidak Layak">❌ Tidak Layak</option>
+              </select>
+            </div>
+            <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/60 space-y-2">
+              <label class="block font-bold text-slate-800">3. Hak Cipta Musik, Audio & Template Pesan</label>
+              <select id="indCopyright" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white font-semibold">
+                <option value="Aman / Bebas Klaim">✅ Aman / Bebas Klaim</option>
+                <option value="Ada Klaim Audio / Template">⚠️ Ada Klaim Audio / Template</option>
+              </select>
+            </div>
+            <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/60 space-y-2">
+              <label class="block font-bold text-slate-800">4. Pembatasan Fitur, Shadowban & Limit Kirim</label>
+              <select id="indShadowban" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white font-semibold">
+                <option value="Normal (Bebas)">✅ Normal (Bebas)</option>
+                <option value="Terkena Limit / Pembatasan">⚠️ Terkena Limit / Pembatasan</option>
+              </select>
+            </div>
           </div>
         </div>
 
-        <div class="flex justify-between items-center pt-2">
-          <h3 class="text-sm font-bold text-gray-900">Matriks Rencana Aksi Minggu Depan</h3>
-          <button type="button" onclick="addActionRow()" class="bg-indigo-600 text-white text-xs font-semibold px-3 py-2 rounded-lg">+ Tambah Aksi</button>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Catatan Log Keamanan / Insiden Minggu Ini</label>
+          <input type="text" id="securityIncidentNote" placeholder="Nihil / Bebas Pelanggaran — Tidak ada catatan restriksi di dasbor profesional." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs">
         </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-xs text-left border">
-            <thead class="bg-gray-100"><tr><th class="p-2">Kategori</th><th class="p-2">Tugas Spesifik</th><th class="p-2">Target</th><th class="p-2">PIC</th><th class="p-2">Deadline</th><th class="p-2">Status</th><th class="p-2">Hapus</th></tr></thead>
-            <tbody id="actionRows" class="divide-y"></tbody>
-          </table>
+      </section>
+
+      <!-- TAB 5: DEMOGRAFI AUDIENS, WAKTU AKTIF & MATRIKS RENCANA AKSI (SHEET 5 & SUMMARY) -->
+      <section id="tab5" class="hidden bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-6">
+        <div>
+          <h2 class="text-sm font-bold text-slate-900 border-b border-slate-100 pb-2 mb-4">Demografi Audiens & Waktu Paling Aktif Pengikut</h2>
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-3.5 text-xs">
+            <div><label class="block font-semibold text-slate-700 mb-1">Wanita (%)</label><input type="number" step="0.1" id="demoFemale" placeholder="79.8" class="w-full border border-slate-300 rounded-xl px-3 py-2"></div>
+            <div><label class="block font-semibold text-slate-700 mb-1">Laki-laki (%)</label><input type="number" step="0.1" id="demoMale" placeholder="20.2" class="w-full border border-slate-300 rounded-xl px-3 py-2"></div>
+            <div><label class="block font-semibold text-slate-700 mb-1">Usia 25–34 Thn (%)</label><input type="number" step="0.1" id="age25_34" placeholder="51.9" class="w-full border border-slate-300 rounded-xl px-3 py-2"></div>
+            <div><label class="block font-semibold text-slate-700 mb-1">Usia 35–44 Thn (%)</label><input type="number" step="0.1" id="age35_44" placeholder="30.6" class="w-full border border-slate-300 rounded-xl px-3 py-2"></div>
+            <div><label class="block font-semibold text-slate-700 mb-1">Usia 18–24 / 45+ (%)</label><div class="grid grid-cols-2 gap-1"><input type="number" step="0.1" id="age18_24" placeholder="7.3" class="w-full border border-slate-300 rounded-xl px-2 py-2"><input type="number" step="0.1" id="age45_54" placeholder="10.2" class="w-full border border-slate-300 rounded-xl px-2 py-2"></div></div>
+
+            <div><label class="block font-semibold text-slate-700 mb-1">Lokasi Indonesia (%)</label><input type="number" step="0.1" id="demoId" placeholder="99.6" class="w-full border border-slate-300 rounded-xl px-3 py-2"></div>
+            <div><label class="block font-semibold text-slate-700 mb-1">Puncak Trafik Harian</label><input type="text" id="peakTraffic" placeholder="30 Nov (~2.500 views)" class="w-full border border-slate-300 rounded-xl px-3 py-2"></div>
+            <div><label class="block font-semibold text-slate-700 mb-1">Hari Paling Aktif</label><input type="text" id="activeDays" placeholder="Senin, Rabu, & Jumat" class="w-full border border-slate-300 rounded-xl px-3 py-2"></div>
+            <div><label class="block font-semibold text-slate-700 mb-1">Jam Puncak (Peak Hours)</label><input type="text" id="peakHours" placeholder="18.00 – 21.00 WIB" class="w-full border border-slate-300 rounded-xl px-3 py-2"></div>
+            <div><label class="block font-semibold text-slate-700 mb-1">Rekomendasi Jam Tayang</label><input type="text" id="bestPostTime" placeholder="Pukul 18.00 WIB" class="w-full border border-slate-300 rounded-xl px-3 py-2"></div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs mt-3">
+            <div><label class="block font-semibold text-slate-700 mb-1">Tren Harian & Tipe Respon Audiens</label><input type="text" id="dailyTrendNote" placeholder="Melandai stabil pasca-puncak; sensitif terhadap info loker & event" class="w-full border border-slate-300 rounded-xl px-3 py-2"></div>
+            <div><label class="block font-semibold text-slate-700 mb-1">Tone of Voice Ideal</label><input type="text" id="idealTone" placeholder="Hangat, informatif, ramah keluarga" class="w-full border border-slate-300 rounded-xl px-3 py-2"></div>
+          </div>
+        </div>
+
+        <div class="border-t border-slate-100 pt-4 space-y-3">
+          <div class="flex justify-between items-center">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">Matriks Rencana Aksi Minggu Depan (Next Week Action Plan)</h3>
+              <p class="text-xs text-slate-500">Sesuai Sheet Rencana Aksi & Tren (Kategori Kerja, Tugas Spesifik, Target Output, Prioritas, PIC, Deadline, Status)</p>
+            </div>
+            <button type="button" onclick="addActionRow()" class="bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl">+ Tambah Rencana Aksi</button>
+          </div>
+          <div class="overflow-x-auto rounded-xl border border-slate-200">
+            <table class="w-full text-xs text-left">
+              <thead class="bg-slate-100 text-slate-700 font-bold">
+                <tr>
+                  <th class="p-2.5">Kategori Kerja</th>
+                  <th class="p-2.5">Rencana Aksi / Tugas Spesifik</th>
+                  <th class="p-2.5">Target Output</th>
+                  <th class="p-2.5">Prioritas</th>
+                  <th class="p-2.5">PIC</th>
+                  <th class="p-2.5">Deadline</th>
+                  <th class="p-2.5">Status</th>
+                  <th class="p-2.5">Hapus</th>
+                </tr>
+              </thead>
+              <tbody id="actionRows" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
         </div>
       </section>
 
       <div class="flex justify-end">
-        <button type="submit" class="bg-red-600 hover:bg-red-700 text-white font-bold px-8 py-3 rounded-xl text-sm shadow-md">Simpan Laporan ke Database</button>
+        <button type="submit" class="bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700 text-white font-bold px-8 py-3.5 rounded-2xl text-sm shadow-lg shadow-red-600/20 transition">
+          Simpan Laporan ke Database Command Hub
+        </button>
       </div>
     </form>
   </main>
 
-  <div id="pwdModal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-sm w-full p-6 space-y-4 shadow-xl">
+  <div id="pwdModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 space-y-4 shadow-xl border border-slate-200">
       <div class="flex justify-between items-center border-b pb-2">
         <h3 class="font-bold text-sm">Ubah Password Akun Toko</h3>
-        <button type="button" onclick="document.getElementById('pwdModal').classList.add('hidden')" class="font-bold">✕</button>
+        <button type="button" onclick="document.getElementById('pwdModal').classList.add('hidden')" class="font-bold text-slate-400 hover:text-slate-700">✕</button>
       </div>
       <div class="space-y-3 text-xs">
-        <div><label class="block font-semibold mb-1">Password Lama</label><input type="password" id="oldPwd" class="w-full border rounded-lg px-3 py-2"></div>
-        <div><label class="block font-semibold mb-1">Password Baru (Min. 6 Karakter)</label><input type="password" id="newPwdSelf" class="w-full border rounded-lg px-3 py-2"></div>
+        <div><label class="block font-semibold mb-1">Password Lama</label><input type="password" id="oldPwd" class="w-full border border-slate-300 rounded-xl px-3 py-2"></div>
+        <div><label class="block font-semibold mb-1">Password Baru (Min. 6 Karakter)</label><input type="password" id="newPwdSelf" class="w-full border border-slate-300 rounded-xl px-3 py-2"></div>
       </div>
-      <button type="button" onclick="changeOwnPassword()" class="w-full bg-red-600 text-white font-bold py-2.5 rounded-lg text-xs">Simpan Password Baru</button>
+      <button type="button" onclick="changeOwnPassword()" class="w-full bg-red-600 text-white font-bold py-2.5 rounded-xl text-xs">Simpan Password Baru</button>
     </div>
   </div>
 
@@ -294,7 +495,142 @@
       }
     });
     if (user && user.role !== "admin") storeSelect.disabled = true;
-    if (user) document.getElementById("storeBadge").textContent = `Login sebagai: ${user.storeName} (${user.loc})`;
+    if (user) document.getElementById("storeBadge").textContent = `Login aktif: ${user.storeName} (${user.loc})`;
+
+    // Platform-specific terminology adapter (IG, TIKTOK, WA)
+    const PLATFORM_LABELS = {
+      IG: {
+        pill: "INSTAGRAM",
+        pillClass: "bg-pink-100 text-pink-800",
+        title: "Ringkasan KPI Utama & Perbandingan Mingguan (Instagram)",
+        handle: "Nama Akun / Brand (@IG)",
+        secAud: "A. Metrik Audiens & Pertumbuhan Pengikut (Followers)",
+        fPrev: "Pengikut Minggu Lalu (W-1)",
+        fNow: "Total Pengikut Kini (W) *",
+        gained: "Pengikut Baru (+)",
+        lost: "Batal Mengikuti (-)",
+        secVis: "B. Visibilitas, Jangkauan (Reach) & Tayangan (Views)",
+        rPrev: "Accounts Reached (W-1)",
+        rNow: "Pemirsa Terjangkau / Reach (W) *",
+        vPrev: "Total Tayangan / Views (W-1)",
+        vNow: "Total Tayangan / Views (W) *",
+        fv: "Tayangan dari Pengikut",
+        nfv: "Tayangan Non-Pengikut",
+        ratio: "Rasio Pengikut vs Non-Pengikut:",
+        pVisits: "Kunjungan Profil (Profile Visits)",
+        lClicks: "Klik Tautan Bio (Link Clicks)",
+        eng: "Total Interaksi Konten (Engagement) *",
+        saves: "Total Simpanan (Saves)",
+        shares: "Total Bagikan (Shares)",
+        f1: "Postingan (Feeds / Carousel)",
+        f2: "Cerita (Stories)",
+        f3: "Reels",
+        f4: "Video Siaran Langsung (Live)",
+        m1: "Likes", m2: "Komen", m3: "Shares", m4: "Saves",
+        formats: ["Postingan", "Story", "Reels", "Live"]
+      },
+      TIKTOK: {
+        pill: "TIKTOK",
+        pillClass: "bg-slate-900 text-white",
+        title: "Ringkasan KPI Utama & Perbandingan Mingguan (TikTok)",
+        handle: "Nama Akun TikTok (@username)",
+        secAud: "A. Metrik Audiens & Pertumbuhan Followers TikTok",
+        fPrev: "Followers Minggu Lalu (W-1)",
+        fNow: "Total Followers Kini (W) *",
+        gained: "New Followers (+)",
+        lost: "Unfollow (-)",
+        secVis: "B. Visibilitas FYP, Reached Audience & Video Views",
+        rPrev: "Reached Audience (W-1)",
+        rNow: "Reached Audience (W) *",
+        vPrev: "Video Views (W-1)",
+        vNow: "Total Video Views (W) *",
+        fv: "Views dari Followers",
+        nfv: "Views dari For You Page (FYP)",
+        ratio: "Rasio Followers vs FYP:",
+        pVisits: "Profile Views TikTok",
+        lClicks: "Klik Tautan / Keranjang",
+        eng: "Total Engagement (Like+Komen+Share+Fav) *",
+        saves: "Favorites / Add to Fav",
+        shares: "Total Shares",
+        f1: "TikTok Video (15–60 dtk)",
+        f2: "TikTok Photo Mode / Carousel",
+        f3: "TikTok Stories",
+        f4: "TikTok LIVE",
+        m1: "Likes", m2: "Komen", m3: "Shares", m4: "Favorites",
+        formats: ["TikTok Video", "Photo Carousel", "TikTok Story", "TikTok LIVE"]
+      },
+      WA: {
+        pill: "WHATSAPP BUSINESS",
+        pillClass: "bg-emerald-100 text-emerald-800",
+        title: "Ringkasan KPI Utama & Perbandingan Mingguan (WhatsApp Business)",
+        handle: "Nomor / Nama Akun WA Business",
+        secAud: "A. Pertumbuhan Database Kontak & Pelanggan Member",
+        fPrev: "Kontak Tersimpan (W-1)",
+        fNow: "Total Kontak Aktif Kini (W) *",
+        gained: "Kontak Baru Masuk (+)",
+        lost: "Opt-Out / Blokir (-)",
+        secVis: "B. Jangkauan Broadcast, WA Status & Katalog Produk",
+        rPrev: "Penerima Broadcast Terbaca (W-1)",
+        rNow: "Penerima Terbaca / Reach (W) *",
+        vPrev: "Total Tayangan Status & Katalog (W-1)",
+        vNow: "Total Tayangan Status & Pesan (W) *",
+        fv: "Tayangan Kontak Tersimpan",
+        nfv: "Tayangan Lead Baru (Click-to-WA)",
+        ratio: "Rasio Kontak Lama vs Lead Baru:",
+        pVisits: "Kunjungan Profil Bisnis / Katalog",
+        lClicks: "Klik Tautan Promo / Order WA",
+        eng: "Total Balasan Chat & Order Masuk *",
+        saves: "Simpan Katalog / Produk",
+        shares: "Teruskan Pesan (Forward)",
+        f1: "WA Broadcast Promo",
+        f2: "WA Status Harian",
+        f3: "Katalog Produk / Koleksi",
+        f4: "WA Group Komunitas",
+        m1: "Dibaca", m2: "Balasan", m3: "Forward", m4: "Klik Order",
+        formats: ["WA Broadcast", "WA Status", "Katalog WA", "WA Group"]
+      }
+    };
+
+    function applyPlatformLabels() {
+      const p = document.getElementById("platform").value;
+      const cfg = PLATFORM_LABELS[p] || PLATFORM_LABELS.IG;
+      const pill = document.getElementById("platformPill");
+      pill.textContent = cfg.pill;
+      pill.className = `px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${cfg.pillClass}`;
+      document.getElementById("tab1Title").textContent = cfg.title;
+      document.getElementById("lblAccountHandle").textContent = cfg.handle;
+      document.getElementById("secAudienceTitle").textContent = cfg.secAud;
+      document.getElementById("lblFollowersPrev").textContent = cfg.fPrev;
+      document.getElementById("lblFollowers").textContent = cfg.fNow;
+      document.getElementById("lblGained").textContent = cfg.gained;
+      document.getElementById("lblLost").textContent = cfg.lost;
+      document.getElementById("secVisibilityTitle").textContent = cfg.secVis;
+      document.getElementById("lblReachPrev").textContent = cfg.rPrev;
+      document.getElementById("lblReach").textContent = cfg.rNow;
+      document.getElementById("lblViewsPrev").textContent = cfg.vPrev;
+      document.getElementById("lblViews").textContent = cfg.vNow;
+      document.getElementById("lblFollowerViews").textContent = cfg.fv;
+      document.getElementById("lblNonFollowerViews").textContent = cfg.nfv;
+      document.getElementById("lblSplitRatio").textContent = cfg.ratio;
+      document.getElementById("lblProfileVisits").textContent = cfg.pVisits;
+      document.getElementById("lblLinkClicks").textContent = cfg.lClicks;
+      document.getElementById("lblEngagement").textContent = cfg.eng;
+      document.getElementById("lblSaves").textContent = cfg.saves;
+      document.getElementById("lblShares").textContent = cfg.shares;
+      document.getElementById("lblFormat1").textContent = cfg.f1;
+      document.getElementById("lblFormat2").textContent = cfg.f2;
+      document.getElementById("lblFormat3").textContent = cfg.f3;
+      document.getElementById("lblFormat4").textContent = cfg.f4;
+      document.getElementById("thContentMetric1").textContent = cfg.m1;
+      document.getElementById("thContentMetric2").textContent = cfg.m2;
+      document.getElementById("thContentMetric3").textContent = cfg.m3;
+      document.getElementById("thContentMetric4").textContent = cfg.m4;
+    }
+
+    function onPlatformChange() {
+      applyPlatformLabels();
+      autoLoadReport();
+    }
 
     function getCurrentISOWeek() {
       const now = new Date();
@@ -315,25 +651,49 @@
     }
 
     document.getElementById("weekInput").value = getCurrentISOWeek();
+    applyPlatformLabels();
 
     function showTab(num) {
       [1, 2, 3, 4, 5].forEach(i => {
         document.getElementById("tab" + i).classList.toggle("hidden", i !== num);
         document.getElementById("tabBtn" + i).className = i === num
-          ? "px-4 py-2 text-xs font-bold rounded-lg bg-red-600 text-white"
-          : "px-4 py-2 text-xs font-semibold rounded-lg bg-white border text-gray-600";
+          ? "px-4 py-2 text-xs font-bold rounded-xl bg-red-600 text-white shadow-sm"
+          : "px-4 py-2 text-xs font-semibold rounded-xl text-slate-600 hover:bg-slate-100";
       });
     }
 
     let currentHealth = { score: 100, status: "Aman / Hijau", note: "Performa KPI, SLA, dan sentimen komunitas prima." };
 
+    function calcWoW(curr, prev) {
+      if (!prev || prev <= 0) return 0;
+      return Number((((curr - prev) / prev) * 100).toFixed(1));
+    }
+
     function calcAll() {
+      const fPrev = Number(document.getElementById("followersPrev").value || 0);
+      const fNow = Number(document.getElementById("followers").value || 0);
       const gained = Number(document.getElementById("gainedFollowers").value || 0);
       const lost = Number(document.getElementById("lostFollowers").value || 0);
       const net = gained - lost;
       document.getElementById("netGrowth").value = net;
 
+      const fWoW = calcWoW(fNow, fPrev);
+      document.getElementById("followersWoWDisplay").value = `${fWoW > 0 ? "+" : ""}${fWoW.toFixed(1)}%`;
+
+      const rPrev = Number(document.getElementById("reachPrev").value || 0);
       const reach = Number(document.getElementById("reach").value || 0);
+      const rWoW = calcWoW(reach, rPrev);
+      const rBadge = document.getElementById("reachWoWBadge");
+      rBadge.textContent = `${rWoW > 0 ? "+" : ""}${rWoW.toFixed(1)}%`;
+      rBadge.className = `font-extrabold ${rWoW >= 0 ? "text-emerald-700" : "text-rose-600"}`;
+
+      const vPrev = Number(document.getElementById("viewsPrev").value || 0);
+      const views = Number(document.getElementById("views").value || 0);
+      const vWoW = calcWoW(views, vPrev);
+      const vBadge = document.getElementById("viewsWoWBadge");
+      vBadge.textContent = `${vWoW > 0 ? "+" : ""}${vWoW.toFixed(1)}%`;
+      vBadge.className = `font-extrabold ${vWoW >= 0 ? "text-emerald-700" : "text-rose-600"}`;
+
       const eng = Number(document.getElementById("engagement").value || 0);
       const er = reach > 0 ? Number(((eng / reach) * 100).toFixed(2)) : 0;
       document.getElementById("er").value = er.toFixed(2);
@@ -342,13 +702,9 @@
       const fViews = Number(document.getElementById("followerViews").value || 0);
       const nfViews = Number(document.getElementById("nonFollowerViews").value || 0);
       const totSplitViews = fViews + nfViews;
-      if (totSplitViews > 0) {
-        const fPct = ((fViews / totSplitViews) * 100).toFixed(1);
-        const nfPct = ((nfViews / totSplitViews) * 100).toFixed(1);
-        document.getElementById("followerViewsRatio").value = `${fPct}% vs ${nfPct}%`;
-      } else {
-        document.getElementById("followerViewsRatio").value = "0% vs 0%";
-      }
+      document.getElementById("followerViewsRatio").textContent = totSplitViews > 0
+        ? `${((fViews / totSplitViews) * 100).toFixed(1)}% vs ${((nfViews / totSplitViews) * 100).toFixed(1)}%`
+        : "0% vs 0%";
 
       // Distribusi Konten
       const vFeed = Number(document.getElementById("viewsFeed").value || 0);
@@ -380,13 +736,21 @@
       const neu = Number(document.getElementById("sentNeu").value || 0);
       const neg = Number(document.getElementById("sentNeg").value || 0);
       const totalSent = pos + neu + neg;
+      const posPct = totalSent > 0 ? ((pos / totalSent) * 100).toFixed(1) : "0.0";
       const negRatio = totalSent > 0 ? (neg / totalSent) * 100 : 0;
+      document.getElementById("badgePosPct").textContent = `Sentimen Positif: ${posPct}%`;
+
+      const totChat = Number(document.getElementById("totalChat").value || 0);
+      const repChat = Number(document.getElementById("repliedChat").value || 0);
+      const resRate = totChat > 0 ? ((repChat / totChat) * 100).toFixed(1) : "100.0";
+      document.getElementById("badgeResRate").textContent = `Tingkat Respons: ${resRate}%`;
+
       const violation = document.getElementById("hasViolation").checked;
 
       let score = 100;
       const notes = [];
-      if (violation) { score -= 45; notes.push("Terdapat pelanggaran hak cipta/pembatasan fitur platform."); }
-      if (net < 0) { score -= 15; notes.push(`Pertumbuhan pengikut negatif (${net}).`); }
+      if (violation) { score -= 45; notes.push("Terdapat pelanggaran/pembatasan platform."); }
+      if (net < 0) { score -= 15; notes.push(`Pertumbuhan audiens negatif (${net}).`); }
       if (reach > 0 && er < 1.0) { score -= 15; notes.push(`Engagement Rate rendah (${er}% < 1%).`); }
       if (sla > 60) { score -= 20; notes.push(`SLA respon lambat (${sla} menit > 60 mnt).`); }
       else if (sla > 30) { score -= 10; notes.push(`SLA respon perlu dipercepat (${sla} menit).`); }
@@ -399,25 +763,30 @@
       currentHealth = { score, status, note };
       const badge = document.getElementById("autoHealthBadge");
       badge.textContent = `Skor: ${score}/100 — ${status}`;
-      badge.className = `text-base font-bold mt-0.5 ${score >= 85 ? "text-green-700" : score >= 60 ? "text-yellow-700" : "text-red-700"}`;
+      badge.className = `text-base font-extrabold mt-0.5 ${score >= 85 ? "text-emerald-700" : score >= 60 ? "text-amber-700" : "text-rose-700"}`;
       document.getElementById("autoHealthReason").textContent = note;
     }
 
     function addContentRow(d = {}) {
+      const p = document.getElementById("platform").value;
+      const fmts = (PLATFORM_LABELS[p] || PLATFORM_LABELS.IG).formats;
+      const optionsHtml = fmts.map(f => `<option ${d.format === f ? "selected" : ""}>${f}</option>`).join("");
       const tr = document.createElement("tr");
       tr.innerHTML = `
-        <td class="p-1.5"><input type="date" value="${d.date||""}" class="c-date border rounded px-2 py-1"></td>
-        <td class="p-1.5"><input type="text" value="${d.title||""}" placeholder="Judul konten" class="c-title border rounded px-2 py-1 w-44"></td>
-        <td class="p-1.5"><select class="c-format border rounded px-2 py-1"><option ${d.format==="Postingan"?"selected":""}>Postingan</option><option ${d.format==="Reels"?"selected":""}>Reels</option><option ${d.format==="Story"?"selected":""}>Story</option><option ${d.format==="TikTok Video"?"selected":""}>TikTok Video</option></select></td>
-        <td class="p-1.5"><input type="text" value="${d.pillar||""}" placeholder="Promo/Event" class="c-pillar border rounded px-2 py-1 w-24"></td>
-        <td class="p-1.5"><input type="number" oninput="calcAll()" value="${d.reach||0}" class="c-reach border rounded px-2 py-1 w-16"></td>
-        <td class="p-1.5"><input type="number" oninput="calcAll()" value="${d.likes||0}" class="c-likes border rounded px-2 py-1 w-14"></td>
-        <td class="p-1.5"><input type="number" oninput="calcAll()" value="${d.comments||0}" class="c-comments border rounded px-2 py-1 w-14"></td>
-        <td class="p-1.5"><input type="number" oninput="calcAll()" value="${d.shares||0}" class="c-shares border rounded px-2 py-1 w-14"></td>
-        <td class="p-1.5"><input type="number" oninput="calcAll()" value="${d.saves||0}" class="c-saves border rounded px-2 py-1 w-14"></td>
+        <td class="p-1.5"><input type="date" value="${d.date||""}" class="c-date border border-slate-300 rounded-lg px-2 py-1"></td>
+        <td class="p-1.5"><input type="text" value="${d.dayTime||""}" placeholder="Senin, 18:00" class="c-daytime border border-slate-300 rounded-lg px-2 py-1 w-24"></td>
+        <td class="p-1.5"><input type="text" value="${d.title||""}" placeholder="Judul konten" class="c-title border border-slate-300 rounded-lg px-2 py-1 w-44"></td>
+        <td class="p-1.5"><select class="c-format border border-slate-300 rounded-lg px-2 py-1">${optionsHtml}</select></td>
+        <td class="p-1.5"><input type="text" value="${d.pillar||""}" placeholder="Promo/Event" class="c-pillar border border-slate-300 rounded-lg px-2 py-1 w-24"></td>
+        <td class="p-1.5"><input type="number" oninput="calcAll()" value="${d.reach||0}" class="c-reach border border-slate-300 rounded-lg px-2 py-1 w-16"></td>
+        <td class="p-1.5"><input type="number" oninput="calcAll()" value="${d.likes||0}" class="c-likes border border-slate-300 rounded-lg px-2 py-1 w-14"></td>
+        <td class="p-1.5"><input type="number" oninput="calcAll()" value="${d.comments||0}" class="c-comments border border-slate-300 rounded-lg px-2 py-1 w-14"></td>
+        <td class="p-1.5"><input type="number" oninput="calcAll()" value="${d.shares||0}" class="c-shares border border-slate-300 rounded-lg px-2 py-1 w-14"></td>
+        <td class="p-1.5"><input type="number" oninput="calcAll()" value="${d.saves||0}" class="c-saves border border-slate-300 rounded-lg px-2 py-1 w-14"></td>
         <td class="p-1.5 text-right font-bold c-total-int">0</td>
         <td class="p-1.5 text-right font-bold text-indigo-700 c-er">0.00%</td>
-        <td class="p-1.5 text-center"><button type="button" onclick="this.closest('tr').remove(); calcAll();" class="text-red-600 font-bold">X</button></td>
+        <td class="p-1.5"><input type="text" value="${d.note||""}" placeholder="Insight singkat" class="c-note border border-slate-300 rounded-lg px-2 py-1 w-32"></td>
+        <td class="p-1.5 text-center"><button type="button" onclick="this.closest('tr').remove(); calcAll();" class="text-rose-600 font-bold">✕</button></td>
       `;
       document.getElementById("contentRows").appendChild(tr);
       calcAll();
@@ -425,33 +794,51 @@
 
     function addIssueRow(d = {}) {
       const tr = document.createElement("tr");
-      tr.innerHTML = `<td class="p-1.5"><input type="text" value="${d.category||""}" class="i-cat border rounded px-2 py-1 w-full"></td><td class="p-1.5"><input type="text" value="${d.question||""}" class="i-q border rounded px-2 py-1 w-full"></td><td class="p-1.5"><input type="text" value="${d.solution||""}" class="i-sol border rounded px-2 py-1 w-full"></td><td class="p-1.5"><input type="number" value="${d.responseMinutes||15}" class="i-time border rounded px-2 py-1 w-16"></td><td class="p-1.5"><select class="i-stat border rounded px-2 py-1"><option ${d.status==="Selesai"?"selected":""}>Selesai</option><option ${d.status==="Dalam Proses"?"selected":""}>Dalam Proses</option><option ${d.status==="Eskalasi CS"?"selected":""}>Eskalasi CS</option></select></td><td class="p-1.5 text-center"><button type="button" onclick="this.closest('tr').remove()" class="text-red-600 font-bold">X</button></td>`;
+      tr.innerHTML = `
+        <td class="p-1.5"><input type="text" value="${d.channel||""}" placeholder="DM / Komen / WA" class="i-chan border border-slate-300 rounded-lg px-2 py-1 w-28"></td>
+        <td class="p-1.5"><input type="text" value="${d.category||""}" placeholder="Stok / Promo" class="i-cat border border-slate-300 rounded-lg px-2 py-1 w-28"></td>
+        <td class="p-1.5"><input type="text" value="${d.question||""}" placeholder="Ringkasan pertanyaan" class="i-q border border-slate-300 rounded-lg px-2 py-1 w-full"></td>
+        <td class="p-1.5"><input type="text" value="${d.solution||""}" placeholder="Tindakan admin" class="i-sol border border-slate-300 rounded-lg px-2 py-1 w-full"></td>
+        <td class="p-1.5"><input type="number" value="${d.responseMinutes||15}" class="i-time border border-slate-300 rounded-lg px-2 py-1 w-16"></td>
+        <td class="p-1.5"><select class="i-stat border border-slate-300 rounded-lg px-2 py-1"><option ${d.status==="Selesai"?"selected":""}>Selesai</option><option ${d.status==="Dalam Proses"?"selected":""}>Dalam Proses</option><option ${d.status==="Eskalasi CS"?"selected":""}>Eskalasi CS</option></select></td>
+        <td class="p-1.5 text-center"><button type="button" onclick="this.closest('tr').remove()" class="text-rose-600 font-bold">✕</button></td>
+      `;
       document.getElementById("issueRows").appendChild(tr);
     }
 
     function addActionRow(d = {}) {
       const tr = document.createElement("tr");
-      tr.innerHTML = `<td class="p-1.5"><input type="text" value="${d.category||""}" class="a-cat border rounded px-2 py-1 w-full"></td><td class="p-1.5"><input type="text" value="${d.task||""}" class="a-task border rounded px-2 py-1 w-full"></td><td class="p-1.5"><input type="text" value="${d.target||""}" class="a-target border rounded px-2 py-1 w-full"></td><td class="p-1.5"><input type="text" value="${d.pic||""}" class="a-pic border rounded px-2 py-1 w-20"></td><td class="p-1.5"><input type="date" value="${d.deadline||""}" class="a-due border rounded px-2 py-1"></td><td class="p-1.5"><select class="a-stat border rounded px-2 py-1"><option ${d.status==="Siap Eksekusi"?"selected":""}>Siap Eksekusi</option><option ${d.status==="Sedang Berjalan"?"selected":""}>Sedang Berjalan</option><option ${d.status==="Selesai"?"selected":""}>Selesai</option></select></td><td class="p-1.5 text-center"><button type="button" onclick="this.closest('tr').remove()" class="text-red-600 font-bold">X</button></td>`;
+      tr.innerHTML = `
+        <td class="p-1.5"><input type="text" value="${d.category||""}" placeholder="Distribusi Konten" class="a-cat border border-slate-300 rounded-lg px-2 py-1 w-32"></td>
+        <td class="p-1.5"><input type="text" value="${d.task||""}" placeholder="Tugas spesifik" class="a-task border border-slate-300 rounded-lg px-2 py-1 w-full"></td>
+        <td class="p-1.5"><input type="text" value="${d.target||""}" placeholder="Target output" class="a-target border border-slate-300 rounded-lg px-2 py-1 w-40"></td>
+        <td class="p-1.5"><select class="a-prio border border-slate-300 rounded-lg px-2 py-1"><option ${d.priority==="Tinggi"?"selected":""}>Tinggi</option><option ${d.priority==="Sedang"?"selected":""}>Sedang</option><option ${d.priority==="Rendah"?"selected":""}>Rendah</option></select></td>
+        <td class="p-1.5"><input type="text" value="${d.pic||""}" placeholder="PIC" class="a-pic border border-slate-300 rounded-lg px-2 py-1 w-24"></td>
+        <td class="p-1.5"><input type="date" value="${d.deadline||""}" class="a-due border border-slate-300 rounded-lg px-2 py-1"></td>
+        <td class="p-1.5"><select class="a-stat border border-slate-300 rounded-lg px-2 py-1"><option ${d.status==="Siap Eksekusi"?"selected":""}>Siap Eksekusi</option><option ${d.status==="Sedang Berjalan"?"selected":""}>Sedang Berjalan</option><option ${d.status==="Selesai"?"selected":""}>Selesai</option></select></td>
+        <td class="p-1.5 text-center"><button type="button" onclick="this.closest('tr').remove()" class="text-rose-600 font-bold">✕</button></td>
+      `;
       document.getElementById("actionRows").appendChild(tr);
     }
 
     function clearFormInputs() {
       [
-        "accountHandle","picName","followers","followersWoW","gainedFollowers","lostFollowers",
-        "reach","reachWoW","views","viewsWoW","followerViews","nonFollowerViews",
+        "periodLabel","picName","followersPrev","followers","gainedFollowers","lostFollowers",
+        "reachPrev","reach","viewsPrev","views","followerViews","nonFollowerViews",
         "profileVisits","linkClicks","engagement","saves","shares",
         "peakTraffic","dailyTrendNote","viewsFeed","viewsStory","viewsReels","viewsLive",
-        "topFormatNote","formatRecommendation","demoFemale","demoMale","demoId","demoIntl",
-        "age18_24","age25_34","age35_44","age45_54","ageOther","activeDays","peakHours",
-        "bestPostTime","audienceResponseType","idealTone","keyWins","challenges",
-        "actionPlanSummary","totalChat","sentPos","sentNeu","sentNeg"
+        "topFormatNote","formatRecommendation","demoFemale","demoMale","demoId",
+        "age18_24","age25_34","age35_44","age45_54","activeDays","peakHours",
+        "bestPostTime","idealTone","keyWins","challenges","actionPlanSummary",
+        "totalChat","repliedChat","sentPos","sentNeu","sentNeg","securityIncidentNote"
       ].forEach(id => document.getElementById(id).value = "");
-      document.getElementById("slaMinutes").value = "15";
+      document.getElementById("targetER").value = "3.5";
+      document.getElementById("slaMinutes").value = "18";
       document.getElementById("hasViolation").checked = false;
+      document.getElementById("accountHandle").value = getDefaultHandle(storeSelect.value, document.getElementById("platform").value);
       document.getElementById("contentRows").innerHTML = "";
       document.getElementById("issueRows").innerHTML = "";
       document.getElementById("actionRows").innerHTML = "";
-      document.getElementById("accountHandle").value = getDefaultHandle(storeSelect.value, document.getElementById("platform").value);
       addContentRow(); addIssueRow(); addActionRow();
       calcAll();
       document.getElementById("autoLoadBanner").classList.add("hidden");
@@ -464,18 +851,21 @@
       const snap = await db.collection("weekly_reports").doc(`${loc}_${week}_${platform}`).get();
       if (snap.exists) {
         const d = snap.data(), k = d.kpi || {}, c = d.community || {}, s = d.summary || {};
-        const dist = d.contentDistribution || {}, demo = d.demographics || {}, act = d.activeTime || {}, traf = d.traffic || {};
+        const dist = d.contentDistribution || {}, demo = d.demographics || {}, act = d.activeTime || {}, traf = d.traffic || {}, hl = d.healthDetails || {};
 
         document.getElementById("accountHandle").value = d.accountHandle || getDefaultHandle(loc, platform);
+        document.getElementById("periodLabel").value = d.periodLabel || "";
         document.getElementById("picName").value = d.picName || "";
+        document.getElementById("targetER").value = k.targetER ?? 3.5;
+
+        document.getElementById("followersPrev").value = k.followersPrev ?? "";
         document.getElementById("followers").value = k.followers ?? "";
-        document.getElementById("followersWoW").value = k.followersWoW ?? "";
         document.getElementById("gainedFollowers").value = k.gainedFollowers ?? "";
         document.getElementById("lostFollowers").value = k.lostFollowers ?? "";
+        document.getElementById("reachPrev").value = k.reachPrev ?? "";
         document.getElementById("reach").value = k.reach ?? "";
-        document.getElementById("reachWoW").value = k.reachWoW ?? "";
+        document.getElementById("viewsPrev").value = k.viewsPrev ?? "";
         document.getElementById("views").value = k.views ?? "";
-        document.getElementById("viewsWoW").value = k.viewsWoW ?? "";
         document.getElementById("followerViews").value = k.followerViews ?? "";
         document.getElementById("nonFollowerViews").value = k.nonFollowerViews ?? "";
         document.getElementById("profileVisits").value = k.profileVisits ?? "";
@@ -483,7 +873,7 @@
         document.getElementById("engagement").value = k.engagement ?? "";
         document.getElementById("saves").value = k.saves ?? "";
         document.getElementById("shares").value = k.shares ?? "";
-        document.getElementById("slaMinutes").value = k.slaMinutes ?? 15;
+        document.getElementById("slaMinutes").value = k.slaMinutes ?? 18;
 
         document.getElementById("peakTraffic").value = traf.peakTraffic || "";
         document.getElementById("dailyTrendNote").value = traf.dailyTrendNote || "";
@@ -498,27 +888,32 @@
         document.getElementById("demoFemale").value = demo.female ?? "";
         document.getElementById("demoMale").value = demo.male ?? "";
         document.getElementById("demoId").value = demo.indonesia ?? "";
-        document.getElementById("demoIntl").value = demo.international ?? "";
         document.getElementById("age18_24").value = demo.age18_24 ?? "";
         document.getElementById("age25_34").value = demo.age25_34 ?? "";
         document.getElementById("age35_44").value = demo.age35_44 ?? "";
         document.getElementById("age45_54").value = demo.age45_54 ?? "";
-        document.getElementById("ageOther").value = demo.ageOther ?? "";
 
         document.getElementById("activeDays").value = act.activeDays || "";
         document.getElementById("peakHours").value = act.peakHours || "";
         document.getElementById("bestPostTime").value = act.bestPostTime || "";
-        document.getElementById("audienceResponseType").value = act.responseType || "";
         document.getElementById("idealTone").value = act.idealTone || "";
 
         document.getElementById("keyWins").value = s.keyWins || "";
         document.getElementById("challenges").value = s.challenges || "";
         document.getElementById("actionPlanSummary").value = s.actionPlan || "";
+
         document.getElementById("totalChat").value = c.totalChat ?? "";
+        document.getElementById("repliedChat").value = c.repliedChat ?? "";
         document.getElementById("sentPos").value = c.positive ?? "";
         document.getElementById("sentNeu").value = c.neutral ?? "";
         document.getElementById("sentNeg").value = c.negative ?? "";
+
         document.getElementById("hasViolation").checked = (d.healthStatus === "Pelanggaran / Merah");
+        document.getElementById("indGuideline").value = hl.guideline || "Baik / Hijau";
+        document.getElementById("indEligible").value = hl.eligible || "Layak (Eligible)";
+        document.getElementById("indCopyright").value = hl.copyright || "Aman / Bebas Klaim";
+        document.getElementById("indShadowban").value = hl.shadowban || "Normal (Bebas)";
+        document.getElementById("securityIncidentNote").value = hl.incidentNote || "";
 
         document.getElementById("contentRows").innerHTML = "";
         (d.contents?.length ? d.contents : [{}]).forEach(addContentRow);
@@ -527,39 +922,39 @@
         document.getElementById("actionRows").innerHTML = "";
         (d.actions?.length ? d.actions : [{}]).forEach(addActionRow);
         calcAll();
-        banner.className = "rounded-xl p-3.5 text-xs font-medium flex items-center justify-between border bg-green-50 border-green-200 text-green-800";
-        bannerText.textContent = `✓ Laporan ${week} (${platform}) dimuat otomatis untuk diedit.`;
+        banner.className = "rounded-2xl p-3.5 text-xs font-semibold flex items-center justify-between border bg-emerald-50 border-emerald-200 text-emerald-800 shadow-sm";
+        bannerText.textContent = `✓ Laporan ${week} (${platform}) dimuat otomatis untuk diperbarui.`;
         return;
       }
+
       const prevSnap = await db.collection("weekly_reports").doc(`${loc}_${getPreviousISOWeek(week)}_${platform}`).get();
       clearFormInputs();
       if (prevSnap.exists) {
         const prev = prevSnap.data();
         document.getElementById("accountHandle").value = prev.accountHandle || getDefaultHandle(loc, platform);
         document.getElementById("picName").value = prev.picName || "";
-        document.getElementById("followers").value = prev.kpi?.followers ?? "";
+        document.getElementById("followersPrev").value = prev.kpi?.followers ?? "";
+        document.getElementById("reachPrev").value = prev.kpi?.reach ?? "";
+        document.getElementById("viewsPrev").value = prev.kpi?.views ?? "";
         if (prev.demographics) {
           document.getElementById("demoFemale").value = prev.demographics.female ?? "";
           document.getElementById("demoMale").value = prev.demographics.male ?? "";
           document.getElementById("demoId").value = prev.demographics.indonesia ?? "";
-          document.getElementById("demoIntl").value = prev.demographics.international ?? "";
           document.getElementById("age18_24").value = prev.demographics.age18_24 ?? "";
           document.getElementById("age25_34").value = prev.demographics.age25_34 ?? "";
           document.getElementById("age35_44").value = prev.demographics.age35_44 ?? "";
           document.getElementById("age45_54").value = prev.demographics.age45_54 ?? "";
-          document.getElementById("ageOther").value = prev.demographics.ageOther ?? "";
         }
         if (prev.activeTime) {
           document.getElementById("activeDays").value = prev.activeTime.activeDays || "";
           document.getElementById("peakHours").value = prev.activeTime.peakHours || "";
           document.getElementById("bestPostTime").value = prev.activeTime.bestPostTime || "";
-          document.getElementById("audienceResponseType").value = prev.activeTime.responseType || "";
           document.getElementById("idealTone").value = prev.activeTime.idealTone || "";
         }
         if (prev.actions?.length) { document.getElementById("actionRows").innerHTML = ""; prev.actions.forEach(addActionRow); }
         calcAll();
-        banner.className = "rounded-xl p-3.5 text-xs font-medium flex items-center justify-between border bg-yellow-50 border-yellow-200 text-yellow-900";
-        bannerText.textContent = `ℹ Akun, PIC, Followers, Demografi & Rencana Aksi disalin otomatis dari minggu sebelumnya.`;
+        banner.className = "rounded-2xl p-3.5 text-xs font-semibold flex items-center justify-between border bg-amber-50 border-amber-200 text-amber-900 shadow-sm";
+        bannerText.textContent = `ℹ Data Baseline Minggu Lalu (W-1), PIC, Demografi & Rencana Aksi disalin otomatis.`;
       }
     }
 
@@ -583,6 +978,13 @@
       const loc = storeSelect.value, storeObj = STORES_SUMATERA_2.find(s => s.loc === loc);
       const platform = document.getElementById("platform").value, week = document.getElementById("weekInput").value;
 
+      const fPrev = Number(document.getElementById("followersPrev").value || 0);
+      const fNow = Number(document.getElementById("followers").value || 0);
+      const rPrev = Number(document.getElementById("reachPrev").value || 0);
+      const rNow = Number(document.getElementById("reach").value || 0);
+      const vPrev = Number(document.getElementById("viewsPrev").value || 0);
+      const vNow = Number(document.getElementById("views").value || 0);
+
       const contents = Array.from(document.querySelectorAll("#contentRows tr")).map(tr => {
         const reach = Number(tr.querySelector(".c-reach").value || 0);
         const likes = Number(tr.querySelector(".c-likes").value || 0);
@@ -593,14 +995,17 @@
         const er = reach > 0 ? Number(((totalInteractions / reach) * 100).toFixed(2)) : 0;
         return {
           date: tr.querySelector(".c-date").value,
+          dayTime: tr.querySelector(".c-daytime").value,
           title: tr.querySelector(".c-title").value,
           format: tr.querySelector(".c-format").value,
           pillar: tr.querySelector(".c-pillar").value,
-          reach, likes, comments, shares, saves, totalInteractions, er
+          reach, likes, comments, shares, saves, totalInteractions, er,
+          note: tr.querySelector(".c-note").value
         };
       }).filter(c => c.title);
 
       const issues = Array.from(document.querySelectorAll("#issueRows tr")).map(tr => ({
+        channel: tr.querySelector(".i-chan").value,
         category: tr.querySelector(".i-cat").value,
         question: tr.querySelector(".i-q").value,
         solution: tr.querySelector(".i-sol").value,
@@ -612,6 +1017,7 @@
         category: tr.querySelector(".a-cat").value,
         task: tr.querySelector(".a-task").value,
         target: tr.querySelector(".a-target").value,
+        priority: tr.querySelector(".a-prio").value,
         pic: tr.querySelector(".a-pic").value,
         deadline: tr.querySelector(".a-due").value,
         status: tr.querySelector(".a-stat").value
@@ -620,20 +1026,25 @@
       await db.collection("weekly_reports").doc(`${loc}_${week}_${platform}`).set({
         loc,
         storeName: storeObj.name,
-        accountHandle: document.getElementById("accountHandle").value,
+        accountHandle: document.getElementById("accountHandle").value || getDefaultHandle(loc, platform),
+        periodLabel: document.getElementById("periodLabel").value,
         platform,
         week,
         picName: document.getElementById("picName").value,
         kpi: {
-          followers: Number(document.getElementById("followers").value),
-          followersWoW: Number(document.getElementById("followersWoW").value || 0),
+          targetER: Number(document.getElementById("targetER").value || 3.5),
+          followersPrev: fPrev,
+          followers: fNow,
+          followersWoW: calcWoW(fNow, fPrev),
           gainedFollowers: Number(document.getElementById("gainedFollowers").value || 0),
           lostFollowers: Number(document.getElementById("lostFollowers").value || 0),
           netGrowth: Number(document.getElementById("netGrowth").value),
-          reach: Number(document.getElementById("reach").value),
-          reachWoW: Number(document.getElementById("reachWoW").value || 0),
-          views: Number(document.getElementById("views").value),
-          viewsWoW: Number(document.getElementById("viewsWoW").value || 0),
+          reachPrev: rPrev,
+          reach: rNow,
+          reachWoW: calcWoW(rNow, rPrev),
+          viewsPrev: vPrev,
+          views: vNow,
+          viewsWoW: calcWoW(vNow, vPrev),
           followerViews: Number(document.getElementById("followerViews").value || 0),
           nonFollowerViews: Number(document.getElementById("nonFollowerViews").value || 0),
           profileVisits: Number(document.getElementById("profileVisits").value || 0),
@@ -661,26 +1072,31 @@
           female: Number(document.getElementById("demoFemale").value || 0),
           male: Number(document.getElementById("demoMale").value || 0),
           indonesia: Number(document.getElementById("demoId").value || 0),
-          international: Number(document.getElementById("demoIntl").value || 0),
           age18_24: Number(document.getElementById("age18_24").value || 0),
           age25_34: Number(document.getElementById("age25_34").value || 0),
           age35_44: Number(document.getElementById("age35_44").value || 0),
-          age45_54: Number(document.getElementById("age45_54").value || 0),
-          ageOther: Number(document.getElementById("ageOther").value || 0)
+          age45_54: Number(document.getElementById("age45_54").value || 0)
         },
         activeTime: {
           activeDays: document.getElementById("activeDays").value,
           peakHours: document.getElementById("peakHours").value,
           bestPostTime: document.getElementById("bestPostTime").value,
-          responseType: document.getElementById("audienceResponseType").value,
           idealTone: document.getElementById("idealTone").value
         },
         community: {
           totalChat: Number(document.getElementById("totalChat").value || 0),
+          repliedChat: Number(document.getElementById("repliedChat").value || 0),
           positive: Number(document.getElementById("sentPos").value || 0),
           neutral: Number(document.getElementById("sentNeu").value || 0),
           negative: Number(document.getElementById("sentNeg").value || 0),
           issues
+        },
+        healthDetails: {
+          guideline: document.getElementById("indGuideline").value,
+          eligible: document.getElementById("indEligible").value,
+          copyright: document.getElementById("indCopyright").value,
+          shadowban: document.getElementById("indShadowban").value,
+          incidentNote: document.getElementById("securityIncidentNote").value
         },
         contents,
         actions,
