@@ -5,41 +5,38 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Input Laporan Mingguan — SosmedPulse MDS</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 </head>
-<body class="bg-slate-50 text-slate-800">
-  <header class="bg-white border-b border-slate-200 px-6 py-4 flex justify-between items-center">
+<body class="bg-slate-50 text-slate-800 pb-16">
+  <header class="bg-white border-b border-slate-200 px-6 py-4 sticky top-0 z-20 flex flex-wrap justify-between items-center gap-4">
     <div>
-      <h1 class="font-bold text-lg text-slate-900">Input Laporan Mingguan Sosmed</h1>
+      <h1 class="font-bold text-lg text-slate-900">Form Input Laporan Mingguan Sosmed</h1>
       <p id="storeBadge" class="text-xs text-red-600 font-semibold"></p>
     </div>
     <div class="flex gap-3">
-      <a href="dashboard.html" class="px-3 py-2 text-xs font-medium bg-slate-100 rounded-lg hover:bg-slate-200">Lihat Dashboard</a>
-      <button onclick="logoutUser()" class="px-3 py-2 text-xs font-medium text-red-600 border border-red-200 rounded-lg">Keluar</button>
+      <a href="dashboard.html" class="px-3.5 py-2 text-xs font-medium bg-slate-100 rounded-lg hover:bg-slate-200">Lihat Dashboard & Download Excel</a>
+      <button onclick="logoutUser()" class="px-3.5 py-2 text-xs font-medium text-red-600 border border-red-200 rounded-lg">Keluar</button>
     </div>
   </header>
 
-  <main class="max-w-4xl mx-auto p-6 space-y-6">
-    <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-4 flex flex-wrap items-center justify-between gap-4">
-      <div>
-        <h2 class="text-sm font-bold text-indigo-900">Import Otomatis dari File Excel Mingguan</h2>
-        <p class="text-xs text-indigo-700">Unggah file .xlsx format laporan untuk mengisi kolom KPI secara otomatis.</p>
-      </div>
-      <input type="file" id="excelUpload" accept=".xlsx,.xls" class="text-xs file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-indigo-600 file:text-white file:font-semibold">
+  <main class="max-w-6xl mx-auto p-6 space-y-6">
+    <!-- Banner Notifikasi Auto-Load -->
+    <div id="autoLoadBanner" class="hidden rounded-xl p-3.5 text-xs font-medium flex items-center justify-between border">
+      <span id="autoLoadText"></span>
+      <button type="button" onclick="clearFormInputs()" class="underline font-bold ml-4">Reset Kosong</button>
     </div>
 
-    <form id="reportForm" class="bg-white rounded-xl border border-slate-200 p-6 space-y-6 shadow-sm">
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+    <form id="reportForm" class="space-y-6">
+      <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm grid grid-cols-1 sm:grid-cols-4 gap-4">
         <div>
-          <label class="block text-xs font-semibold mb-1">Toko (Terkunci sesuai Login)</label>
-          <select id="storeSelect" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-slate-100"></select>
+          <label class="block text-xs font-semibold mb-1">Cabang Toko</label>
+          <select id="storeSelect" onchange="autoLoadReport()" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs bg-slate-100"></select>
         </div>
         <div>
           <label class="block text-xs font-semibold mb-1">Platform Media Sosial</label>
-          <select id="platform" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+          <select id="platform" onchange="autoLoadReport()" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs bg-white">
             <option value="IG">Instagram (IG)</option>
             <option value="TIKTOK">TikTok</option>
             <option value="WA">WhatsApp Business (WA)</option>
@@ -47,70 +44,207 @@
         </div>
         <div>
           <label class="block text-xs font-semibold mb-1">Periode Minggu (Week)</label>
-          <input type="week" id="weekInput" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+          <input type="week" id="weekInput" onchange="autoLoadReport()" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Nama PIC / Admin Toko</label>
+          <input type="text" id="picName" required placeholder="Contoh: iis, elvira, rachman" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs">
         </div>
       </div>
 
-      <div class="border-t pt-4">
-        <h3 class="text-sm font-bold text-slate-900 mb-3">1. Ringkasan KPI Utama</h3>
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+      <div class="flex flex-wrap gap-2 border-b border-slate-200 pb-2">
+        <button type="button" onclick="showTab(1)" id="tabBtn1" class="px-4 py-2 text-xs font-bold rounded-lg bg-red-600 text-white">1. KPI Utama & Ringkasan</button>
+        <button type="button" onclick="showTab(2)" id="tabBtn2" class="px-4 py-2 text-xs font-semibold rounded-lg bg-white border text-slate-600">2. Performa Unggahan Konten</button>
+        <button type="button" onclick="showTab(3)" id="tabBtn3" class="px-4 py-2 text-xs font-semibold rounded-lg bg-white border text-slate-600">3. Komunitas, SLA & Keluhan</button>
+        <button type="button" onclick="showTab(4)" id="tabBtn4" class="px-4 py-2 text-xs font-semibold rounded-lg bg-white border text-slate-600">4. Kesehatan Akun & Rencana Aksi</button>
+      </div>
+
+      <section id="tab1" class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm space-y-6">
+        <h2 class="text-sm font-bold text-slate-900 border-b pb-2">Metrik Kunci Mingguan (Otomatis Menghitung Pertumbuhan & ER%)</h2>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
           <div>
-            <label class="block text-xs text-slate-600 mb-1">Total Pengikut / Kontak</label>
-            <input type="number" id="followers" required class="w-full border rounded-lg px-3 py-2 text-sm" placeholder="8717">
+            <label class="block font-semibold text-slate-600 mb-1">Total Pengikut / Kontak</label>
+            <input type="number" id="followers" required class="w-full border rounded-lg px-3 py-2" placeholder="8717">
           </div>
           <div>
-            <label class="block text-xs text-slate-600 mb-1">Pengikut Baru Bersih</label>
-            <input type="number" id="netGrowth" required class="w-full border rounded-lg px-3 py-2 text-sm" placeholder="5">
+            <label class="block font-semibold text-slate-600 mb-1">Pengikut Baru (+)</label>
+            <input type="number" id="gainedFollowers" oninput="calcKPI()" class="w-full border rounded-lg px-3 py-2" placeholder="22">
           </div>
           <div>
-            <label class="block text-xs text-slate-600 mb-1">Jangkauan (Reach)</label>
-            <input type="number" id="reach" required class="w-full border rounded-lg px-3 py-2 text-sm" placeholder="3809">
+            <label class="block font-semibold text-slate-600 mb-1">Batal Mengikuti (-)</label>
+            <input type="number" id="lostFollowers" oninput="calcKPI()" class="w-full border rounded-lg px-3 py-2" placeholder="17">
           </div>
           <div>
-            <label class="block text-xs text-slate-600 mb-1">Total Tayangan (Views)</label>
-            <input type="number" id="views" required class="w-full border rounded-lg px-3 py-2 text-sm" placeholder="18523">
+            <label class="block font-semibold text-emerald-700 mb-1">Pertumbuhan Bersih (Otomatis)</label>
+            <input type="number" id="netGrowth" readonly class="w-full border rounded-lg px-3 py-2 bg-slate-100 font-bold" value="0">
           </div>
           <div>
-            <label class="block text-xs text-slate-600 mb-1">Total Interaksi / Chat</label>
-            <input type="number" id="engagement" required class="w-full border rounded-lg px-3 py-2 text-sm" placeholder="83">
+            <label class="block font-semibold text-slate-600 mb-1">Jangkauan Akun (Reach)</label>
+            <input type="number" id="reach" oninput="calcKPI()" required class="w-full border rounded-lg px-3 py-2" placeholder="3809">
           </div>
           <div>
-            <label class="block text-xs text-slate-600 mb-1">Engagement Rate (%)</label>
-            <input type="number" step="0.01" id="er" required class="w-full border rounded-lg px-3 py-2 text-sm" placeholder="3.50">
+            <label class="block font-semibold text-slate-600 mb-1">Total Tayangan (Views)</label>
+            <input type="number" id="views" required class="w-full border rounded-lg px-3 py-2" placeholder="18523">
           </div>
           <div>
-            <label class="block text-xs text-slate-600 mb-1">SLA Respon Rata-rata (Menit)</label>
-            <input type="number" id="slaMinutes" required class="w-full border rounded-lg px-3 py-2 text-sm" placeholder="18">
+            <label class="block font-semibold text-slate-600 mb-1">Kunjungan Profil (Profile Visits)</label>
+            <input type="number" id="profileVisits" class="w-full border rounded-lg px-3 py-2" placeholder="520">
           </div>
           <div>
-            <label class="block text-xs text-slate-600 mb-1">Status Kesehatan Akun</label>
-            <select id="healthStatus" class="w-full border rounded-lg px-3 py-2 text-sm">
-              <option value="Aman / Hijau">Aman / Hijau</option>
-              <option value="Peringatan / Kuning">Peringatan / Kuning</option>
-              <option value="Pelanggaran / Merah">Pelanggaran / Merah</option>
+            <label class="block font-semibold text-slate-600 mb-1">Klik Tautan Bio / WA</label>
+            <input type="number" id="linkClicks" class="w-full border rounded-lg px-3 py-2" placeholder="48">
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">Total Interaksi / Chat</label>
+            <input type="number" id="engagement" oninput="calcKPI()" required class="w-full border rounded-lg px-3 py-2" placeholder="83">
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">Total Simpanan (Saves)</label>
+            <input type="number" id="saves" class="w-full border rounded-lg px-3 py-2" placeholder="0">
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">Total Bagikan (Shares)</label>
+            <input type="number" id="shares" class="w-full border rounded-lg px-3 py-2" placeholder="53">
+          </div>
+          <div>
+            <label class="block font-semibold text-indigo-700 mb-1">Engagement Rate % (Otomatis)</label>
+            <input type="text" id="er" readonly class="w-full border rounded-lg px-3 py-2 bg-slate-100 font-bold" value="0.00">
+          </div>
+        </div>
+
+        <h2 class="text-sm font-bold text-slate-900 border-b pb-2 pt-2">Ringkasan Eksekutif (Executive Summary)</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+          <div>
+            <label class="block font-bold text-emerald-700 mb-1">Pencapaian Utama (Key Wins)</label>
+            <textarea id="keyWins" rows="4" class="w-full border rounded-lg p-2.5" placeholder="• Pemirsa naik +34,7%..."></textarea>
+          </div>
+          <div>
+            <label class="block font-bold text-amber-700 mb-1">Tantangan & Evaluasi</label>
+            <textarea id="challenges" rows="4" class="w-full border rounded-lg p-2.5" placeholder="• Tayangan non-pengikut turun..."></textarea>
+          </div>
+          <div>
+            <label class="block font-bold text-indigo-700 mb-1">Fokus & Rekomendasi Minggu Depan</label>
+            <textarea id="actionPlanSummary" rows="4" class="w-full border rounded-lg p-2.5" placeholder="• Optimalkan jam tayang 18.00-21.00 WIB..."></textarea>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab2" class="hidden bg-white rounded-xl border border-slate-200 p-6 shadow-sm space-y-4">
+        <div class="flex justify-between items-center">
+          <div>
+            <h2 class="text-sm font-bold text-slate-900">Rekap Performa Unggahan Konten Mingguan</h2>
+            <p class="text-xs text-slate-500">Input setiap konten yang terbit pada minggu ini (Reels, Story, Feed, atau TikTok).</p>
+          </div>
+          <button type="button" onclick="addContentRow()" class="bg-indigo-600 text-white text-xs font-semibold px-3 py-2 rounded-lg">+ Tambah Konten</button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left border">
+            <thead class="bg-slate-100 text-slate-600">
+              <tr>
+                <th class="p-2">Tanggal</th>
+                <th class="p-2">Judul / Topik Konten</th>
+                <th class="p-2">Format</th>
+                <th class="p-2">Pilar</th>
+                <th class="p-2 w-20">Reach</th>
+                <th class="p-2 w-16">Likes</th>
+                <th class="p-2 w-16">Komen</th>
+                <th class="p-2 w-16">Shares</th>
+                <th class="p-2 w-16">Saves</th>
+                <th class="p-2">Hapus</th>
+              </tr>
+            </thead>
+            <tbody id="contentRows" class="divide-y"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="tab3" class="hidden bg-white rounded-xl border border-slate-200 p-6 shadow-sm space-y-6">
+        <h2 class="text-sm font-bold text-slate-900 border-b pb-2">Ringkasan Interaksi & SLA Respons Admin</h2>
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-4 text-xs">
+          <div>
+            <label class="block font-semibold mb-1">Total Chat / DM Masuk</label>
+            <input type="number" id="totalChat" class="w-full border rounded-lg px-3 py-2" placeholder="485">
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">Rata-rata SLA (Menit)</label>
+            <input type="number" id="slaMinutes" required class="w-full border rounded-lg px-3 py-2" value="15">
+          </div>
+          <div>
+            <label class="block font-semibold text-emerald-700 mb-1">Sentimen Positif</label>
+            <input type="number" id="sentPos" class="w-full border rounded-lg px-3 py-2" placeholder="404">
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">Sentimen Netral</label>
+            <input type="number" id="sentNeu" class="w-full border rounded-lg px-3 py-2" placeholder="66">
+          </div>
+          <div>
+            <label class="block font-semibold text-red-600 mb-1">Sentimen Negatif</label>
+            <input type="number" id="sentNeg" class="w-full border rounded-lg px-3 py-2" placeholder="15">
+          </div>
+        </div>
+
+        <div class="flex justify-between items-center pt-2">
+          <h3 class="text-sm font-bold text-slate-900">Log Pertanyaan Populer & Keluhan Pelanggan</h3>
+          <button type="button" onclick="addIssueRow()" class="bg-indigo-600 text-white text-xs font-semibold px-3 py-2 rounded-lg">+ Tambah Log Isu</button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left border">
+            <thead class="bg-slate-100 text-slate-600">
+              <tr>
+                <th class="p-2">Kategori Isu</th>
+                <th class="p-2">Pertanyaan / Keluhan Pelanggan</th>
+                <th class="p-2">Solusi Admin</th>
+                <th class="p-2 w-24">Respon (Mnt)</th>
+                <th class="p-2">Status</th>
+                <th class="p-2">Hapus</th>
+              </tr>
+            </thead>
+            <tbody id="issueRows" class="divide-y"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="tab4" class="hidden bg-white rounded-xl border border-slate-200 p-6 shadow-sm space-y-6">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+          <div>
+            <label class="block font-bold mb-1">Status Kesehatan Akun Saat Ini</label>
+            <select id="healthStatus" class="w-full border rounded-lg px-3 py-2 bg-white">
+              <option value="Aman / Hijau">Aman / Hijau (Bebas Pelanggaran & Shadowban)</option>
+              <option value="Peringatan / Kuning">Peringatan / Kuning (Perlu Evaluasi Audio/Konten)</option>
+              <option value="Pelanggaran / Merah">Pelanggaran / Merah (Ada Pembatasan Fitur)</option>
             </select>
           </div>
+          <div>
+            <label class="block font-bold mb-1">Catatan Audit Keamanan / Hak Cipta Audio</label>
+            <input type="text" id="healthNote" class="w-full border rounded-lg px-3 py-2" value="Tidak ada catatan pelanggaran atau restriksi akun.">
+          </div>
         </div>
-      </div>
 
-      <div class="border-t pt-4 grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div>
-          <label class="block text-xs font-semibold text-emerald-700 mb-1">Pencapaian Utama (Key Wins)</label>
-          <textarea id="keyWins" rows="3" class="w-full border rounded-lg p-2.5 text-xs" placeholder="Contoh: Reach naik +34,7%, info loker viral..."></textarea>
+        <div class="flex justify-between items-center pt-2">
+          <h3 class="text-sm font-bold text-slate-900">Matriks Rencana Aksi Minggu Depan</h3>
+          <button type="button" onclick="addActionRow()" class="bg-indigo-600 text-white text-xs font-semibold px-3 py-2 rounded-lg">+ Tambah Rencana Aksi</button>
         </div>
-        <div>
-          <label class="block text-xs font-semibold text-amber-700 mb-1">Tantangan & Evaluasi</label>
-          <textarea id="challenges" rows="3" class="w-full border rounded-lg p-2.5 text-xs" placeholder="Contoh: Komentar masih minim pada postingan feed..."></textarea>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left border">
+            <thead class="bg-slate-100 text-slate-600">
+              <tr>
+                <th class="p-2">Kategori Kerja</th>
+                <th class="p-2">Rencana Aksi / Tugas Spesifik</th>
+                <th class="p-2">Target Output</th>
+                <th class="p-2">PIC</th>
+                <th class="p-2">Deadline</th>
+                <th class="p-2">Status</th>
+                <th class="p-2">Hapus</th>
+              </tr>
+            </thead>
+            <tbody id="actionRows" class="divide-y"></tbody>
+          </table>
         </div>
-        <div>
-          <label class="block text-xs font-semibold text-indigo-700 mb-1">Rencana Aksi Minggu Depan</label>
-          <textarea id="actionPlan" rows="3" class="w-full border rounded-lg p-2.5 text-xs" placeholder="Contoh: Posting Reels prime time 18.00-21.00 WIB..."></textarea>
-        </div>
-      </div>
+      </section>
 
-      <div class="flex justify-end">
-        <button type="submit" class="bg-red-600 hover:bg-red-700 text-white font-semibold px-6 py-2.5 rounded-lg text-sm">
-          Simpan Laporan ke Database
+      <div class="flex justify-end gap-3">
+        <button type="submit" id="btnSave" class="bg-red-600 hover:bg-red-700 text-white font-bold px-8 py-3 rounded-xl text-sm shadow-md">
+          Simpan Laporan Lengkap ke Database
         </button>
       </div>
     </form>
@@ -121,17 +255,214 @@
     const user = getSessionUser();
     const storeSelect = document.getElementById("storeSelect");
 
-    if (user) {
-      STORES_SUMATERA_2.forEach(s => {
-        if (user.role === "admin" || user.loc === s.loc) {
-          const opt = document.createElement("option");
-          opt.value = s.loc;
-          opt.textContent = `${s.loc} — ${s.name}`;
-          storeSelect.appendChild(opt);
-        }
-      });
-      document.getElementById("storeBadge").textContent = `Login sebagai: ${user.storeName} (${user.loc})`;
+    STORES_SUMATERA_2.forEach(s => {
+      if (user.role === "admin" || user.loc === s.loc) {
+        const opt = document.createElement("option");
+        opt.value = s.loc;
+        opt.textContent = `${s.loc} — ${s.name}`;
+        storeSelect.appendChild(opt);
+      }
+    });
+    document.getElementById("storeBadge").textContent = `Login sebagai: ${user.storeName} (${user.loc})`;
+
+    function getCurrentISOWeek() {
+      const now = new Date();
+      const d = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
+      const dayNum = d.getUTCDay() || 7;
+      d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+      const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+      const weekNo = Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+      return `${d.getUTCFullYear()}-W${String(weekNo).padStart(2, "0")}`;
     }
+
+    function getPreviousISOWeek(weekStr) {
+      if (!weekStr || !weekStr.includes("-W")) return "";
+      const [yStr, wStr] = weekStr.split("-W");
+      let y = parseInt(yStr, 10);
+      let w = parseInt(wStr, 10) - 1;
+      if (w < 1) { y -= 1; w = 52; }
+      return `${y}-W${String(w).padStart(2, "0")}`;
+    }
+
+    document.getElementById("weekInput").value = getCurrentISOWeek();
+
+    function showTab(num) {
+      [1, 2, 3, 4].forEach(i => {
+        document.getElementById("tab" + i).classList.toggle("hidden", i !== num);
+        document.getElementById("tabBtn" + i).className = i === num
+          ? "px-4 py-2 text-xs font-bold rounded-lg bg-red-600 text-white"
+          : "px-4 py-2 text-xs font-semibold rounded-lg bg-white border text-slate-600";
+      });
+    }
+
+    function calcKPI() {
+      const gained = Number(document.getElementById("gainedFollowers").value || 0);
+      const lost = Number(document.getElementById("lostFollowers").value || 0);
+      document.getElementById("netGrowth").value = gained - lost;
+
+      const reach = Number(document.getElementById("reach").value || 0);
+      const eng = Number(document.getElementById("engagement").value || 0);
+      document.getElementById("er").value = reach > 0 ? ((eng / reach) * 100).toFixed(2) : "0.00";
+    }
+
+    function addContentRow(data = {}) {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td class="p-1.5"><input type="date" value="${data.date || ""}" class="c-date border rounded px-2 py-1 w-full"></td>
+        <td class="p-1.5"><input type="text" value="${data.title || ""}" placeholder="Judul konten..." class="c-title border rounded px-2 py-1 w-full"></td>
+        <td class="p-1.5"><select class="c-format border rounded px-2 py-1">
+          <option ${data.format === "Reels" ? "selected" : ""}>Reels</option>
+          <option ${data.format === "Story" ? "selected" : ""}>Story</option>
+          <option ${data.format === "Postingan" ? "selected" : ""}>Postingan</option>
+          <option ${data.format === "TikTok Video" ? "selected" : ""}>TikTok Video</option>
+        </select></td>
+        <td class="p-1.5"><input type="text" value="${data.pillar || ""}" placeholder="Promosi / Loker" class="c-pillar border rounded px-2 py-1 w-24"></td>
+        <td class="p-1.5"><input type="number" value="${data.reach || 0}" class="c-reach border rounded px-2 py-1 w-full"></td>
+        <td class="p-1.5"><input type="number" value="${data.likes || 0}" class="c-likes border rounded px-2 py-1 w-full"></td>
+        <td class="p-1.5"><input type="number" value="${data.comments || 0}" class="c-comments border rounded px-2 py-1 w-full"></td>
+        <td class="p-1.5"><input type="number" value="${data.shares || 0}" class="c-shares border rounded px-2 py-1 w-full"></td>
+        <td class="p-1.5"><input type="number" value="${data.saves || 0}" class="c-saves border rounded px-2 py-1 w-full"></td>
+        <td class="p-1.5 text-center"><button type="button" onclick="this.closest('tr').remove()" class="text-red-600 font-bold">X</button></td>
+      `;
+      document.getElementById("contentRows").appendChild(tr);
+    }
+
+    function addIssueRow(data = {}) {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td class="p-1.5"><input type="text" value="${data.category || ""}" placeholder="Stok / Promo" class="i-cat border rounded px-2 py-1 w-full"></td>
+        <td class="p-1.5"><input type="text" value="${data.question || ""}" placeholder="Pertanyaan pelanggan..." class="i-q border rounded px-2 py-1 w-full"></td>
+        <td class="p-1.5"><input type="text" value="${data.solution || ""}" placeholder="Tindakan admin..." class="i-sol border rounded px-2 py-1 w-full"></td>
+        <td class="p-1.5"><input type="number" value="${data.responseMinutes || 15}" class="i-time border rounded px-2 py-1 w-full"></td>
+        <td class="p-1.5"><select class="i-stat border rounded px-2 py-1">
+          <option ${data.status === "Selesai" ? "selected" : ""}>Selesai</option>
+          <option ${data.status === "Dalam Proses" ? "selected" : ""}>Dalam Proses</option>
+          <option ${data.status === "Eskalasi CS" ? "selected" : ""}>Eskalasi CS</option>
+        </select></td>
+        <td class="p-1.5 text-center"><button type="button" onclick="this.closest('tr').remove()" class="text-red-600 font-bold">X</button></td>
+      `;
+      document.getElementById("issueRows").appendChild(tr);
+    }
+
+    function addActionRow(data = {}) {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td class="p-1.5"><input type="text" value="${data.category || ""}" placeholder="Distribusi Konten" class="a-cat border rounded px-2 py-1 w-full"></td>
+        <td class="p-1.5"><input type="text" value="${data.task || ""}" placeholder="Tugas minggu depan..." class="a-task border rounded px-2 py-1 w-full"></td>
+        <td class="p-1.5"><input type="text" value="${data.target || ""}" placeholder="Target output..." class="a-target border rounded px-2 py-1 w-full"></td>
+        <td class="p-1.5"><input type="text" value="${data.pic || ""}" placeholder="PIC" class="a-pic border rounded px-2 py-1 w-24"></td>
+        <td class="p-1.5"><input type="date" value="${data.deadline || ""}" class="a-due border rounded px-2 py-1"></td>
+        <td class="p-1.5"><select class="a-stat border rounded px-2 py-1">
+          <option ${data.status === "Siap Eksekusi" ? "selected" : ""}>Siap Eksekusi</option>
+          <option ${data.status === "Sedang Berjalan" ? "selected" : ""}>Sedang Berjalan</option>
+          <option ${data.status === "Selesai" ? "selected" : ""}>Selesai</option>
+        </select></td>
+        <td class="p-1.5 text-center"><button type="button" onclick="this.closest('tr').remove()" class="text-red-600 font-bold">X</button></td>
+      `;
+      document.getElementById("actionRows").appendChild(tr);
+    }
+
+    function clearFormInputs() {
+      ["picName", "followers", "gainedFollowers", "lostFollowers", "reach", "views", "profileVisits", "linkClicks", "engagement", "saves", "shares", "keyWins", "challenges", "actionPlanSummary", "totalChat", "sentPos", "sentNeu", "sentNeg"].forEach(id => {
+        document.getElementById(id).value = "";
+      });
+      document.getElementById("netGrowth").value = "0";
+      document.getElementById("er").value = "0.00";
+      document.getElementById("slaMinutes").value = "15";
+      document.getElementById("healthStatus").value = "Aman / Hijau";
+      document.getElementById("healthNote").value = "Tidak ada catatan pelanggaran atau restriksi akun.";
+      document.getElementById("contentRows").innerHTML = "";
+      document.getElementById("issueRows").innerHTML = "";
+      document.getElementById("actionRows").innerHTML = "";
+      addContentRow();
+      addIssueRow();
+      addActionRow();
+      document.getElementById("autoLoadBanner").classList.add("hidden");
+    }
+
+    async function autoLoadReport() {
+      const loc = storeSelect.value;
+      const platform = document.getElementById("platform").value;
+      const week = document.getElementById("weekInput").value;
+      if (!loc || !platform || !week) return;
+
+      const banner = document.getElementById("autoLoadBanner");
+      const bannerText = document.getElementById("autoLoadText");
+
+      try {
+        const docId = `${loc}_${week}_${platform}`;
+        const docSnap = await db.collection("weekly_reports").doc(docId).get();
+
+        if (docSnap.exists) {
+          const d = docSnap.data();
+          const k = d.kpi || {};
+          const c = d.community || {};
+          const s = d.summary || {};
+
+          document.getElementById("picName").value = d.picName || "";
+          document.getElementById("followers").value = k.followers ?? "";
+          document.getElementById("gainedFollowers").value = k.gainedFollowers ?? "";
+          document.getElementById("lostFollowers").value = k.lostFollowers ?? "";
+          document.getElementById("reach").value = k.reach ?? "";
+          document.getElementById("views").value = k.views ?? "";
+          document.getElementById("profileVisits").value = k.profileVisits ?? "";
+          document.getElementById("linkClicks").value = k.linkClicks ?? "";
+          document.getElementById("engagement").value = k.engagement ?? "";
+          document.getElementById("saves").value = k.saves ?? "";
+          document.getElementById("shares").value = k.shares ?? "";
+          document.getElementById("slaMinutes").value = k.slaMinutes ?? 15;
+          calcKPI();
+
+          document.getElementById("keyWins").value = s.keyWins || "";
+          document.getElementById("challenges").value = s.challenges || "";
+          document.getElementById("actionPlanSummary").value = s.actionPlan || "";
+
+          document.getElementById("totalChat").value = c.totalChat ?? "";
+          document.getElementById("sentPos").value = c.positive ?? "";
+          document.getElementById("sentNeu").value = c.neutral ?? "";
+          document.getElementById("sentNeg").value = c.negative ?? "";
+
+          document.getElementById("healthStatus").value = d.healthStatus || "Aman / Hijau";
+          document.getElementById("healthNote").value = d.healthNote || "";
+
+          document.getElementById("contentRows").innerHTML = "";
+          (d.contents && d.contents.length ? d.contents : [{}]).forEach(item => addContentRow(item));
+
+          document.getElementById("issueRows").innerHTML = "";
+          (c.issues && c.issues.length ? c.issues : [{}]).forEach(item => addIssueRow(item));
+
+          document.getElementById("actionRows").innerHTML = "";
+          (d.actions && d.actions.length ? d.actions : [{}]).forEach(item => addActionRow(item));
+
+          banner.className = "rounded-xl p-3.5 text-xs font-medium flex items-center justify-between border bg-emerald-50 border-emerald-200 text-emerald-800";
+          bannerText.textContent = `✓ Data tersimpan untuk ${week} (${platform}) ditemukan & dimuat otomatis. Anda dapat langsung mengedit dan menyimpan ulang.`;
+          return;
+        }
+
+        // Cek minggu sebelumnya jika minggu berjalan kosong
+        const prevWeek = getPreviousISOWeek(week);
+        const prevSnap = await db.collection("weekly_reports").doc(`${loc}_${prevWeek}_${platform}`).get();
+        clearFormInputs();
+
+        if (prevSnap.exists) {
+          const prev = prevSnap.data();
+          document.getElementById("picName").value = prev.picName || "";
+          document.getElementById("followers").value = prev.kpi?.followers ?? "";
+          document.getElementById("healthStatus").value = prev.healthStatus || "Aman / Hijau";
+          document.getElementById("healthNote").value = prev.healthNote || "";
+          if (prev.actions && prev.actions.length) {
+            document.getElementById("actionRows").innerHTML = "";
+            prev.actions.forEach(a => addActionRow(a));
+          }
+          banner.className = "rounded-xl p-3.5 text-xs font-medium flex items-center justify-between border bg-amber-50 border-amber-200 text-amber-900";
+          bannerText.textContent = `ℹ Minggu ${week} belum diisi. Nama PIC, Followers terakhir & Rencana Aksi disalin otomatis dari minggu ${prevWeek}.`;
+        }
+      } catch (err) {
+        console.error("Auto-load error:", err);
+      }
+    }
+
+    autoLoadReport();
 
     document.getElementById("reportForm").addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -141,31 +472,77 @@
       const week = document.getElementById("weekInput").value;
       const docId = `${loc}_${week}_${platform}`;
 
+      const contents = Array.from(document.querySelectorAll("#contentRows tr")).map(tr => ({
+        date: tr.querySelector(".c-date").value,
+        title: tr.querySelector(".c-title").value,
+        format: tr.querySelector(".c-format").value,
+        pillar: tr.querySelector(".c-pillar").value,
+        reach: Number(tr.querySelector(".c-reach").value || 0),
+        likes: Number(tr.querySelector(".c-likes").value || 0),
+        comments: Number(tr.querySelector(".c-comments").value || 0),
+        shares: Number(tr.querySelector(".c-shares").value || 0),
+        saves: Number(tr.querySelector(".c-saves").value || 0)
+      })).filter(c => c.title);
+
+      const issues = Array.from(document.querySelectorAll("#issueRows tr")).map(tr => ({
+        category: tr.querySelector(".i-cat").value,
+        question: tr.querySelector(".i-q").value,
+        solution: tr.querySelector(".i-sol").value,
+        responseMinutes: Number(tr.querySelector(".i-time").value || 0),
+        status: tr.querySelector(".i-stat").value
+      })).filter(i => i.question);
+
+      const actions = Array.from(document.querySelectorAll("#actionRows tr")).map(tr => ({
+        category: tr.querySelector(".a-cat").value,
+        task: tr.querySelector(".a-task").value,
+        target: tr.querySelector(".a-target").value,
+        pic: tr.querySelector(".a-pic").value,
+        deadline: tr.querySelector(".a-due").value,
+        status: tr.querySelector(".a-stat").value
+      })).filter(a => a.task);
+
       const payload = {
         loc,
         storeName: storeObj.name,
         platform,
         week,
+        picName: document.getElementById("picName").value,
         kpi: {
           followers: Number(document.getElementById("followers").value),
+          gainedFollowers: Number(document.getElementById("gainedFollowers").value || 0),
+          lostFollowers: Number(document.getElementById("lostFollowers").value || 0),
           netGrowth: Number(document.getElementById("netGrowth").value),
           reach: Number(document.getElementById("reach").value),
           views: Number(document.getElementById("views").value),
+          profileVisits: Number(document.getElementById("profileVisits").value || 0),
+          linkClicks: Number(document.getElementById("linkClicks").value || 0),
           engagement: Number(document.getElementById("engagement").value),
+          saves: Number(document.getElementById("saves").value || 0),
+          shares: Number(document.getElementById("shares").value || 0),
           er: Number(document.getElementById("er").value),
           slaMinutes: Number(document.getElementById("slaMinutes").value)
         },
+        community: {
+          totalChat: Number(document.getElementById("totalChat").value || 0),
+          positive: Number(document.getElementById("sentPos").value || 0),
+          neutral: Number(document.getElementById("sentNeu").value || 0),
+          negative: Number(document.getElementById("sentNeg").value || 0),
+          issues
+        },
+        contents,
+        actions,
         healthStatus: document.getElementById("healthStatus").value,
+        healthNote: document.getElementById("healthNote").value,
         summary: {
           keyWins: document.getElementById("keyWins").value,
           challenges: document.getElementById("challenges").value,
-          actionPlan: document.getElementById("actionPlan").value
+          actionPlan: document.getElementById("actionPlanSummary").value
         },
         updatedAt: firebase.firestore.FieldValue.serverTimestamp()
       };
 
       await db.collection("weekly_reports").doc(docId).set(payload, { merge: true });
-      alert(`Laporan ${storeObj.name} (${platform} - ${week}) berhasil tersimpan!`);
+      alert(`Laporan lengkap ${storeObj.name} (${platform} - ${week}) berhasil disimpan!`);
     });
   </script>
 </body>
