@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Dashboard Manajemen 11 Toko — SosmedPulse MDS</title>
+  <title>Dashboard Regional 11 Toko — SosmedPulse MDS</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
@@ -11,69 +11,124 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 </head>
-<body class="bg-slate-50 text-slate-800">
-  <header class="bg-white border-b border-slate-200 px-6 py-4 flex flex-wrap justify-between items-center gap-4">
+<body class="bg-slate-50 text-slate-800 pb-16">
+  <header class="bg-white border-b border-slate-200 px-6 py-4 sticky top-0 z-20 flex flex-wrap justify-between items-center gap-4">
     <div>
-      <h1 class="font-bold text-lg text-slate-900">Dashboard Analisa Sosmed — Regional Sumatera 2</h1>
-      <p id="userHeader" class="text-xs text-slate-500"></p>
+      <h1 class="font-bold text-lg text-slate-900">Dashboard Analisa Sosmed — Sumatera 2 (11 Toko)</h1>
+      <p id="userBadge" class="text-xs text-slate-500"></p>
     </div>
-    <div class="flex items-center gap-2">
-      <input type="week" id="filterWeek" value="2026-W48" class="border rounded-lg px-3 py-1.5 text-xs bg-white">
-      <select id="filterPlatform" class="border rounded-lg px-3 py-1.5 text-xs bg-white">
-        <option value="ALL">Semua Kanal (IG + TikTok + WA)</option>
-        <option value="IG">Instagram</option>
-        <option value="TIKTOK">TikTok</option>
-        <option value="WA">WhatsApp Business</option>
-      </select>
-      <button onclick="exportToExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3.5 py-2 rounded-lg">
-        Download Excel (.xlsx)
-      </button>
-      <a href="input.html" class="bg-red-600 text-white text-xs font-semibold px-3.5 py-2 rounded-lg">+ Input Laporan</a>
-      <button onclick="logoutUser()" class="px-3 py-2 text-xs font-medium text-red-600 border border-red-200 rounded-lg">Keluar</button>
+    <div class="flex flex-wrap gap-2">
+      <a href="input.html" class="px-3.5 py-2 text-xs font-semibold bg-red-600 text-white rounded-lg hover:bg-red-700">+ Input Laporan</a>
+      <a href="users.html" id="navUsers" class="hidden px-3.5 py-2 text-xs font-semibold bg-slate-800 text-white rounded-lg">Kelola Akun 11 Toko</a>
+      <button onclick="exportToExcel()" class="px-3.5 py-2 text-xs font-semibold bg-emerald-600 text-white rounded-lg hover:bg-emerald-700">Download Excel 4-Sheet (.xlsx)</button>
+      <button onclick="logoutUser()" class="px-3.5 py-2 text-xs font-medium text-red-600 border border-red-200 rounded-lg">Keluar</button>
     </div>
   </header>
 
   <main class="max-w-7xl mx-auto p-6 space-y-6">
-    <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
-      <div class="bg-white p-5 rounded-xl border shadow-sm">
-        <p class="text-xs text-slate-500 font-semibold">TOTAL PENGIKUT / KONTAK</p>
-        <p id="statFollowers" class="text-2xl font-bold mt-1">0</p>
+    <!-- Filter Panel -->
+    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-wrap gap-4 items-end">
+      <div>
+        <label class="block text-xs font-semibold mb-1">Filter Cabang Toko</label>
+        <select id="filterStore" onchange="loadReports()" class="border border-slate-300 rounded-lg px-3 py-2 text-xs bg-white">
+          <option value="ALL">Semua 11 Toko (Gabungan Regional)</option>
+        </select>
       </div>
-      <div class="bg-white p-5 rounded-xl border shadow-sm">
-        <p class="text-xs text-slate-500 font-semibold">TOTAL JANGKAUAN (REACH)</p>
-        <p id="statReach" class="text-2xl font-bold mt-1">0</p>
+      <div>
+        <label class="block text-xs font-semibold mb-1">Filter Platform</label>
+        <select id="filterPlatform" onchange="loadReports()" class="border border-slate-300 rounded-lg px-3 py-2 text-xs bg-white">
+          <option value="ALL">Semua Kanal (IG + TikTok + WA)</option>
+          <option value="IG">Instagram (IG)</option>
+          <option value="TIKTOK">TikTok</option>
+          <option value="WA">WhatsApp Business (WA)</option>
+        </select>
       </div>
-      <div class="bg-white p-5 rounded-xl border shadow-sm">
-        <p class="text-xs text-slate-500 font-semibold">TOTAL INTERAKSI / CHAT</p>
-        <p id="statEngagement" class="text-2xl font-bold mt-1">0</p>
+      <div>
+        <label class="block text-xs font-semibold mb-1">Minggu Pemantauan / Heatmap</label>
+        <input type="week" id="filterWeek" onchange="loadReports()" class="border border-slate-300 rounded-lg px-3 py-2 text-xs">
       </div>
-      <div class="bg-white p-5 rounded-xl border shadow-sm">
-        <p class="text-xs text-slate-500 font-semibold">RATA-RATA SLA RESPON</p>
-        <p id="statSla" class="text-2xl font-bold mt-1">0 Menit</p>
-      </div>
+      <button onclick="showAllWeeks()" class="px-3 py-2 text-xs bg-slate-100 rounded-lg hover:bg-slate-200">Tampilkan Semua Minggu</button>
     </div>
 
-    <div class="bg-white rounded-xl border shadow-sm overflow-hidden">
-      <div class="p-4 border-b flex justify-between items-center">
-        <h2 class="font-bold text-sm text-slate-900">Matriks Kinerja & Kepatuhan Input 11 Toko</h2>
-        <span class="text-xs text-slate-500">Target ER: &ge; 3.50% | Target SLA: &le; 30 Menit</span>
+    <!-- HEATMAP KEPATUHAN SETOR MINGGUAN (11 TOKO) -->
+    <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="p-4 border-b border-slate-200 flex flex-wrap justify-between items-center gap-2">
+        <div>
+          <h2 class="text-sm font-bold text-slate-900">Heatmap Kepatuhan Setor Mingguan — 11 Toko Sumatera 2</h2>
+          <p class="text-xs text-slate-500">Status pengiriman laporan per kanal (IG, TikTok, WA) pada minggu: <strong id="heatmapWeekLabel" class="text-slate-800">-</strong></p>
+        </div>
+        <div class="flex items-center gap-3 text-xs">
+          <span id="complianceSummary" class="px-3 py-1 rounded-full font-bold bg-indigo-50 text-indigo-700">0 / 11 Toko Lengkap</span>
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span> Sudah Setor</span>
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span> Belum Setor</span>
+        </div>
       </div>
       <div class="overflow-x-auto">
-        <table id="storeTable" class="w-full text-left text-xs">
+        <table class="w-full text-xs text-left">
           <thead class="bg-slate-100 text-slate-600 uppercase">
             <tr>
               <th class="p-3">LOC</th>
-              <th class="p-3">Nama Toko</th>
-              <th class="p-3">Kanal</th>
-              <th class="p-3">Followers</th>
-              <th class="p-3">Reach</th>
-              <th class="p-3">Interaksi</th>
-              <th class="p-3">ER (%)</th>
-              <th class="p-3">SLA (Mnt)</th>
-              <th class="p-3">Status Akun</th>
+              <th class="p-3">Cabang Toko</th>
+              <th class="p-3 text-center">Instagram (IG)</th>
+              <th class="p-3 text-center">TikTok</th>
+              <th class="p-3 text-center">WhatsApp (WA)</th>
+              <th class="p-3 text-center">Kelengkapan</th>
+              <th class="p-3">PIC Terakhir</th>
             </tr>
           </thead>
-          <tbody id="tableBody" class="divide-y"></tbody>
+          <tbody id="heatmapBody" class="divide-y divide-slate-200"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- KPI Cards -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+      <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+        <p class="text-xs text-slate-500">Total Pengikut / Kontak</p>
+        <p id="kpiFollowers" class="text-2xl font-bold text-slate-900 mt-1">0</p>
+      </div>
+      <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+        <p class="text-xs text-slate-500">Total Jangkauan (Reach)</p>
+        <p id="kpiReach" class="text-2xl font-bold text-indigo-600 mt-1">0</p>
+      </div>
+      <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+        <p class="text-xs text-slate-500">Rata-rata Engagement Rate</p>
+        <p id="kpiER" class="text-2xl font-bold text-emerald-600 mt-1">0.00%</p>
+      </div>
+      <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+        <p class="text-xs text-slate-500">Rata-rata SLA Respon</p>
+        <p id="kpiSLA" class="text-2xl font-bold text-amber-600 mt-1">0 mnt</p>
+      </div>
+    </div>
+
+    <!-- Chart -->
+    <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+      <h2 class="text-sm font-bold text-slate-900 mb-4">Perbandingan Jangkauan (Reach) & Interaksi per Toko</h2>
+      <canvas id="storeChart" height="95"></canvas>
+    </div>
+
+    <!-- Tabel Rekap -->
+    <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="p-4 border-b border-slate-200 flex justify-between items-center">
+        <h2 class="text-sm font-bold text-slate-900">Data Laporan Masuk</h2>
+        <span id="rowCount" class="text-xs text-slate-500">0 laporan</span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs text-left">
+          <thead class="bg-slate-100 text-slate-600 uppercase">
+            <tr>
+              <th class="p-3">Toko</th>
+              <th class="p-3">Kanal</th>
+              <th class="p-3">Minggu</th>
+              <th class="p-3">PIC</th>
+              <th class="p-3 text-right">Followers</th>
+              <th class="p-3 text-right">Reach</th>
+              <th class="p-3 text-right">Interaksi</th>
+              <th class="p-3 text-right">ER %</th>
+              <th class="p-3 text-center">Kesehatan</th>
+            </tr>
+          </thead>
+          <tbody id="reportTable" class="divide-y divide-slate-200"></tbody>
         </table>
       </div>
     </div>
@@ -82,86 +137,277 @@
   <script src="config.js"></script>
   <script>
     const user = getSessionUser();
-    if (user) {
-      document.getElementById("userHeader").textContent = `Akses: ${user.storeName} (${user.role.toUpperCase()})`;
+    document.getElementById("userBadge").textContent = `${user.storeName} (${user.email})`;
+    if (user.role === "admin") document.getElementById("navUsers").classList.remove("hidden");
+
+    function getCurrentISOWeek() {
+      const now = new Date();
+      const d = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
+      const dayNum = d.getUTCDay() || 7;
+      d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+      const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+      const weekNo = Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+      return `${d.getUTCFullYear()}-W${String(weekNo).padStart(2, "0")}`;
     }
+
+    const currentWeekDefault = getCurrentISOWeek();
+    document.getElementById("filterWeek").value = currentWeekDefault;
+
+    const filterStore = document.getElementById("filterStore");
+    STORES_SUMATERA_2.forEach(s => {
+      if (user.role === "admin" || user.loc === s.loc) {
+        const opt = document.createElement("option");
+        opt.value = s.loc;
+        opt.textContent = `${s.loc} — ${s.name}`;
+        filterStore.appendChild(opt);
+      }
+    });
+    if (user.role !== "admin") filterStore.value = user.loc;
+
     let currentData = [];
+    let chartInstance = null;
+
+    function showAllWeeks() {
+      if (user.role === "admin") filterStore.value = "ALL";
+      document.getElementById("filterPlatform").value = "ALL";
+      document.getElementById("filterWeek").value = "";
+      loadReports();
+    }
 
     async function loadReports() {
-      if (!user) return;
-      const week = document.getElementById("filterWeek").value;
-      const plat = document.getElementById("filterPlatform").value;
-      let query = db.collection("weekly_reports").where("week", "==", week);
+      const snap = await db.collection("weekly_reports").get();
+      const allRows = snap.docs.map(d => ({ id: d.id, ...d.data() }));
 
-      if (user.role !== "admin") {
-        query = query.where("loc", "==", user.loc);
-      }
-      if (plat !== "ALL") {
-        query = query.where("platform", "==", plat);
-      }
+      const sVal = filterStore.value;
+      const pVal = document.getElementById("filterPlatform").value;
+      const wVal = document.getElementById("filterWeek").value;
 
-      const snap = await query.get();
-      currentData = snap.docs.map(d => d.data());
-      renderDashboard(currentData);
+      // Render Heatmap berdasarkan minggu terpilih (atau minggu berjalan jika filter kosong)
+      const targetHeatmapWeek = wVal || currentWeekDefault;
+      renderHeatmap(allRows, targetHeatmapWeek);
+
+      let rows = [...allRows];
+      if (user.role !== "admin") rows = rows.filter(r => r.loc === user.loc);
+      else if (sVal !== "ALL") rows = rows.filter(r => r.loc === sVal);
+
+      if (pVal !== "ALL") rows = rows.filter(r => r.platform === pVal);
+      if (wVal) rows = rows.filter(r => r.week === wVal);
+
+      currentData = rows;
+      renderDashboard(rows);
+    }
+
+    function renderHeatmap(allRows, weekTarget) {
+      document.getElementById("heatmapWeekLabel").textContent = weekTarget;
+      const tbody = document.getElementById("heatmapBody");
+      tbody.innerHTML = "";
+
+      const weekRows = allRows.filter(r => r.week === weekTarget);
+      let fullCompleteCount = 0;
+
+      const storesToShow = user.role === "admin"
+        ? STORES_SUMATERA_2
+        : STORES_SUMATERA_2.filter(s => s.loc === user.loc);
+
+      storesToShow.forEach(store => {
+        const storeReports = weekRows.filter(r => r.loc === store.loc);
+        const hasIG = storeReports.find(r => r.platform === "IG");
+        const hasTT = storeReports.find(r => r.platform === "TIKTOK");
+        const hasWA = storeReports.find(r => r.platform === "WA");
+
+        const doneCount = [hasIG, hasTT, hasWA].filter(Boolean).length;
+        if (doneCount === 3) fullCompleteCount++;
+
+        const pic = (hasIG || hasTT || hasWA)?.picName || "-";
+
+        const badge = (rep) => rep
+          ? `<span class="inline-block px-2.5 py-1 rounded-md bg-emerald-100 text-emerald-800 font-bold">✓ Setor</span>`
+          : `<span class="inline-block px-2.5 py-1 rounded-md bg-rose-100 text-rose-700 font-semibold">✕ Belum</span>`;
+
+        const statusBadge = doneCount === 3
+          ? `<span class="px-2 py-0.5 rounded-full bg-emerald-600 text-white font-bold">3/3 Lengkap</span>`
+          : doneCount > 0
+            ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">${doneCount}/3 Parsial</span>`
+            : `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-bold">0/3 Kosong</span>`;
+
+        const tr = document.createElement("tr");
+        tr.className = doneCount === 0 ? "bg-rose-50/30" : "";
+        tr.innerHTML = `
+          <td class="p-3 font-bold text-slate-900">${store.loc}</td>
+          <td class="p-3 font-medium">${store.name}</td>
+          <td class="p-3 text-center">${badge(hasIG)}</td>
+          <td class="p-3 text-center">${badge(hasTT)}</td>
+          <td class="p-3 text-center">${badge(hasWA)}</td>
+          <td class="p-3 text-center">${statusBadge}</td>
+          <td class="p-3 text-slate-600">${pic}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      document.getElementById("complianceSummary").textContent = `${fullCompleteCount} / ${storesToShow.length} Toko Lengkap (3 Kanal)`;
     }
 
     function renderDashboard(rows) {
-      let totFol = 0, totReach = 0, totEng = 0, totSla = 0;
-      const tbody = document.getElementById("tableBody");
+      document.getElementById("rowCount").textContent = `${rows.length} laporan`;
+      const tbody = document.getElementById("reportTable");
       tbody.innerHTML = "";
 
-      rows.forEach(r => {
-        totFol += r.kpi.followers;
-        totReach += r.kpi.reach;
-        totEng += r.kpi.engagement;
-        totSla += r.kpi.slaMinutes;
+      let sumFollowers = 0, sumReach = 0, sumER = 0, sumSLA = 0;
 
-        const erBadge = r.kpi.er >= 3.5 ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-700";
-        tbody.innerHTML += `
-          <tr class="hover:bg-slate-50">
-            <td class="p-3 font-bold">${r.loc}</td>
-            <td class="p-3 font-medium">${r.storeName}</td>
-            <td class="p-3">${r.platform}</td>
-            <td class="p-3">${r.kpi.followers.toLocaleString("id-ID")}</td>
-            <td class="p-3">${r.kpi.reach.toLocaleString("id-ID")}</td>
-            <td class="p-3">${r.kpi.engagement.toLocaleString("id-ID")}</td>
-            <td class="p-3"><span class="px-2 py-0.5 rounded font-semibold ${erBadge}">${r.kpi.er}%</span></td>
-            <td class="p-3">${r.kpi.slaMinutes} mnt</td>
-            <td class="p-3">${r.healthStatus}</td>
-          </tr>`;
+      rows.forEach(r => {
+        const k = r.kpi || {};
+        sumFollowers += Number(k.followers || 0);
+        sumReach += Number(k.reach || 0);
+        sumER += Number(k.er || 0);
+        sumSLA += Number(k.slaMinutes || 0);
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td class="p-3 font-semibold">${r.loc} — ${r.storeName}</td>
+          <td class="p-3"><span class="px-2 py-0.5 rounded bg-slate-100 font-bold">${r.platform}</span></td>
+          <td class="p-3">${r.week}</td>
+          <td class="p-3">${r.picName || "-"}</td>
+          <td class="p-3 text-right">${Number(k.followers || 0).toLocaleString("id-ID")}</td>
+          <td class="p-3 text-right">${Number(k.reach || 0).toLocaleString("id-ID")}</td>
+          <td class="p-3 text-right">${Number(k.engagement || 0).toLocaleString("id-ID")}</td>
+          <td class="p-3 text-right font-bold text-emerald-700">${Number(k.er || 0).toFixed(2)}%</td>
+          <td class="p-3 text-center">${r.healthStatus || "Aman / Hijau"}</td>
+        `;
+        tbody.appendChild(tr);
       });
 
-      document.getElementById("statFollowers").textContent = totFol.toLocaleString("id-ID");
-      document.getElementById("statReach").textContent = totReach.toLocaleString("id-ID");
-      document.getElementById("statEngagement").textContent = totEng.toLocaleString("id-ID");
-      document.getElementById("statSla").textContent = rows.length ? Math.round(totSla / rows.length) + " Menit" : "0 Menit";
+      const n = rows.length || 1;
+      document.getElementById("kpiFollowers").textContent = sumFollowers.toLocaleString("id-ID");
+      document.getElementById("kpiReach").textContent = sumReach.toLocaleString("id-ID");
+      document.getElementById("kpiER").textContent = (rows.length ? (sumER / n).toFixed(2) : "0.00") + "%";
+      document.getElementById("kpiSLA").textContent = (rows.length ? Math.round(sumSLA / n) : 0) + " mnt";
+
+      renderChart(rows);
+    }
+
+    function renderChart(rows) {
+      const grouped = {};
+      rows.forEach(r => {
+        const label = `${r.loc} (${r.platform})`;
+        grouped[label] = (grouped[label] || 0) + Number(r.kpi?.reach || 0);
+      });
+
+      const ctx = document.getElementById("storeChart").getContext("2d");
+      if (chartInstance) chartInstance.destroy();
+      chartInstance = new Chart(ctx, {
+        type: "bar",
+        data: {
+          labels: Object.keys(grouped),
+          datasets: [{
+            label: "Total Reach",
+            data: Object.values(grouped),
+            backgroundColor: "#dc2626",
+            borderRadius: 6
+          }]
+        },
+        options: { responsive: true, plugins: { legend: { display: false } } }
+      });
     }
 
     function exportToExcel() {
-      const formatted = currentData.map(r => ({
-        LOC: r.loc,
-        "Nama Toko": r.storeName,
+      if (!currentData.length) {
+        alert("Tidak ada data untuk diunduh.");
+        return;
+      }
+
+      const sheet1 = currentData.map(r => ({
+        Kode_Toko: r.loc,
+        Nama_Toko: r.storeName,
         Platform: r.platform,
-        Periode: r.week,
-        Followers: r.kpi.followers,
-        "Net Growth": r.kpi.netGrowth,
-        Reach: r.kpi.reach,
-        Views: r.kpi.views,
-        Interaksi: r.kpi.engagement,
-        "ER (%)": r.kpi.er,
-        "SLA (Menit)": r.kpi.slaMinutes,
-        "Key Wins": r.summary?.keyWins || "",
-        "Tantangan": r.summary?.challenges || "",
-        "Rencana Aksi": r.summary?.actionPlan || ""
+        Minggu: r.week,
+        PIC: r.picName,
+        Followers: r.kpi?.followers || 0,
+        Pengikut_Baru: r.kpi?.gainedFollowers || 0,
+        Unfollow: r.kpi?.lostFollowers || 0,
+        Net_Growth: r.kpi?.netGrowth || 0,
+        Reach: r.kpi?.reach || 0,
+        Views: r.kpi?.views || 0,
+        Profile_Visits: r.kpi?.profileVisits || 0,
+        Link_Clicks: r.kpi?.linkClicks || 0,
+        Interaksi: r.kpi?.engagement || 0,
+        Saves: r.kpi?.saves || 0,
+        Shares: r.kpi?.shares || 0,
+        ER_Persen: r.kpi?.er || 0,
+        Key_Wins: r.summary?.keyWins || "",
+        Tantangan: r.summary?.challenges || "",
+        Rekomendasi: r.summary?.actionPlan || ""
       }));
-      const ws = XLSX.utils.json_to_sheet(formatted);
+
+      const sheet2 = [];
+      currentData.forEach(r => {
+        (r.contents || []).forEach(c => {
+          sheet2.push({
+            Kode_Toko: r.loc,
+            Nama_Toko: r.storeName,
+            Platform: r.platform,
+            Minggu: r.week,
+            Tanggal: c.date,
+            Judul_Konten: c.title,
+            Format: c.format,
+            Pilar: c.pillar,
+            Reach: c.reach,
+            Likes: c.likes,
+            Komentar: c.comments,
+            Shares: c.shares,
+            Saves: c.saves
+          });
+        });
+      });
+
+      const sheet3 = [];
+      currentData.forEach(r => {
+        (r.community?.issues || []).forEach(i => {
+          sheet3.push({
+            Kode_Toko: r.loc,
+            Nama_Toko: r.storeName,
+            Platform: r.platform,
+            Minggu: r.week,
+            Total_Chat_Mingguan: r.community?.totalChat || 0,
+            SLA_Menit: r.kpi?.slaMinutes || 0,
+            Kategori_Isu: i.category,
+            Pertanyaan_Pelanggan: i.question,
+            Solusi_Admin: i.solution,
+            Respon_Menit: i.responseMinutes,
+            Status: i.status
+          });
+        });
+      });
+
+      const sheet4 = [];
+      currentData.forEach(r => {
+        const acts = r.actions && r.actions.length ? r.actions : [{}];
+        acts.forEach(a => {
+          sheet4.push({
+            Kode_Toko: r.loc,
+            Nama_Toko: r.storeName,
+            Platform: r.platform,
+            Minggu: r.week,
+            Status_Kesehatan_Akun: r.healthStatus || "Aman / Hijau",
+            Catatan_Audit: r.healthNote || "",
+            Kategori_Kerja: a.category || "",
+            Rencana_Aksi: a.task || "",
+            Target_Output: a.target || "",
+            PIC: a.pic || "",
+            Deadline: a.deadline || "",
+            Status_Aksi: a.status || ""
+          });
+        });
+      });
+
       const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, "Laporan_Sosmed_MDS");
-      XLSX.writeFile(wb, `Report_Weekly_Sosmed_Sumatera2_${document.getElementById("filterWeek").value}.xlsx`);
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sheet1), "1_KPI_dan_Eksekutif");
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sheet2.length ? sheet2 : [{ Info: "Belum ada detail konten" }]), "2_Performa_Konten");
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sheet3.length ? sheet3 : [{ Info: "Belum ada log keluhan" }]), "3_Komunitas_dan_Keluhan");
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sheet4), "4_Kesehatan_Rencana_Aksi");
+
+      XLSX.writeFile(wb, `Report_Weekly_Sosmed_MDS_Sumatera2.xlsx`);
     }
 
-    document.getElementById("filterWeek").addEventListener("change", loadReports);
-    document.getElementById("filterPlatform").addEventListener("change", loadReports);
     loadReports();
   </script>
 </body>
