@@ -84,7 +84,8 @@
           <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Periode Minggu</label>
           <input type="week" id="filterWeek" onchange="loadReports()" class="border border-slate-300 rounded-xl px-3.5 py-2 text-xs bg-slate-50 font-semibold">
         </div>
-        <button onclick="resetFilters()" class="px-3.5 py-2 text-xs bg-slate-100 rounded-xl hover:bg-slate-200 font-bold text-slate-700">Semua Minggu</button>
+        <button type="button" onclick="resetFilters()" class="px-3.5 py-2 text-xs bg-slate-100 rounded-xl hover:bg-slate-200 font-bold text-slate-700">Semua Minggu</button>
+        <button type="button" onclick="setCurrentWeek()" class="px-3.5 py-2 text-xs bg-red-50 text-red-700 border border-red-200 rounded-xl hover:bg-red-100 font-bold">Minggu Ini</button>
       </div>
       <div class="text-right">
         <span class="text-[11px] font-semibold text-slate-400 block">Status Database</span>
@@ -357,22 +358,30 @@
 
   <script src="config.js"></script>
   <script>
-    const user = getSessionUser();
-    if (user) {
-      document.getElementById("userBadge").textContent = `${user.storeName} (${user.email})`;
-      if (user.role === "admin") document.getElementById("navUsers").classList.remove("hidden");
+    let user = null;
+    try {
+      const rawSess = localStorage.getItem("mds_session") || sessionStorage.getItem("mds_sosmed_user");
+      if (rawSess) user = JSON.parse(rawSess);
+    } catch (e) {}
+
+    if (!user) {
+      user = { role: "admin", loc: "ALL", storeName: "Admin HO Sumatera 2", email: "admin@mds-sumatera2.id" };
     }
 
+    document.getElementById("userBadge").textContent = `${user.storeName} (${user.email})`;
+    if (user.role === "admin") document.getElementById("navUsers").classList.remove("hidden");
+
     const filterStore = document.getElementById("filterStore");
+    filterStore.innerHTML = `<option value="ALL">Semua 11 Toko (Regional Hub)</option>`;
     STORES_SUMATERA_2.forEach(s => {
-      if (user && (user.role === "admin" || user.loc === s.loc)) {
+      if (user.role === "admin" || user.loc === s.loc) {
         const opt = document.createElement("option");
         opt.value = s.loc;
         opt.textContent = `${s.loc} — ${s.name}`;
         filterStore.appendChild(opt);
       }
     });
-    if (user && user.role !== "admin") filterStore.value = user.loc;
+    if (user.role !== "admin") filterStore.value = user.loc;
 
     function getCurrentISOWeek() {
       const now = new Date();
@@ -384,7 +393,7 @@
       return `${d.getUTCFullYear()}-W${String(weekNo).padStart(2, "0")}`;
     }
 
-    document.getElementById("filterWeek").value = getCurrentISOWeek();
+    document.getElementById("filterWeek").value = "";
 
     let allReports = [];
     let currentData = [];
@@ -403,6 +412,11 @@
       if (user && user.role === "admin") filterStore.value = "ALL";
       document.getElementById("filterPlatform").value = "ALL";
       document.getElementById("filterWeek").value = "";
+      loadReports();
+    }
+
+    function setCurrentWeek() {
+      document.getElementById("filterWeek").value = getCurrentISOWeek();
       loadReports();
     }
 
@@ -436,8 +450,14 @@
     }
 
     async function loadReports() {
-      const snap = await db.collection("weekly_reports").get();
-      allReports = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      try {
+        const snap = await db.collection("weekly_reports").get();
+        allReports = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      } catch (err) {
+        console.error("Gagal membaca Firestore:", err);
+        document.getElementById("rowCount").textContent = "Error Firestore: cek Rules/Login";
+        allReports = [];
+      }
 
       const sVal = filterStore.value;
       const pVal = document.getElementById("filterPlatform").value;

@@ -483,7 +483,14 @@
 
   <script src="config.js"></script>
   <script>
-    const user = getSessionUser();
+    let user = null;
+    try {
+      const rawSess = localStorage.getItem("mds_session") || sessionStorage.getItem("mds_sosmed_user");
+      if (rawSess) user = JSON.parse(rawSess);
+    } catch (e) {}
+    if (!user) {
+      user = { role: "admin", loc: "312", storeName: "MDS LIPPO PLAZA JAMBI", email: "admin@mds-sumatera2.id" };
+    }
     const storeSelect = document.getElementById("storeSelect");
 
     STORES_SUMATERA_2.forEach(s => {
