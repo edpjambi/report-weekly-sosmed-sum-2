@@ -130,9 +130,7 @@
       <div class="flex flex-wrap gap-2 bg-white p-2 rounded-2xl border border-slate-200 shadow-sm">
         <button type="button" onclick="showTab(1)" id="tabBtn1" class="px-4 py-2 text-xs font-bold rounded-xl bg-red-600 text-white shadow-sm">1. Ringkasan & Metrik (KPI)</button>
         <button type="button" onclick="showTab(2)" id="tabBtn2" class="px-4 py-2 text-xs font-semibold rounded-xl text-slate-600 hover:bg-slate-100">2. Rekap Unggahan & Distribusi</button>
-        <button type="button" onclick="showTab(3)" id="tabBtn3" class="px-4 py-2 text-xs font-semibold rounded-xl text-slate-600 hover:bg-slate-100">3. Interaksi & Komunitas (SLA)</button>
-        <button type="button" onclick="showTab(4)" id="tabBtn4" class="px-4 py-2 text-xs font-semibold rounded-xl text-slate-600 hover:bg-slate-100">4. Kesehatan Akun & Keamanan</button>
-        <button type="button" onclick="showTab(5)" id="tabBtn5" class="px-4 py-2 text-xs font-semibold rounded-xl text-slate-600 hover:bg-slate-100">5. Demografi, Tren & Rencana Aksi</button>
+        <button type="button" onclick="showTab(3)" id="tabBtn3" class="px-4 py-2 text-xs font-semibold rounded-xl text-slate-600 hover:bg-slate-100">3. Demografi & Jam Aktif</button>
       </div>
 
       <!-- TAB 1: RINGKASAN & METRIK (SHEET 1 & SUMMARY) -->
@@ -140,7 +138,7 @@
         <div class="flex flex-wrap justify-between items-center border-b border-slate-100 pb-3">
           <div>
             <h2 class="text-sm font-bold text-slate-900" id="tab1Title">Ringkasan KPI Utama & Perbandingan Mingguan (Instagram)</h2>
-            <p class="text-xs text-slate-500">Isi metrik minggu ini (W) dan minggu lalu (W-1) — pertumbuhan (%) dan Net Growth terhitung otomatis.</p>
+            <p class="text-xs text-slate-500">Isi metrik minggu ini (TW) dan minggu lalu (LW) (LW) — pertumbuhan (%) dan Total Pengikut Kini (TW) terhitung otomatis.</p>
           </div>
           <div class="flex items-center gap-2 text-xs">
             <span class="font-semibold text-slate-600">Target ER (%):</span>
@@ -153,11 +151,11 @@
           <h3 class="text-xs font-extrabold uppercase tracking-wider text-red-700 mb-3" id="secAudienceTitle">A. Metrik Audiens & Pertumbuhan Pengikut</h3>
           <div class="grid grid-cols-2 sm:grid-cols-6 gap-3.5 text-xs">
             <div>
-              <label id="lblFollowersPrev" class="block font-semibold text-slate-600 mb-1">Pengikut Minggu Lalu (W-1)</label>
+              <label id="lblFollowersPrev" class="block font-semibold text-slate-600 mb-1">Pengikut Minggu Lalu (LW)</label>
               <input type="number" id="followersPrev" oninput="calcAll()" class="w-full border border-slate-300 rounded-xl px-3 py-2" placeholder="8712">
             </div>
             <div>
-              <label id="lblFollowers" class="block font-bold text-slate-800 mb-1">Total Pengikut Kini (W) *</label>
+              <label id="lblFollowers" class="block font-bold text-slate-800 mb-1">Total Pengikut Kini (TW)</label>
               <input type="number" id="followers" oninput="calcAll()" required class="w-full border border-slate-300 rounded-xl px-3 py-2" placeholder="8717">
             </div>
             <div>
@@ -169,7 +167,7 @@
               <input type="number" id="lostFollowers" oninput="calcAll()" class="w-full border border-slate-300 rounded-xl px-3 py-2" placeholder="17">
             </div>
             <div>
-              <label class="block font-bold text-emerald-800 mb-1">Pertumbuhan Bersih (Net)</label>
+              <label class="block font-bold text-emerald-800 mb-1">Pertumbuhan Bersih</label>
               <input type="number" id="netGrowth" readonly class="w-full border border-emerald-200 rounded-xl px-3 py-2 bg-emerald-50 font-extrabold text-emerald-800" value="0">
             </div>
             <div>
@@ -184,19 +182,19 @@
           <h3 class="text-xs font-extrabold uppercase tracking-wider text-indigo-700 mb-3" id="secVisibilityTitle">B. Visibilitas, Jangkauan (Reach) & Tayangan (Views)</h3>
           <div class="grid grid-cols-2 sm:grid-cols-6 gap-3.5 text-xs">
             <div>
-              <label id="lblReachPrev" class="block font-semibold text-slate-600 mb-1">Reach Minggu Lalu (W-1)</label>
+              <label id="lblReachPrev" class="block font-semibold text-slate-600 mb-1">Reach Minggu Lalu (LW)</label>
               <input type="number" id="reachPrev" oninput="calcAll()" class="w-full border border-slate-300 rounded-xl px-3 py-2" placeholder="2828">
             </div>
             <div>
-              <label id="lblReach" class="block font-bold text-slate-800 mb-1">Jangkauan / Reach (W) *</label>
+              <label id="lblReach" class="block font-bold text-slate-800 mb-1">Jangkauan / Reach (TW) *</label>
               <input type="number" id="reach" oninput="calcAll()" required class="w-full border border-slate-300 rounded-xl px-3 py-2" placeholder="3809">
             </div>
             <div>
-              <label id="lblViewsPrev" class="block font-semibold text-slate-600 mb-1">Views Minggu Lalu (W-1)</label>
+              <label id="lblViewsPrev" class="block font-semibold text-slate-600 mb-1">Views Minggu Lalu (LW)</label>
               <input type="number" id="viewsPrev" oninput="calcAll()" class="w-full border border-slate-300 rounded-xl px-3 py-2" placeholder="19969">
             </div>
             <div>
-              <label id="lblViews" class="block font-bold text-slate-800 mb-1">Total Tayangan / Views (W) *</label>
+              <label id="lblViews" class="block font-bold text-slate-800 mb-1">Total Tayangan / Views (TW) *</label>
               <input type="number" id="views" oninput="calcAll()" required class="w-full border border-slate-300 rounded-xl px-3 py-2" placeholder="18523">
             </div>
             <div>
@@ -249,7 +247,7 @@
               <input type="number" id="shares" oninput="calcAll()" class="w-full border border-slate-300 rounded-xl px-3 py-2" placeholder="53">
             </div>
             <div>
-              <label class="block font-bold text-indigo-800 mb-1">Engagement Rate (ER %)</label>
+              <label class="block font-bold text-indigo-800 mb-1">Tingkat Interaksi (ER %)</label>
               <input type="text" id="er" readonly class="w-full border border-indigo-200 rounded-xl px-3 py-2 bg-indigo-50 font-extrabold text-indigo-800" value="0.00">
             </div>
           </div>
@@ -269,7 +267,7 @@
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
             <div>
-              <label class="block font-bold text-emerald-700 mb-1">🌟 Pencapaian Utama (Key Wins)</label>
+              <label class="block font-bold text-emerald-700 mb-1">🌟 Pencapaian Utama</label>
               <textarea id="keyWins" rows="3" placeholder="• Reach naik +34,7% (3.809 pemirsa)&#10;• Konten info loker SPG & promo mall viral shares" class="w-full border border-slate-300 rounded-xl p-2.5"></textarea>
             </div>
             <div>
@@ -321,144 +319,11 @@
           </div>
         </div>
 
-        <div class="border-t border-slate-100 pt-4 space-y-3">
-          <div class="flex flex-wrap justify-between items-center gap-2">
-            <div>
-              <h2 class="text-sm font-bold text-slate-900">Rekap Performa Unggahan Konten (Content Performance)</h2>
-              <p class="text-xs text-slate-500">Total Interaksi, ER (%), dan Status Kinerja dihitung otomatis per baris konten.</p>
-            </div>
-            <button type="button" onclick="addContentRow()" class="bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-sm">+ Tambah Konten</button>
-          </div>
-          <div class="overflow-x-auto rounded-xl border border-slate-200">
-            <table class="w-full text-xs text-left">
-              <thead class="bg-slate-100 text-slate-700 font-bold">
-                <tr>
-                  <th class="p-2.5">Tanggal</th>
-                  <th class="p-2.5">Hari & Jam</th>
-                  <th class="p-2.5">Judul / Topik Konten</th>
-                  <th class="p-2.5">Format</th>
-                  <th class="p-2.5">Pilar</th>
-                  <th class="p-2.5">Reach/Views</th>
-                  <th class="p-2.5" id="thContentMetric1">Likes</th>
-                  <th class="p-2.5" id="thContentMetric2">Komen</th>
-                  <th class="p-2.5" id="thContentMetric3">Shares</th>
-                  <th class="p-2.5" id="thContentMetric4">Saves</th>
-                  <th class="p-2.5 text-right">Interaksi</th>
-                  <th class="p-2.5 text-right">ER %</th>
-                  <th class="p-2.5">Catatan</th>
-                  <th class="p-2.5">Hapus</th>
-                </tr>
-              </thead>
-              <tbody id="contentRows" class="divide-y divide-slate-200"></tbody>
-            </table>
-          </div>
-        </div>
+
       </section>
 
-      <!-- TAB 3: INTERAKSI & MANAJEMEN KOMUNITAS (SHEET 3) -->
+      <!-- TAB 3: DEMOGRAFI AUDIENS & WAKTU AKTIF -->
       <section id="tab3" class="hidden bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-6">
-        <div class="flex flex-wrap justify-between items-center border-b border-slate-100 pb-3">
-          <div>
-            <h2 class="text-sm font-bold text-slate-900">Interaksi & Manajemen Komunitas (Community Management)</h2>
-            <p class="text-xs text-slate-500">Monitoring percakapan masuk, waktu respons (SLA), sentimen audiens, dan tingkat penyelesaian isu.</p>
-          </div>
-          <div class="flex gap-3 text-xs">
-            <span class="px-3 py-1 rounded-lg bg-emerald-50 text-emerald-800 font-bold" id="badgePosPct">Sentimen Positif: 0%</span>
-            <span class="px-3 py-1 rounded-lg bg-indigo-50 text-indigo-800 font-bold" id="badgeResRate">Penyelesaian Isu: 100%</span>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-2 sm:grid-cols-6 gap-3.5 text-xs">
-          <div><label class="block font-bold text-slate-700 mb-1">Total Percakapan Masuk</label><input type="number" id="totalChat" oninput="calcAll()" class="w-full border border-slate-300 rounded-xl px-3 py-2" placeholder="485"></div>
-          <div><label class="block font-semibold text-slate-700 mb-1">Ditanggapi / Dibalas</label><input type="number" id="repliedChat" oninput="calcAll()" class="w-full border border-slate-300 rounded-xl px-3 py-2" placeholder="483"></div>
-          <div><label class="block font-bold text-slate-700 mb-1">Rata-rata SLA (Menit)</label><input type="number" id="slaMinutes" oninput="calcAll()" required class="w-full border border-slate-300 rounded-xl px-3 py-2" value="18"></div>
-          <div><label class="block font-semibold text-emerald-700 mb-1">Sentimen Positif</label><input type="number" id="sentPos" oninput="calcAll()" class="w-full border border-slate-300 rounded-xl px-3 py-2" placeholder="404"></div>
-          <div><label class="block font-semibold text-slate-600 mb-1">Sentimen Netral</label><input type="number" id="sentNeu" oninput="calcAll()" class="w-full border border-slate-300 rounded-xl px-3 py-2" placeholder="66"></div>
-          <div><label class="block font-semibold text-rose-600 mb-1">Sentimen Negatif</label><input type="number" id="sentNeg" oninput="calcAll()" class="w-full border border-slate-300 rounded-xl px-3 py-2" placeholder="15"></div>
-        </div>
-
-        <div class="flex justify-between items-center pt-2">
-          <h3 class="text-sm font-bold text-slate-900">Log Pertanyaan Populer, Keluhan & Status Tindak Lanjut</h3>
-          <button type="button" onclick="addIssueRow()" class="bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl">+ Tambah Log Isu</button>
-        </div>
-        <div class="overflow-x-auto rounded-xl border border-slate-200">
-          <table class="w-full text-xs text-left">
-            <thead class="bg-slate-100 text-slate-700 font-bold">
-              <tr>
-                <th class="p-2.5">Sub-Kanal</th>
-                <th class="p-2.5">Kategori Isu</th>
-                <th class="p-2.5">Pertanyaan / Keluhan</th>
-                <th class="p-2.5">Solusi Admin</th>
-                <th class="p-2.5">Respon (Mnt)</th>
-                <th class="p-2.5">Status</th>
-                <th class="p-2.5">Hapus</th>
-              </tr>
-            </thead>
-            <tbody id="issueRows" class="divide-y divide-slate-200"></tbody>
-          </table>
-        </div>
-      </section>
-
-      <!-- TAB 4: KESEHATAN AKUN & LOG PELANGGARAN (SHEET 4) -->
-      <section id="tab4" class="hidden bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-6">
-        <div class="bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-200 rounded-2xl p-4 space-y-2" id="healthBannerBox">
-          <div class="flex flex-wrap justify-between items-center gap-2">
-            <div>
-              <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-800">Audit Otomatis Kesehatan & Keamanan Akun</span>
-              <p id="autoHealthBadge" class="text-base font-extrabold text-emerald-700 mt-0.5">Skor: 100/100 — Aman / Hijau</p>
-            </div>
-            <label class="flex items-center gap-2 text-xs font-bold bg-white px-3.5 py-2 rounded-xl border border-slate-200 cursor-pointer shadow-sm">
-              <input type="checkbox" id="hasViolation" onchange="calcAll()">
-              <span>Ada Pelanggaran / Pembatasan / Blokir Nomor</span>
-            </label>
-          </div>
-          <p id="autoHealthReason" class="text-xs text-slate-700 bg-white/90 p-3 rounded-xl border border-emerald-100">Performa KPI, kecepatan SLA, dan sentimen komunitas dalam batas aman.</p>
-        </div>
-
-        <div>
-          <h3 class="text-sm font-bold text-slate-900 mb-3">4 Indikator Keamanan Akun (Sesuai Sheet Kesehatan Akun)</h3>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-            <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/60 space-y-2">
-              <label class="block font-bold text-slate-800">1. Pedoman Komunitas / Kebijakan Platform</label>
-              <select id="indGuideline" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white font-semibold">
-                <option value="Baik / Hijau">✅ Baik / Hijau (Bebas Pelanggaran)</option>
-                <option value="Peringatan / Kuning">⚠️ Peringatan / Kuning</option>
-                <option value="Pelanggaran / Merah">❌ Pelanggaran / Merah</option>
-              </select>
-            </div>
-            <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/60 space-y-2">
-              <label class="block font-bold text-slate-800">2. Kelayakan Rekomendasi (Explore / FYP / Centang Hijau)</label>
-              <select id="indEligible" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white font-semibold">
-                <option value="Layak (Eligible)">✅ Layak (Eligible)</option>
-                <option value="Terbatas Sebagian">⚠️ Terbatas Sebagian</option>
-                <option value="Tidak Layak">❌ Tidak Layak</option>
-              </select>
-            </div>
-            <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/60 space-y-2">
-              <label class="block font-bold text-slate-800">3. Hak Cipta Musik, Audio & Template Pesan</label>
-              <select id="indCopyright" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white font-semibold">
-                <option value="Aman / Bebas Klaim">✅ Aman / Bebas Klaim</option>
-                <option value="Ada Klaim Audio / Template">⚠️ Ada Klaim Audio / Template</option>
-              </select>
-            </div>
-            <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/60 space-y-2">
-              <label class="block font-bold text-slate-800">4. Pembatasan Fitur, Shadowban & Limit Kirim</label>
-              <select id="indShadowban" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white font-semibold">
-                <option value="Normal (Bebas)">✅ Normal (Bebas)</option>
-                <option value="Terkena Limit / Pembatasan">⚠️ Terkena Limit / Pembatasan</option>
-              </select>
-            </div>
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Catatan Log Keamanan / Insiden Minggu Ini</label>
-          <input type="text" id="securityIncidentNote" placeholder="Nihil / Bebas Pelanggaran — Tidak ada catatan restriksi di dasbor profesional." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs">
-        </div>
-      </section>
-
-      <!-- TAB 5: DEMOGRAFI AUDIENS, WAKTU AKTIF & MATRIKS RENCANA AKSI (SHEET 5 & SUMMARY) -->
-      <section id="tab5" class="hidden bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-6">
         <div>
           <h2 class="text-sm font-bold text-slate-900 border-b border-slate-100 pb-2 mb-4">Demografi Audiens & Waktu Paling Aktif Pengikut</h2>
           <div class="grid grid-cols-2 sm:grid-cols-5 gap-3.5 text-xs">
@@ -474,44 +339,22 @@
             <div><label class="block font-semibold text-slate-700 mb-1">Jam Puncak (Peak Hours)</label><input type="text" id="peakHours" placeholder="18.00 – 21.00 WIB" class="w-full border border-slate-300 rounded-xl px-3 py-2"></div>
             <div><label class="block font-semibold text-slate-700 mb-1">Rekomendasi Jam Tayang</label><input type="text" id="bestPostTime" placeholder="Pukul 18.00 WIB" class="w-full border border-slate-300 rounded-xl px-3 py-2"></div>
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs mt-3">
-            <div><label class="block font-semibold text-slate-700 mb-1">Tren Harian & Tipe Respon Audiens</label><input type="text" id="dailyTrendNote" placeholder="Melandai stabil pasca-puncak; sensitif terhadap info loker & event" class="w-full border border-slate-300 rounded-xl px-3 py-2"></div>
-            <div><label class="block font-semibold text-slate-700 mb-1">Tone of Voice Ideal</label><input type="text" id="idealTone" placeholder="Hangat, informatif, ramah keluarga" class="w-full border border-slate-300 rounded-xl px-3 py-2"></div>
-          </div>
-        </div>
-
-        <div class="border-t border-slate-100 pt-4 space-y-3">
-          <div class="flex justify-between items-center">
-            <div>
-              <h3 class="text-sm font-bold text-slate-900">Matriks Rencana Aksi Minggu Depan (Next Week Action Plan)</h3>
-              <p class="text-xs text-slate-500">Sesuai Sheet Rencana Aksi & Tren (Kategori Kerja, Tugas Spesifik, Target Output, Prioritas, PIC, Deadline, Status)</p>
-            </div>
-            <button type="button" onclick="addActionRow()" class="bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl">+ Tambah Rencana Aksi</button>
-          </div>
-          <div class="overflow-x-auto rounded-xl border border-slate-200">
-            <table class="w-full text-xs text-left">
-              <thead class="bg-slate-100 text-slate-700 font-bold">
-                <tr>
-                  <th class="p-2.5">Kategori Kerja</th>
-                  <th class="p-2.5">Rencana Aksi / Tugas Spesifik</th>
-                  <th class="p-2.5">Target Output</th>
-                  <th class="p-2.5">Prioritas</th>
-                  <th class="p-2.5">PIC</th>
-                  <th class="p-2.5">Deadline</th>
-                  <th class="p-2.5">Status</th>
-                  <th class="p-2.5">Hapus</th>
-                </tr>
-              </thead>
-              <tbody id="actionRows" class="divide-y divide-slate-200"></tbody>
-            </table>
-          </div>
         </div>
       </section>
 
-      <div class="flex justify-end">
-        <button type="submit" class="bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700 text-white font-bold px-8 py-3.5 rounded-2xl text-sm shadow-lg shadow-red-600/20 transition">
-          Simpan Laporan ke Database Command Hub
+      <div class="flex flex-wrap justify-between items-center gap-3 pt-2">
+        <button type="button" id="btnPrevStep" onclick="prevStep()" class="hidden px-6 py-3 rounded-2xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 font-bold text-sm shadow-sm transition">
+          ← Halaman Sebelumnya
         </button>
+        <div class="ml-auto flex items-center gap-3">
+          <span id="stepProgressBadge" class="text-xs font-bold text-slate-500">Langkah 1 dari 3</span>
+          <button type="button" id="btnNextStep" onclick="saveAndNextStep()" class="bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white font-bold px-7 py-3.5 rounded-2xl text-sm shadow-lg shadow-indigo-600/20 transition">
+            Simpan & Lanjut ke Halaman Berikutnya →
+          </button>
+          <button type="submit" id="btnFinalSubmit" class="hidden bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700 text-white font-bold px-8 py-3.5 rounded-2xl text-sm shadow-lg shadow-red-600/20 transition">
+            ✓ Kirim & Simpan Laporan Mingguan
+          </button>
+        </div>
       </div>
     </form>
   </main>
@@ -561,15 +404,15 @@
         title: "Ringkasan KPI Utama & Perbandingan Mingguan (Instagram)",
         handle: "Nama Akun / Brand (@IG)",
         secAud: "A. Metrik Audiens & Pertumbuhan Pengikut (Followers)",
-        fPrev: "Pengikut Minggu Lalu (W-1)",
-        fNow: "Total Pengikut Kini (W) *",
+        fPrev: "Pengikut Minggu Lalu (LW)",
+        fNow: "Total Pengikut Kini (TW)",
         gained: "Pengikut Baru (+)",
         lost: "Batal Mengikuti (-)",
         secVis: "B. Visibilitas, Jangkauan (Reach) & Tayangan (Views)",
-        rPrev: "Accounts Reached (W-1)",
-        rNow: "Pemirsa Terjangkau / Reach (W) *",
-        vPrev: "Total Tayangan / Views (W-1)",
-        vNow: "Total Tayangan / Views (W) *",
+        rPrev: "Accounts Reached (LW)",
+        rNow: "Pemirsa Terjangkau / Reach (TW) *",
+        vPrev: "Total Tayangan / Views (LW)",
+        vNow: "Total Tayangan / Views (TW) *",
         fv: "Tayangan dari Pengikut",
         nfv: "Tayangan Non-Pengikut",
         ratio: "Rasio Pengikut vs Non-Pengikut:",
@@ -591,15 +434,15 @@
         title: "Ringkasan KPI Utama & Perbandingan Mingguan (TikTok)",
         handle: "Nama Akun TikTok (@username)",
         secAud: "A. Metrik Audiens & Pertumbuhan Followers TikTok",
-        fPrev: "Followers Minggu Lalu (W-1)",
-        fNow: "Total Followers Kini (W) *",
+        fPrev: "Followers Minggu Lalu (LW)",
+        fNow: "Total Followers Kini (TW) *",
         gained: "New Followers (+)",
         lost: "Unfollow (-)",
         secVis: "B. Visibilitas FYP, Reached Audience & Video Views",
-        rPrev: "Reached Audience (W-1)",
-        rNow: "Reached Audience (W) *",
-        vPrev: "Video Views (W-1)",
-        vNow: "Total Video Views (W) *",
+        rPrev: "Reached Audience (LW)",
+        rNow: "Reached Audience (TW) *",
+        vPrev: "Video Views (LW)",
+        vNow: "Total Video Views (TW) *",
         fv: "Views dari Followers",
         nfv: "Views dari For You Page (FYP)",
         ratio: "Rasio Followers vs FYP:",
@@ -621,15 +464,15 @@
         title: "Ringkasan KPI Utama & Perbandingan Mingguan (WhatsApp Business)",
         handle: "Nomor / Nama Akun WA Business",
         secAud: "A. Pertumbuhan Database Kontak & Pelanggan Member",
-        fPrev: "Kontak Tersimpan (W-1)",
-        fNow: "Total Kontak Aktif Kini (W) *",
+        fPrev: "Kontak Tersimpan (LW)",
+        fNow: "Total Kontak Aktif Kini (TW) *",
         gained: "Kontak Baru Masuk (+)",
         lost: "Opt-Out / Blokir (-)",
         secVis: "B. Jangkauan Broadcast, WA Status & Katalog Produk",
-        rPrev: "Penerima Broadcast Terbaca (W-1)",
-        rNow: "Penerima Terbaca / Reach (W) *",
-        vPrev: "Total Tayangan Status & Katalog (W-1)",
-        vNow: "Total Tayangan Status & Pesan (W) *",
+        rPrev: "Penerima Broadcast Terbaca (LW)",
+        rNow: "Penerima Terbaca / Reach (TW) *",
+        vPrev: "Total Tayangan Status & Katalog (LW)",
+        vNow: "Total Tayangan Status & Pesan (TW) *",
         fv: "Tayangan Kontak Tersimpan",
         nfv: "Tayangan Lead Baru (Click-to-WA)",
         ratio: "Rasio Kontak Lama vs Lead Baru:",
@@ -722,7 +565,10 @@
             <td class="p-2.5 text-right">${Number(r.kpi?.reach || 0).toLocaleString("id-ID")}</td>
             <td class="p-2.5 text-right">${Number(r.kpi?.views || 0).toLocaleString("id-ID")}</td>
             <td class="p-2.5 text-center">
-              <button type="button" onclick="editSpecificReport('${r.loc}', '${r.week}', '${r.platform}')" class="px-3 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-white font-bold text-[11px] shadow-sm">✏️ Edit / Update</button>
+              <div class="inline-flex items-center gap-1.5">
+                <button type="button" onclick="editSpecificReport('${r.loc}', '${r.week}', '${r.platform}')" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-white font-bold text-[11px] shadow-sm">✏️ Edit</button>
+                <button type="button" onclick="deleteSavedReport('${r.loc}', '${r.week}', '${r.platform}')" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold text-[11px] shadow-sm">🗑️ Hapus</button>
+              </div>
             </td>
           </tr>
         `).join("");
@@ -741,6 +587,21 @@
       document.getElementById("modeIndicator").className = "px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 font-bold";
       document.getElementById("savedHistoryPanel").classList.add("hidden");
       window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    async function deleteSavedReport(loc, week, platform) {
+      const ok = confirm(`Hapus laporan ${loc} • ${platform} • ${week}? Tindakan ini tidak dapat dibatalkan.`);
+      if (!ok) return;
+      try {
+        await db.collection("weekly_reports").doc(`${loc}_${week}_${platform}`).delete();
+        await loadSavedHistoryList();
+        const banner = document.getElementById("autoLoadBanner");
+        const bannerText = document.getElementById("autoLoadText");
+        banner.className = "rounded-2xl p-3.5 text-xs font-semibold flex items-center justify-between border bg-amber-50 border-amber-200 text-amber-900 shadow-sm";
+        bannerText.textContent = `🗑️ Laporan ${loc} (${platform} - ${week}) berhasil dihapus dari database.`;
+      } catch (err) {
+        alert("Gagal menghapus laporan: " + err.message);
+      }
     }
 
     // Cek parameter URL (?loc=...&week=...&platform=...) jika dibuka dari tombol Edit di Dashboard
@@ -780,13 +641,60 @@
     document.getElementById("weekInput").value = getCurrentISOWeek();
     applyPlatformLabels();
 
+    let currentStep = 1;
+
     function showTab(num) {
-      [1, 2, 3, 4, 5].forEach(i => {
+      currentStep = num;
+      [1, 2, 3].forEach(i => {
         document.getElementById("tab" + i).classList.toggle("hidden", i !== num);
         document.getElementById("tabBtn" + i).className = i === num
           ? "px-4 py-2 text-xs font-bold rounded-xl bg-red-600 text-white shadow-sm"
           : "px-4 py-2 text-xs font-semibold rounded-xl text-slate-600 hover:bg-slate-100";
       });
+
+      const btnPrev = document.getElementById("btnPrevStep");
+      const btnNext = document.getElementById("btnNextStep");
+      const btnSubmit = document.getElementById("btnFinalSubmit");
+      const badge = document.getElementById("stepProgressBadge");
+
+      if (badge) badge.textContent = `Langkah ${num} dari 3`;
+      if (btnPrev) btnPrev.classList.toggle("hidden", num === 1);
+      if (btnNext) btnNext.classList.toggle("hidden", num === 3);
+      if (btnSubmit) btnSubmit.classList.toggle("hidden", num !== 3);
+    }
+
+    function prevStep() {
+      if (currentStep > 1) {
+        showTab(currentStep - 1);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    }
+
+    function saveAndNextStep() {
+      // Validasi input wajib di langkah 1 sebelum lanjut
+      if (currentStep === 1) {
+        const reqIds = ["weekInput", "followers", "reach", "views", "engagement"];
+        for (const id of reqIds) {
+          const el = document.getElementById(id);
+          if (el && el.value === "") {
+            el.focus();
+            el.reportValidity();
+            return;
+          }
+        }
+      }
+
+      // Hitung ulang semua metrik & pertahankan seluruh isian sebelumnya (tidak dihapus sampai submit akhir)
+      calcAll();
+
+      const nextPage = Math.min(3, currentStep + 1);
+      const banner = document.getElementById("autoLoadBanner");
+      const bannerText = document.getElementById("autoLoadText");
+      banner.className = "rounded-2xl p-3 text-xs font-semibold flex items-center justify-between border bg-blue-50 border-blue-200 text-blue-800 shadow-sm";
+      bannerText.textContent = `✓ Data Halaman ${currentStep} tersimpan sementara. Silakan lanjutkan pengisian Halaman ${nextPage} (atau klik Halaman Sebelumnya untuk meninjau).`;
+
+      showTab(nextPage);
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     let currentHealth = { score: 100, status: "Aman / Hijau", note: "Performa KPI, SLA, dan sentimen komunitas prima." };
@@ -797,13 +705,27 @@
     }
 
     function calcAll() {
-      const fPrev = Number(document.getElementById("followersPrev").value || 0);
-      const fNow = Number(document.getElementById("followers").value || 0);
-      const gained = Number(document.getElementById("gainedFollowers").value || 0);
-      const lost = Number(document.getElementById("lostFollowers").value || 0);
+      const fPrevEl = document.getElementById("followersPrev");
+      const fNowEl = document.getElementById("followers");
+      const gainedEl = document.getElementById("gainedFollowers");
+      const lostEl = document.getElementById("lostFollowers");
+
+      const fPrev = Number(fPrevEl.value || 0);
+      const gained = Number(gainedEl.value || 0);
+      const lost = Number(lostEl.value || 0);
       const net = gained - lost;
       document.getElementById("netGrowth").value = net;
 
+      // Jika Pengikut Baru atau Batal Mengikuti diisi (atau Pengikut LW terisi), hitung Total Pengikut Kini (TW) = Pengikut LW + Pengikut Baru - Batal Mengikuti
+      const hasGainedInput = gainedEl.value !== "";
+      const hasLostInput = lostEl.value !== "";
+      const hasPrevInput = fPrevEl.value !== "";
+      if (hasLostInput || hasGainedInput || (hasPrevInput && fNowEl.value === "")) {
+        const computedNow = fPrev + gained - lost;
+        fNowEl.value = computedNow;
+      }
+
+      const fNow = Number(fNowEl.value || 0);
       const fWoW = calcWoW(fNow, fPrev);
       document.getElementById("followersWoWDisplay").value = `${fWoW > 0 ? "+" : ""}${fWoW.toFixed(1)}%`;
 
@@ -842,56 +764,44 @@
       document.getElementById("totalContentViews").value = totContentViews;
       document.getElementById("pctFeed").textContent = totContentViews > 0 ? ((vFeed / totContentViews) * 100).toFixed(1) + "%" : "0.0%";
       document.getElementById("pctStory").textContent = totContentViews > 0 ? ((vStory / totContentViews) * 100).toFixed(1) + "%" : "0.0%";
-      document.getElementById("pctReels").textContent = totContentViews > 0 ? ((vReels / totContentViews) * 100).toFixed(1) + "%" : "0.0%";
-      document.getElementById("pctLive").textContent = totContentViews > 0 ? ((vLive / totContentViews) * 100).toFixed(1) + "%" : "0.0%";
+      const pFeed = totContentViews > 0 ? (vFeed / totContentViews) * 100 : 0;
+      const pStory = totContentViews > 0 ? (vStory / totContentViews) * 100 : 0;
+      const pReels = totContentViews > 0 ? (vReels / totContentViews) * 100 : 0;
+      const pLive = totContentViews > 0 ? (vLive / totContentViews) * 100 : 0;
 
-      // Hitung interaksi & ER per baris konten
-      document.querySelectorAll("#contentRows tr").forEach(tr => {
-        const cViews = Number(tr.querySelector(".c-reach").value || 0);
-        const likes = Number(tr.querySelector(".c-likes").value || 0);
-        const comments = Number(tr.querySelector(".c-comments").value || 0);
-        const shares = Number(tr.querySelector(".c-shares").value || 0);
-        const saves = Number(tr.querySelector(".c-saves").value || 0);
-        const totInt = likes + comments + shares + saves;
-        const rowEr = cViews > 0 ? ((totInt / cViews) * 100).toFixed(2) : "0.00";
-        tr.querySelector(".c-total-int").textContent = totInt;
-        tr.querySelector(".c-er").textContent = rowEr + "%";
-      });
+      document.getElementById("pctFeed").textContent = pFeed.toFixed(1) + "%";
+      document.getElementById("pctStory").textContent = pStory.toFixed(1) + "%";
+      document.getElementById("pctReels").textContent = pReels.toFixed(1) + "%";
+      document.getElementById("pctLive").textContent = pLive.toFixed(1) + "%";
 
-      const sla = Number(document.getElementById("slaMinutes").value || 0);
-      const pos = Number(document.getElementById("sentPos").value || 0);
-      const neu = Number(document.getElementById("sentNeu").value || 0);
-      const neg = Number(document.getElementById("sentNeg").value || 0);
-      const totalSent = pos + neu + neg;
-      const posPct = totalSent > 0 ? ((pos / totalSent) * 100).toFixed(1) : "0.0";
-      const negRatio = totalSent > 0 ? (neg / totalSent) * 100 : 0;
-      document.getElementById("badgePosPct").textContent = `Sentimen Positif: ${posPct}%`;
+      const recEl = document.getElementById("formatRecommendation");
+      if (recEl && totContentViews > 0) {
+        const plat = document.getElementById("platform").value || "IG";
+        const fNames = (PLATFORM_LABELS[plat] || PLATFORM_LABELS.IG).formats;
+        const ranked = [
+          { name: fNames[0], pct: pFeed },
+          { name: fNames[1], pct: pStory },
+          { name: fNames[2], pct: pReels },
+          { name: fNames[3], pct: pLive }
+        ].sort((a, b) => b.pct - a.pct);
 
-      const totChat = Number(document.getElementById("totalChat").value || 0);
-      const repChat = Number(document.getElementById("repliedChat").value || 0);
-      const resRate = totChat > 0 ? ((repChat / totChat) * 100).toFixed(1) : "100.0";
-      document.getElementById("badgeResRate").textContent = `Tingkat Respons: ${resRate}%`;
-
-      const violation = document.getElementById("hasViolation").checked;
+        const topFmt = ranked[0];
+        const lowFmt = [...ranked].reverse().find(x => x.pct < 15) || ranked[ranked.length - 1];
+        if (topFmt.name.toLowerCase().includes("reels") || topFmt.name.toLowerCase().includes("video")) {
+          recEl.value = `Pertahankan dominasi ${topFmt.name} (${topFmt.pct.toFixed(1)}%) & tambah ${lowFmt.name} (${lowFmt.pct.toFixed(1)}%) untuk retensi.`;
+        } else {
+          recEl.value = `Perbanyak ${fNames[2]} & dorong ${lowFmt.name} (saat ini ${lowFmt.pct.toFixed(1)}%) agar jangkauan lebih merata.`;
+        }
+      }
 
       let score = 100;
       const notes = [];
-      if (violation) { score -= 45; notes.push("Terdapat pelanggaran/pembatasan platform."); }
       if (net < 0) { score -= 15; notes.push(`Pertumbuhan audiens negatif (${net}).`); }
-      if (reach > 0 && er < 1.0) { score -= 15; notes.push(`Engagement Rate rendah (${er}% < 1%).`); }
-      if (sla > 60) { score -= 20; notes.push(`SLA respon lambat (${sla} menit > 60 mnt).`); }
-      else if (sla > 30) { score -= 10; notes.push(`SLA respon perlu dipercepat (${sla} menit).`); }
-      if (negRatio > 15) { score -= 20; notes.push(`Sentimen negatif tinggi (${negRatio.toFixed(1)}%).`); }
-
+      if (reach > 0 && er < 1.0) { score -= 15; notes.push(`Tingkat interaksi rendah (${er}% < 1%).`); }
       score = Math.max(0, score);
       const status = score >= 85 ? "Aman / Hijau" : score >= 60 ? "Peringatan / Kuning" : "Pelanggaran / Merah";
-      const note = notes.length ? notes.join(" ") : "Performa KPI, kecepatan SLA, dan sentimen komunitas dalam batas aman.";
-
+      const note = notes.length ? notes.join(" ") : "Performa metrik dalam batas aman.";
       currentHealth = { score, status, note };
-      const badge = document.getElementById("autoHealthBadge");
-      badge.textContent = `Skor: ${score}/100 — ${status}`;
-      badge.className = `text-base font-extrabold mt-0.5 ${score >= 85 ? "text-emerald-700" : score >= 60 ? "text-amber-700" : "text-rose-700"}`;
-      document.getElementById("autoHealthReason").textContent = note;
 
       generateExecutiveSummaryFromABC();
     }
@@ -968,24 +878,24 @@
 
       // Evaluasi A
       if (net > 0 || fWoW > 0) {
-        wins.push(`• Pertumbuhan ${audLabel} positif: bertambah bersih ${net >= 0 ? "+" : ""}${net} (${gained} baru vs ${lost} keluar) menjadi ${fNow.toLocaleString("id-ID")} (${fWoW >= 0 ? "+" : ""}${fWoW.toFixed(1)}% vs W-1).`);
+        wins.push(`• Pertumbuhan ${audLabel} positif: bertambah bersih ${net >= 0 ? "+" : ""}${net} (${gained} baru vs ${lost} keluar) menjadi ${fNow.toLocaleString("id-ID")} (${fWoW >= 0 ? "+" : ""}${fWoW.toFixed(1)}% vs LW).`);
       } else if (fNow > 0 && lost === 0) {
         wins.push(`• Retensi ${audLabel} terjaga stabil di angka ${fNow.toLocaleString("id-ID")} tanpa kehilangan ${audLabel} (${lost} keluar).`);
       } else if (net < 0 || fWoW < 0) {
-        challenges.push(`• Pertumbuhan ${audLabel} melambat/turun: net ${net} (${gained} baru vs ${lost} keluar), perubahan ${fWoW.toFixed(1)}% dibanding minggu lalu.`);
+        challenges.push(`• Pertumbuhan ${audLabel} melambat/turun: net ${net} (${gained} baru vs ${lost} keluar), perubahan ${fWoW.toFixed(1)}% dibanding minggu lalu (LW).`);
       }
 
       // Evaluasi B
       if (rWoW > 0) {
-        wins.push(`• Jangkauan (Reach) naik ${rWoW >= 0 ? "+" : ""}${rWoW.toFixed(1)}% menjadi ${reach.toLocaleString("id-ID")} pemirsa (vs ${rPrev.toLocaleString("id-ID")} minggu lalu).`);
+        wins.push(`• Jangkauan (Reach) naik ${rWoW >= 0 ? "+" : ""}${rWoW.toFixed(1)}% menjadi ${reach.toLocaleString("id-ID")} pemirsa (vs ${rPrev.toLocaleString("id-ID")} minggu lalu (LW)).`);
       } else if (rPrev > 0 && rWoW < 0) {
-        challenges.push(`• Jangkauan (Reach) turun ${rWoW.toFixed(1)}% menjadi ${reach.toLocaleString("id-ID")} pemirsa (vs ${rPrev.toLocaleString("id-ID")} minggu lalu).`);
+        challenges.push(`• Jangkauan (Reach) turun ${rWoW.toFixed(1)}% menjadi ${reach.toLocaleString("id-ID")} pemirsa (vs ${rPrev.toLocaleString("id-ID")} minggu lalu (LW)).`);
       }
 
       if (vWoW > 0) {
         wins.push(`• Total tayangan (Views) meningkat ${vWoW >= 0 ? "+" : ""}${vWoW.toFixed(1)}% mencapai ${views.toLocaleString("id-ID")} tayangan.`);
       } else if (vPrev > 0 && vWoW < 0) {
-        challenges.push(`• Total tayangan (Views) turun ${vWoW.toFixed(1)}% menjadi ${views.toLocaleString("id-ID")} tayangan (vs ${vPrev.toLocaleString("id-ID")} minggu lalu).`);
+        challenges.push(`• Total tayangan (Views) turun ${vWoW.toFixed(1)}% menjadi ${views.toLocaleString("id-ID")} tayangan (vs ${vPrev.toLocaleString("id-ID")} minggu lalu (LW)).`);
       }
 
       if (totSplit > 0 && Number(nfPct) >= 50) {
@@ -1040,7 +950,6 @@
         <td class="p-1.5"><input type="text" value="${d.note||""}" placeholder="Insight singkat" class="c-note border border-slate-300 rounded-lg px-2 py-1 w-32"></td>
         <td class="p-1.5 text-center"><button type="button" onclick="this.closest('tr').remove(); calcAll();" class="text-rose-600 font-bold">✕</button></td>
       `;
-      document.getElementById("contentRows").appendChild(tr);
       calcAll();
     }
 
@@ -1055,7 +964,6 @@
         <td class="p-1.5"><select class="i-stat border border-slate-300 rounded-lg px-2 py-1"><option ${d.status==="Selesai"?"selected":""}>Selesai</option><option ${d.status==="Dalam Proses"?"selected":""}>Dalam Proses</option><option ${d.status==="Eskalasi CS"?"selected":""}>Eskalasi CS</option></select></td>
         <td class="p-1.5 text-center"><button type="button" onclick="this.closest('tr').remove()" class="text-rose-600 font-bold">✕</button></td>
       `;
-      document.getElementById("issueRows").appendChild(tr);
     }
 
     function addActionRow(d = {}) {
@@ -1070,7 +978,6 @@
         <td class="p-1.5"><select class="a-stat border border-slate-300 rounded-lg px-2 py-1"><option ${d.status==="Siap Eksekusi"?"selected":""}>Siap Eksekusi</option><option ${d.status==="Sedang Berjalan"?"selected":""}>Sedang Berjalan</option><option ${d.status==="Selesai"?"selected":""}>Selesai</option></select></td>
         <td class="p-1.5 text-center"><button type="button" onclick="this.closest('tr').remove()" class="text-rose-600 font-bold">✕</button></td>
       `;
-      document.getElementById("actionRows").appendChild(tr);
     }
 
     function clearFormInputs() {
@@ -1078,21 +985,15 @@
         "periodLabel","picName","followersPrev","followers","gainedFollowers","lostFollowers",
         "reachPrev","reach","viewsPrev","views","followerViews","nonFollowerViews",
         "profileVisits","linkClicks","engagement","saves","shares",
-        "peakTraffic","dailyTrendNote","viewsFeed","viewsStory","viewsReels","viewsLive",
+        "peakTraffic","viewsFeed","viewsStory","viewsReels","viewsLive",
         "topFormatNote","formatRecommendation","demoFemale","demoMale","demoId",
         "age18_24","age25_34","age35_44","age45_54","activeDays","peakHours",
-        "bestPostTime","idealTone","keyWins","challenges","actionPlanSummary",
-        "totalChat","repliedChat","sentPos","sentNeu","sentNeg","securityIncidentNote"
+        "bestPostTime","keyWins","challenges","actionPlanSummary",
+        "securityIncidentNote"
       ].forEach(id => document.getElementById(id).value = "");
       document.getElementById("targetER").value = "3.5";
-      document.getElementById("slaMinutes").value = "18";
-      document.getElementById("hasViolation").checked = false;
       document.getElementById("accountHandle").value = getDefaultHandle(storeSelect.value, document.getElementById("platform").value);
       document.getElementById("periodLabel").value = computeDateRangeFromWeek(document.getElementById("weekInput").value);
-      document.getElementById("contentRows").innerHTML = "";
-      document.getElementById("issueRows").innerHTML = "";
-      document.getElementById("actionRows").innerHTML = "";
-      addContentRow(); addIssueRow(); addActionRow();
       calcAll();
       document.getElementById("autoLoadBanner").classList.add("hidden");
     }
@@ -1126,10 +1027,8 @@
         document.getElementById("engagement").value = k.engagement ?? "";
         document.getElementById("saves").value = k.saves ?? "";
         document.getElementById("shares").value = k.shares ?? "";
-        document.getElementById("slaMinutes").value = k.slaMinutes ?? 18;
 
         document.getElementById("peakTraffic").value = traf.peakTraffic || "";
-        document.getElementById("dailyTrendNote").value = traf.dailyTrendNote || "";
 
         document.getElementById("viewsFeed").value = dist.feed ?? "";
         document.getElementById("viewsStory").value = dist.story ?? "";
@@ -1149,31 +1048,16 @@
         document.getElementById("activeDays").value = act.activeDays || "";
         document.getElementById("peakHours").value = act.peakHours || "";
         document.getElementById("bestPostTime").value = act.bestPostTime || "";
-        document.getElementById("idealTone").value = act.idealTone || "";
 
         document.getElementById("keyWins").value = s.keyWins || "";
         document.getElementById("challenges").value = s.challenges || "";
         document.getElementById("actionPlanSummary").value = s.actionPlan || "";
 
-        document.getElementById("totalChat").value = c.totalChat ?? "";
-        document.getElementById("repliedChat").value = c.repliedChat ?? "";
-        document.getElementById("sentPos").value = c.positive ?? "";
-        document.getElementById("sentNeu").value = c.neutral ?? "";
-        document.getElementById("sentNeg").value = c.negative ?? "";
 
-        document.getElementById("hasViolation").checked = (d.healthStatus === "Pelanggaran / Merah");
-        document.getElementById("indGuideline").value = hl.guideline || "Baik / Hijau";
-        document.getElementById("indEligible").value = hl.eligible || "Layak (Eligible)";
-        document.getElementById("indCopyright").value = hl.copyright || "Aman / Bebas Klaim";
-        document.getElementById("indShadowban").value = hl.shadowban || "Normal (Bebas)";
-        document.getElementById("securityIncidentNote").value = hl.incidentNote || "";
 
-        document.getElementById("contentRows").innerHTML = "";
-        (d.contents?.length ? d.contents : [{}]).forEach(addContentRow);
-        document.getElementById("issueRows").innerHTML = "";
-        (c.issues?.length ? c.issues : [{}]).forEach(addIssueRow);
-        document.getElementById("actionRows").innerHTML = "";
-        (d.actions?.length ? d.actions : [{}]).forEach(addActionRow);
+          (d.contents?.length ? d.contents : [{}]).forEach(addContentRow);
+          (c.issues?.length ? c.issues : [{}]).forEach(addIssueRow);
+          (d.actions?.length ? d.actions : [{}]).forEach(addActionRow);
         calcAll();
         banner.className = "rounded-2xl p-3.5 text-xs font-semibold flex items-center justify-between border bg-emerald-50 border-emerald-200 text-emerald-800 shadow-sm";
         bannerText.textContent = `✓ Laporan ${week} (${platform}) dimuat otomatis untuk diperbarui.`;
@@ -1188,7 +1072,11 @@
         const prev = prevSnap.data();
         document.getElementById("accountHandle").value = prev.accountHandle || getDefaultHandle(loc, platform);
         document.getElementById("picName").value = prev.picName || "";
-        document.getElementById("followersPrev").value = prev.kpi?.followers ?? "";
+        const lwFollowers = prev.kpi?.followers ?? "";
+        document.getElementById("followersPrev").value = lwFollowers;
+        if (lwFollowers !== "" && document.getElementById("followers").value === "") {
+          document.getElementById("followers").value = lwFollowers;
+        }
         document.getElementById("reachPrev").value = prev.kpi?.reach ?? "";
         document.getElementById("viewsPrev").value = prev.kpi?.views ?? "";
         if (prev.demographics) {
@@ -1204,12 +1092,10 @@
           document.getElementById("activeDays").value = prev.activeTime.activeDays || "";
           document.getElementById("peakHours").value = prev.activeTime.peakHours || "";
           document.getElementById("bestPostTime").value = prev.activeTime.bestPostTime || "";
-          document.getElementById("idealTone").value = prev.activeTime.idealTone || "";
         }
-        if (prev.actions?.length) { document.getElementById("actionRows").innerHTML = ""; prev.actions.forEach(addActionRow); }
         calcAll();
         banner.className = "rounded-2xl p-3.5 text-xs font-semibold flex items-center justify-between border bg-amber-50 border-amber-200 text-amber-900 shadow-sm";
-        bannerText.textContent = `ℹ Data Baseline Minggu Lalu (W-1), PIC, Demografi & Rencana Aksi disalin otomatis.`;
+        bannerText.textContent = `ℹ Data Baseline Minggu Lalu (LW), PIC, Demografi & Rencana Aksi disalin otomatis.`;
       }
     }
 
@@ -1262,7 +1148,10 @@
             <td class="p-2.5 text-right">${Number(r.kpi?.reach || 0).toLocaleString("id-ID")}</td>
             <td class="p-2.5 text-right">${Number(r.kpi?.views || 0).toLocaleString("id-ID")}</td>
             <td class="p-2.5 text-center">
-              <button type="button" onclick="editSpecificReport('${r.loc}', '${r.week}', '${r.platform}')" class="px-3 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-white font-bold text-[11px] shadow-sm">✏️ Edit / Update</button>
+              <div class="inline-flex items-center gap-1.5">
+                <button type="button" onclick="editSpecificReport('${r.loc}', '${r.week}', '${r.platform}')" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-white font-bold text-[11px] shadow-sm">✏️ Edit</button>
+                <button type="button" onclick="deleteSavedReport('${r.loc}', '${r.week}', '${r.platform}')" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold text-[11px] shadow-sm">🗑️ Hapus</button>
+              </div>
             </td>
           </tr>
         `).join("");
@@ -1281,6 +1170,21 @@
       document.getElementById("modeIndicator").className = "px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 font-bold";
       document.getElementById("savedHistoryPanel").classList.add("hidden");
       window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    async function deleteSavedReport(loc, week, platform) {
+      const ok = confirm(`Hapus laporan ${loc} • ${platform} • ${week}? Tindakan ini tidak dapat dibatalkan.`);
+      if (!ok) return;
+      try {
+        await db.collection("weekly_reports").doc(`${loc}_${week}_${platform}`).delete();
+        await loadSavedHistoryList();
+        const banner = document.getElementById("autoLoadBanner");
+        const bannerText = document.getElementById("autoLoadText");
+        banner.className = "rounded-2xl p-3.5 text-xs font-semibold flex items-center justify-between border bg-amber-50 border-amber-200 text-amber-900 shadow-sm";
+        bannerText.textContent = `🗑️ Laporan ${loc} (${platform} - ${week}) berhasil dihapus dari database.`;
+      } catch (err) {
+        alert("Gagal menghapus laporan: " + err.message);
+      }
     }
 
     // Cek parameter URL (?loc=...&week=...&platform=...) jika dibuka dari tombol Edit di Dashboard
@@ -1311,43 +1215,9 @@
       const vPrev = Number(document.getElementById("viewsPrev").value || 0);
       const vNow = Number(document.getElementById("views").value || 0);
 
-      const contents = Array.from(document.querySelectorAll("#contentRows tr")).map(tr => {
-        const reach = Number(tr.querySelector(".c-reach").value || 0);
-        const likes = Number(tr.querySelector(".c-likes").value || 0);
-        const comments = Number(tr.querySelector(".c-comments").value || 0);
-        const shares = Number(tr.querySelector(".c-shares").value || 0);
-        const saves = Number(tr.querySelector(".c-saves").value || 0);
-        const totalInteractions = likes + comments + shares + saves;
-        const er = reach > 0 ? Number(((totalInteractions / reach) * 100).toFixed(2)) : 0;
-        return {
-          date: tr.querySelector(".c-date").value,
-          dayTime: tr.querySelector(".c-daytime").value,
-          title: tr.querySelector(".c-title").value,
-          format: tr.querySelector(".c-format").value,
-          pillar: tr.querySelector(".c-pillar").value,
-          reach, likes, comments, shares, saves, totalInteractions, er,
-          note: tr.querySelector(".c-note").value
-        };
-      }).filter(c => c.title);
-
-      const issues = Array.from(document.querySelectorAll("#issueRows tr")).map(tr => ({
-        channel: tr.querySelector(".i-chan").value,
-        category: tr.querySelector(".i-cat").value,
-        question: tr.querySelector(".i-q").value,
-        solution: tr.querySelector(".i-sol").value,
-        responseMinutes: Number(tr.querySelector(".i-time").value || 0),
-        status: tr.querySelector(".i-stat").value
-      })).filter(i => i.question);
-
-      const actions = Array.from(document.querySelectorAll("#actionRows tr")).map(tr => ({
-        category: tr.querySelector(".a-cat").value,
-        task: tr.querySelector(".a-task").value,
-        target: tr.querySelector(".a-target").value,
-        priority: tr.querySelector(".a-prio").value,
-        pic: tr.querySelector(".a-pic").value,
-        deadline: tr.querySelector(".a-due").value,
-        status: tr.querySelector(".a-stat").value
-      })).filter(a => a.task);
+      const contents = [];
+      const issues = [];
+      const actions = [];
 
       await db.collection("weekly_reports").doc(`${loc}_${week}_${platform}`).set({
         loc,
@@ -1379,11 +1249,9 @@
           saves: Number(document.getElementById("saves").value || 0),
           shares: Number(document.getElementById("shares").value || 0),
           er: Number(document.getElementById("er").value),
-          slaMinutes: Number(document.getElementById("slaMinutes").value)
         },
         traffic: {
           peakTraffic: document.getElementById("peakTraffic").value,
-          dailyTrendNote: document.getElementById("dailyTrendNote").value
         },
         contentDistribution: {
           feed: Number(document.getElementById("viewsFeed").value || 0),
@@ -1407,22 +1275,11 @@
           activeDays: document.getElementById("activeDays").value,
           peakHours: document.getElementById("peakHours").value,
           bestPostTime: document.getElementById("bestPostTime").value,
-          idealTone: document.getElementById("idealTone").value
         },
         community: {
-          totalChat: Number(document.getElementById("totalChat").value || 0),
-          repliedChat: Number(document.getElementById("repliedChat").value || 0),
-          positive: Number(document.getElementById("sentPos").value || 0),
-          neutral: Number(document.getElementById("sentNeu").value || 0),
-          negative: Number(document.getElementById("sentNeg").value || 0),
           issues
         },
         healthDetails: {
-          guideline: document.getElementById("indGuideline").value,
-          eligible: document.getElementById("indEligible").value,
-          copyright: document.getElementById("indCopyright").value,
-          shadowban: document.getElementById("indShadowban").value,
-          incidentNote: document.getElementById("securityIncidentNote").value
         },
         contents,
         actions,
@@ -1437,8 +1294,9 @@
         updatedAt: firebase.firestore.FieldValue.serverTimestamp()
       }, { merge: true });
 
-      const savedMsg = `✓ Laporan ${storeObj.name} (${platform} - ${week}) berhasil disimpan! Seluruh kolom telah dibersihkan kembali untuk input berikutnya.`;
+      const savedMsg = `✓ Laporan ${storeObj.name} (${platform} - ${week}) berhasil dikirim & disimpan! Seluruh kolom telah dibersihkan kembali untuk input berikutnya.`;
       clearFormInputs();
+      showTab(1);
       const banner = document.getElementById("autoLoadBanner");
       const bannerText = document.getElementById("autoLoadText");
       banner.className = "rounded-2xl p-3.5 text-xs font-semibold flex items-center justify-between border bg-emerald-50 border-emerald-200 text-emerald-800 shadow-sm";
