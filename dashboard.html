@@ -128,7 +128,7 @@
       <!-- QUADRANT 2: STORE OPERATIONS & COMPLIANCE MAP (11 TOKO HEATMAP) -->
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
         <div class="bg-gradient-to-r from-red-700 to-rose-600 px-5 py-3 flex justify-between items-center text-white">
-          <h2 class="text-xs font-extrabold uppercase tracking-wider">2. Store Operations & Kepatuhan Setor (11 Toko)</h2>
+          <h2 class="text-xs font-extrabold uppercase tracking-wider">2. Media Sosial</h2>
           <span id="heatmapWeekLabel" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white/20">-</span>
         </div>
         <div class="p-4 flex-1 overflow-x-auto">
@@ -140,8 +140,6 @@
                 <th class="p-2 text-center">IG</th>
                 <th class="p-2 text-center">TikTok</th>
                 <th class="p-2 text-center">WA</th>
-                <th class="p-2 text-center">Status</th>
-                <th class="p-2 text-right">Audit</th>
               </tr>
             </thead>
             <tbody id="heatmapBody" class="divide-y divide-slate-100"></tbody>
@@ -163,38 +161,38 @@
         </div>
       </div>
 
-      <!-- QUADRANT 4: ACCOUNT HEALTH, SLA & QUICK COMMAND MODULES -->
+      <!-- QUADRANT 4: DIAGRAM MEDIA SOSIAL PALING SERING DIPAKAI REGIONAL SUMATERA 2 -->
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
         <div class="bg-gradient-to-r from-red-700 to-rose-600 px-5 py-3 flex justify-between items-center text-white">
-          <h2 class="text-xs font-extrabold uppercase tracking-wider">4. Audit Kesehatan Akun, SLA & Komunitas</h2>
-          <span id="kpiHealthBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white/20">Skor: -/100</span>
+          <h2 class="text-xs font-extrabold uppercase tracking-wider">4. Media Sosial Paling Sering Dipakai (Regional Sum 2)</h2>
+          <span id="topPlatformBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white/20">Teratas: -</span>
         </div>
         <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
-          <!-- 3 Module Cards (Audit, SLA, Sentimen) -->
           <div class="grid grid-cols-3 gap-3 text-center">
-            <div class="p-3.5 rounded-2xl border border-slate-200 bg-gradient-to-b from-white to-slate-50 shadow-sm">
-              <div class="w-9 h-9 mx-auto rounded-xl bg-red-100 text-red-700 font-extrabold flex items-center justify-center mb-1.5">✓</div>
-              <p class="text-[11px] font-bold text-slate-500">Skor Kesehatan</p>
-              <p id="kpiHealth" class="text-base font-extrabold text-slate-900 mt-0.5">-/100</p>
+            <div class="p-3 rounded-2xl border border-pink-100 bg-pink-50/60">
+              <p class="text-[11px] font-bold text-pink-700">Instagram (IG)</p>
+              <p id="statPlatformIG" class="text-lg font-extrabold text-slate-900 mt-0.5">0</p>
+              <p id="pctPlatformIG" class="text-[11px] font-semibold text-pink-700">0%</p>
             </div>
-            <div class="p-3.5 rounded-2xl border border-slate-200 bg-gradient-to-b from-white to-slate-50 shadow-sm">
-              <div class="w-9 h-9 mx-auto rounded-xl bg-amber-100 text-amber-700 font-extrabold flex items-center justify-center mb-1.5">⏱</div>
-              <p class="text-[11px] font-bold text-slate-500">Rata-rata SLA</p>
-              <p id="kpiSLA" class="text-base font-extrabold text-amber-700 mt-0.5">0 mnt</p>
+            <div class="p-3 rounded-2xl border border-slate-200 bg-slate-50">
+              <p class="text-[11px] font-bold text-slate-700">TikTok</p>
+              <p id="statPlatformTT" class="text-lg font-extrabold text-slate-900 mt-0.5">0</p>
+              <p id="pctPlatformTT" class="text-[11px] font-semibold text-slate-700">0%</p>
             </div>
-            <div class="p-3.5 rounded-2xl border border-slate-200 bg-gradient-to-b from-white to-slate-50 shadow-sm">
-              <div class="w-9 h-9 mx-auto rounded-xl bg-emerald-100 text-emerald-700 font-extrabold flex items-center justify-center mb-1.5">💬</div>
-              <p class="text-[11px] font-bold text-slate-500">Total Interaksi</p>
-              <p id="kpiEngTotal" class="text-base font-extrabold text-emerald-700 mt-0.5">0</p>
+            <div class="p-3 rounded-2xl border border-emerald-100 bg-emerald-50/60">
+              <p class="text-[11px] font-bold text-emerald-700">WA Business</p>
+              <p id="statPlatformWA" class="text-lg font-extrabold text-slate-900 mt-0.5">0</p>
+              <p id="pctPlatformWA" class="text-[11px] font-semibold text-emerald-700">0%</p>
             </div>
           </div>
 
-          <!-- Auto-Audit Alerts -->
-          <div id="healthAlerts" class="space-y-2 max-h-40 overflow-y-auto"></div>
-
-          <!-- Sentiment Compact Bar -->
-          <div class="pt-2 border-t border-slate-100">
-            <canvas id="sentimentBarChart" height="90"></canvas>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center flex-1">
+            <div>
+              <canvas id="topSocialDoughnutChart" height="150"></canvas>
+            </div>
+            <div>
+              <canvas id="topSocialBarChart" height="150"></canvas>
+            </div>
           </div>
         </div>
       </div>
@@ -518,8 +516,6 @@
           <td class="p-2 text-center">${checkIcon(ig)}</td>
           <td class="p-2 text-center">${checkIcon(tt)}</td>
           <td class="p-2 text-center">${checkIcon(wa)}</td>
-          <td class="p-2 text-center">${compBadge}</td>
-          <td class="p-2 text-right">${healthBadge}</td>
         `;
         tbody.appendChild(tr);
       });
@@ -619,13 +615,31 @@
       document.getElementById("kpiFollowers").textContent = sumFollowers.toLocaleString("id-ID");
       document.getElementById("kpiNetGrowth").textContent = `Net: ${sumNet >= 0 ? "+" : ""}${sumNet.toLocaleString("id-ID")}`;
       document.getElementById("kpiERBadge").textContent = `Avg ER: ${avgER}%`;
-      document.getElementById("kpiSLA").textContent = `${avgSLA} mnt`;
-      document.getElementById("kpiEngTotal").textContent = sumEng.toLocaleString("id-ID");
-      document.getElementById("kpiHealth").textContent = avgHealth !== null ? `${avgHealth}/100` : "-/100";
-      document.getElementById("kpiHealthBadge").textContent = avgHealth !== null ? `Skor: ${avgHealth}/100` : "Skor: -/100";
 
-      renderHealthAudit(auditedRows);
-      renderCharts(auditedRows);
+      const igCount = auditedRows.filter(r => r.platform === "IG").length;
+      const ttCount = auditedRows.filter(r => r.platform === "TIKTOK").length;
+      const waCount = auditedRows.filter(r => r.platform === "WA").length;
+      const totalPlat = igCount + ttCount + waCount;
+      const pctStr = (cnt) => totalPlat > 0 ? `${((cnt / totalPlat) * 100).toFixed(1)}% laporan` : "0% laporan";
+
+      document.getElementById("statPlatformIG").textContent = `${igCount} lap`;
+      document.getElementById("statPlatformTT").textContent = `${ttCount} lap`;
+      document.getElementById("statPlatformWA").textContent = `${waCount} lap`;
+      document.getElementById("pctPlatformIG").textContent = pctStr(igCount);
+      document.getElementById("pctPlatformTT").textContent = pctStr(ttCount);
+      document.getElementById("pctPlatformWA").textContent = pctStr(waCount);
+
+      const ranking = [
+        { name: "Instagram", count: igCount },
+        { name: "TikTok", count: ttCount },
+        { name: "WA Business", count: waCount }
+      ].sort((a, b) => b.count - a.count);
+
+      document.getElementById("topPlatformBadge").textContent = totalPlat > 0
+        ? `Teratas: ${ranking[0].name} (${ranking[0].count})`
+        : "Teratas: -";
+
+      renderCharts(auditedRows, { igCount, ttCount, waCount });
     }
 
     function renderDetailTabs(rows) {
@@ -758,7 +772,7 @@
       if (charts[key]) { charts[key].destroy(); delete charts[key]; }
     }
 
-    function renderCharts(rows) {
+    function renderCharts(rows, platCounts) {
       const storeLabels = STORES_SUMATERA_2.map(s => s.loc);
       const igData = storeLabels.map(loc => rows.filter(r => r.loc === loc && r.platform === "IG").reduce((a, b) => a + Number(b.kpi?.reach || 0), 0));
       const ttData = storeLabels.map(loc => rows.filter(r => r.loc === loc && r.platform === "TIKTOK").reduce((a, b) => a + Number(b.kpi?.reach || 0), 0));
@@ -807,25 +821,45 @@
         }
       });
 
-      const posData = storeLabels.map(loc => rows.filter(r => r.loc === loc).reduce((a, b) => a + Number(b.community?.positive || 0), 0));
-      const neuData = storeLabels.map(loc => rows.filter(r => r.loc === loc).reduce((a, b) => a + Number(b.community?.neutral || 0), 0));
-      const negData = storeLabels.map(loc => rows.filter(r => r.loc === loc).reduce((a, b) => a + Number(b.community?.negative || 0), 0));
-
-      destroyChart("sentiment");
-      charts.sentiment = new Chart(document.getElementById("sentimentBarChart"), {
-        type: "bar",
+      const pCounts = platCounts || { igCount: 0, ttCount: 0, waCount: 0 };
+      destroyChart("socialDoughnut");
+      charts.socialDoughnut = new Chart(document.getElementById("topSocialDoughnutChart"), {
+        type: "doughnut",
         data: {
-          labels: storeLabels,
-          datasets: [
-            { label: "Positif", data: posData, backgroundColor: "#10B981", borderRadius: 3 },
-            { label: "Netral", data: neuData, backgroundColor: "#94A3B8", borderRadius: 3 },
-            { label: "Negatif", data: negData, backgroundColor: "#F43F5E", borderRadius: 3 }
-          ]
+          labels: ["Instagram", "TikTok", "WA Business"],
+          datasets: [{
+            data: [pCounts.igCount, pCounts.ttCount, pCounts.waCount],
+            backgroundColor: ["#E11D48", "#1E293B", "#10B981"],
+            borderWidth: 2,
+            borderColor: "#ffffff"
+          }]
         },
         options: {
           responsive: true,
-          plugins: { legend: { position: "bottom", labels: { boxWidth: 10, font: { size: 10 } } } },
-          scales: { x: { stacked: true, grid: { display: false } }, y: { stacked: true } }
+          plugins: { legend: { position: "bottom", labels: { boxWidth: 10, font: { size: 10 } } } }
+        }
+      });
+
+      const igViews = rows.filter(r => r.platform === "IG").reduce((a, b) => a + Number(b.kpi?.views || 0), 0);
+      const ttViews = rows.filter(r => r.platform === "TIKTOK").reduce((a, b) => a + Number(b.kpi?.views || 0), 0);
+      const waViews = rows.filter(r => r.platform === "WA").reduce((a, b) => a + Number(b.kpi?.views || 0), 0);
+
+      destroyChart("socialBar");
+      charts.socialBar = new Chart(document.getElementById("topSocialBarChart"), {
+        type: "bar",
+        data: {
+          labels: ["Instagram", "TikTok", "WA Business"],
+          datasets: [{
+            label: "Total Views per Kanal",
+            data: [igViews, ttViews, waViews],
+            backgroundColor: ["#E11D48", "#1E293B", "#10B981"],
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: { legend: { display: false } },
+          scales: { x: { grid: { display: false } }, y: { beginAtZero: true } }
         }
       });
     }
