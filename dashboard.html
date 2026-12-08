@@ -230,11 +230,9 @@
           <p class="text-xs text-slate-300" id="detailPanelSub">Menampilkan data terstruktur per sheet untuk cabang & platform terpilih</p>
         </div>
         <div class="no-print flex flex-wrap gap-1.5">
-          <button type="button" onclick="showDetailTab(1)" id="dTab1" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-red-600 text-white">Ringkasan & Metrik</button>
-          <button type="button" onclick="showDetailTab(2)" id="dTab2" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700">Rekap Unggahan</button>
-          <button type="button" onclick="showDetailTab(3)" id="dTab3" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700">Interaksi & Komunitas</button>
-          <button type="button" onclick="showDetailTab(4)" id="dTab4" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700">Kesehatan Akun</button>
-          <button type="button" onclick="showDetailTab(5)" id="dTab5" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700">Demografi & Rencana Aksi</button>
+          <button type="button" onclick="showDetailTab(1)" id="dTab1" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-red-600 text-white">1. Ringkasan & Metrik</button>
+          <button type="button" onclick="showDetailTab(2)" id="dTab2" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700">2. Distribusi Tayangan Berdasarkan Jenis Konten</button>
+          <button type="button" onclick="showDetailTab(3)" id="dTab3" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700">3. Demografi & Jam Aktif</button>
         </div>
       </div>
 
@@ -480,13 +478,20 @@
     }
 
     function showDetailTab(num) {
-      [1, 2, 3, 4, 5].forEach(i => {
-        document.getElementById("detailSec" + i).classList.toggle("hidden", i !== num);
-        document.getElementById("dTab" + i).className = i === num
+      // num: 1 -> Ringkasan & Metrik (detailSec1), 2 -> Distribusi Tayangan Berdasarkan Jenis Konten (detailSec2), 3 -> Demografi & Jam Aktif (detailSec5)
+      const secMap = { 1: "detailSec1", 2: "detailSec2", 3: "detailSec5" };
+      ["detailSec1", "detailSec2", "detailSec3", "detailSec4", "detailSec5"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle("hidden", id !== secMap[num]);
+      });
+      [1, 2, 3].forEach(i => {
+        const btn = document.getElementById("dTab" + i);
+        if (!btn) return;
+        btn.className = i === num
           ? "px-3 py-1.5 text-xs font-bold rounded-lg bg-red-600 text-white"
           : "px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700";
       });
-    }
+    } }
 
     function resetFilters() {
       if (user && user.role === "admin") filterStore.value = "ALL";
