@@ -22,6 +22,7 @@
       .rounded-2xl { border-radius: 6px !important; margin-bottom: 10px !important; page-break-inside: avoid; }
     }
   </style>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27><rect width=%2716%27 height=%2716%27 rx=%273%27 fill=%27%23dc2626%27/></svg>">
 </head>
 <body class="bg-slate-50 text-slate-800 pb-20">
   <!-- Command Hub Branded Header (Light & Clean) -->
@@ -491,7 +492,7 @@
           ? "px-3 py-1.5 text-xs font-bold rounded-lg bg-red-600 text-white"
           : "px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700";
       });
-    } }
+    }
 
     function resetFilters() {
       if (user && user.role === "admin") filterStore.value = "ALL";
