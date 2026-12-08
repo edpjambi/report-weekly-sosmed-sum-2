@@ -15,19 +15,20 @@
 <body class="bg-slate-50 text-slate-800 pb-16">
   <header class="bg-white border-b border-gray-200 px-6 py-4 flex flex-wrap justify-between items-center gap-4">
     <div>
-      <h1 class="font-bold text-lg text-gray-900">Manajemen Akun Admin & 11 Toko</h1>
-      <p class="text-xs text-gray-500">Regional Sumatera 2 — Edit Email, Reset Password & Hak Akses Cabang</p>
+      <h1 class="font-bold text-lg text-gray-900">Manajemen Akun Admin &amp; 11 Toko</h1>
+      <p class="text-xs text-gray-500">Regional Sumatera 2 — Kelola Akun Media Sosial (IG, TikTok, WA Business), Email &amp; Password Terpisah</p>
     </div>
     <div class="flex gap-2">
       <a href="dashboard.html" class="px-3.5 py-2 text-xs font-semibold bg-gray-800 text-white rounded-lg">Kembali ke Dashboard</a>
-      <button onclick="logoutUser()" class="px-3.5 py-2 text-xs font-medium text-red-600 border border-red-200 rounded-lg">Keluar</button>
+      <button type="button" onclick="logoutUser()" class="px-3.5 py-2 text-xs font-medium text-red-600 border border-red-200 rounded-lg">Keluar</button>
     </div>
   </header>
 
-  <main class="max-w-5xl mx-auto p-6 space-y-6">
+  <main class="max-w-6xl mx-auto p-6 space-y-6">
+    <!-- Form Pendaftaran Akun Baru -->
     <div class="bg-white p-5 rounded-xl border border-gray-200 shadow-sm space-y-4">
-      <h2 class="text-sm font-bold text-gray-900">Daftarkan Akun Login Baru</h2>
-      <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs items-end">
+      <h2 class="text-sm font-bold text-gray-900">Daftarkan Akun Login &amp; Media Sosial Baru</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-3 text-xs items-end">
         <div>
           <label class="block font-semibold mb-1">Cabang / Peran</label>
           <select id="newLoc" class="w-full border border-gray-300 rounded-lg px-3 py-2 bg-white">
@@ -39,25 +40,30 @@
           <input type="email" id="newEmail" placeholder="edpjambi312@gmail.com" class="w-full border border-gray-300 rounded-lg px-3 py-2">
         </div>
         <div>
-          <label class="block font-semibold mb-1">Password (Min. 6 Karakter)</label>
+          <label class="block font-semibold mb-1">Password (Min. 6)</label>
           <input type="text" id="newPass" value="MdsSum2@2026" class="w-full border border-gray-300 rounded-lg px-3 py-2 font-mono">
         </div>
         <div>
-          <label class="block font-semibold mb-1">Akun Instagram (@IG)</label>
+          <label class="block font-semibold mb-1">Akun IG (@IG)</label>
           <input type="text" id="newIgHandle" placeholder="@matahari_toko" class="w-full border border-gray-300 rounded-lg px-3 py-2">
         </div>
         <div>
           <label class="block font-semibold mb-1">Akun TikTok (@TikTok)</label>
           <input type="text" id="newTtHandle" placeholder="@matahari_toko" class="w-full border border-gray-300 rounded-lg px-3 py-2">
         </div>
-        <button onclick="createSingleAccount()" class="bg-red-600 hover:bg-red-700 text-white font-bold py-2.5 px-4 rounded-lg">+ Buat Akun</button>
+        <div>
+          <label class="block font-semibold mb-1">Nomor WA Business</label>
+          <input type="text" id="newWaNumber" placeholder="0812-xxxx-xxxx" class="w-full border border-gray-300 rounded-lg px-3 py-2">
+        </div>
+        <button type="button" onclick="createSingleAccount()" class="bg-red-600 hover:bg-red-700 text-white font-bold py-2.5 px-4 rounded-lg">+ Buat Akun</button>
       </div>
     </div>
 
+    <!-- Daftar Akun Aktif -->
     <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
-      <div class="p-4 border-b border-gray-200 flex justify-between items-center">
+      <div class="p-4 border-b border-gray-200 flex flex-wrap justify-between items-center gap-2">
         <h2 class="text-sm font-bold text-gray-900">Daftar Akun Aktif di Database</h2>
-        <span class="text-xs text-gray-500">Klik Edit untuk ubah email atau kirim reset password</span>
+        <span class="text-xs text-gray-500">Gunakan <strong>Edit Sosmed</strong> untuk IG/TikTok/WA Business, atau <strong>Edit Email / Sandi</strong> untuk kredensial login</span>
       </div>
       <div class="overflow-x-auto">
         <table class="w-full text-xs text-left">
@@ -66,7 +72,7 @@
               <th class="p-3">LOC</th>
               <th class="p-3">Nama Toko / Unit</th>
               <th class="p-3">Email Login</th>
-              <th class="p-3">Akun Media Sosial (IG / TikTok)</th>
+              <th class="p-3">Akun Media Sosial (IG / TikTok / WA Business)</th>
               <th class="p-3">Role</th>
               <th class="p-3 text-right">Aksi</th>
             </tr>
@@ -77,44 +83,72 @@
     </div>
   </main>
 
-  <div id="editModal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl">
+  <!-- Modal Khusus Edit Akun Media Sosial (IG, TikTok & Nomor WA Business) -->
+  <div id="socialModal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl border border-slate-200">
       <div class="flex justify-between items-center border-b pb-3">
-        <h3 class="font-bold text-sm text-gray-900" id="modalTitle">Edit Akun Cabang</h3>
-        <button onclick="closeEditModal()" class="text-gray-400 hover:text-gray-700 font-bold">✕</button>
+        <div>
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-700">Kanal Sosial &amp; WA Business</span>
+          <h3 class="font-bold text-sm text-gray-900" id="socialModalTitle">Edit Akun Media Sosial</h3>
+        </div>
+        <button type="button" onclick="closeSocialModal()" class="text-gray-400 hover:text-gray-700 font-bold">✕</button>
+      </div>
+      <input type="hidden" id="socDocId">
+      <input type="hidden" id="socLoc">
+      <input type="hidden" id="socStoreName">
+      <input type="hidden" id="socEmail">
+      <input type="hidden" id="socRole">
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block font-semibold text-gray-700 mb-1">Akun Instagram (@IG)</label>
+          <input type="text" id="socIgHandle" placeholder="@matahari_toko" class="w-full border border-gray-300 rounded-lg px-3 py-2">
+        </div>
+        <div>
+          <label class="block font-semibold text-gray-700 mb-1">Akun TikTok (@TikTok)</label>
+          <input type="text" id="socTtHandle" placeholder="@matahari_toko" class="w-full border border-gray-300 rounded-lg px-3 py-2">
+        </div>
+        <div>
+          <label class="block font-semibold text-gray-700 mb-1">Nomor WA Business</label>
+          <input type="text" id="socWaNumber" placeholder="0812-xxxx-xxxx atau WA Business 312" class="w-full border border-gray-300 rounded-lg px-3 py-2">
+        </div>
+      </div>
+      <div class="flex gap-2 pt-2">
+        <button type="button" onclick="closeSocialModal()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 rounded-lg text-xs">Batal</button>
+        <button type="button" onclick="saveSocialOnly()" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-lg text-xs">Simpan Akun Sosmed &amp; WA</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Khusus Edit Email Login & Sandi / Reset Password -->
+  <div id="editModal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl border border-slate-200">
+      <div class="flex justify-between items-center border-b pb-3">
+        <div>
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-700">Kredensial Login</span>
+          <h3 class="font-bold text-sm text-gray-900" id="modalTitle">Edit Email &amp; Sandi Akun</h3>
+        </div>
+        <button type="button" onclick="closeEditModal()" class="text-gray-400 hover:text-gray-700 font-bold">✕</button>
       </div>
       <input type="hidden" id="editDocId">
       <input type="hidden" id="editLoc">
       <input type="hidden" id="editStoreName">
       <input type="hidden" id="editRole">
+      <input type="hidden" id="editIgHandle">
+      <input type="hidden" id="editTtHandle">
+      <input type="hidden" id="editWaNumber">
       <div class="space-y-3 text-xs">
         <div>
           <label class="block font-semibold text-gray-700 mb-1">Alamat Email Login Baru</label>
           <input type="email" id="editEmail" class="w-full border border-gray-300 rounded-lg px-3 py-2">
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          <div>
-            <label class="block font-semibold text-gray-700 mb-1">Akun Instagram (@IG)</label>
-            <input type="text" id="editIgHandle" placeholder="@matahari_toko" class="w-full border border-gray-300 rounded-lg px-3 py-2">
-          </div>
-          <div>
-            <label class="block font-semibold text-gray-700 mb-1">Akun TikTok (@TikTok)</label>
-            <input type="text" id="editTtHandle" placeholder="@matahari_toko" class="w-full border border-gray-300 rounded-lg px-3 py-2">
-          </div>
-        </div>
         <div>
           <label class="block font-semibold text-gray-700 mb-1">Sandi Baru (Jika Daftarkan Email Baru)</label>
           <input type="text" id="editPass" placeholder="Kosongkan jika hanya kirim link reset" class="w-full border border-gray-300 rounded-lg px-3 py-2 font-mono">
         </div>
-        <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-3 text-xs text-yellow-900 space-y-1">
-          <p><strong>Lupa Password:</strong> Klik <b>Kirim Link Reset Password</b> agar Firebase mengirim email ubah sandi ke toko.</p>
-          <p><strong>Ubah Email Baru:</strong> Isi Email Baru & Sandi Baru lalu klik <b>Simpan Email & Sandi Baru</b>.</p>
-        </div>
       </div>
       <div class="flex flex-col gap-2 pt-2">
-        <button onclick="saveEditedAccount()" class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-2.5 rounded-lg text-xs">Simpan Email & Sandi Baru</button>
-        <button onclick="sendResetLink()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 rounded-lg text-xs">Kirim Link Reset Password ke Email Toko</button>
-        <a href="https://console.firebase.google.com/project/report-weekly-sosmed-sum-2/authentication/users" target="_blank" class="text-center text-xs text-gray-500 underline pt-1">Buka Firebase Console Authentication ↗</a>
+        <button type="button" onclick="saveEditedAccount()" class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-2.5 rounded-lg text-xs">Simpan Email &amp; Sandi</button>
+        <button type="button" onclick="sendResetLink()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 rounded-lg text-xs">Kirim Link Reset Password ke Email Toko</button>
       </div>
     </div>
   </div>
@@ -144,18 +178,30 @@
         const storeMaster = STORES_SUMATERA_2.find(s => s.loc === d.loc) || {};
         const igDisp = d.igHandle || storeMaster.ig || "-";
         const ttDisp = d.tiktokHandle || storeMaster.tiktok || "-";
+        const waDisp = d.waNumber || storeMaster.wa || "-";
         const tr = document.createElement("tr");
-        const mergedObj = { ...d, igHandle: igDisp, tiktokHandle: ttDisp };
-        const safeData = JSON.stringify(mergedObj).replace(/'/g, "&apos;");
+        const safeData = JSON.stringify({
+          ...d,
+          igHandle: igDisp,
+          tiktokHandle: ttDisp,
+          waNumber: waDisp
+        }).replace(/'/g, "&apos;");
         tr.innerHTML = `
           <td class="p-3 font-bold">${d.loc}</td>
           <td class="p-3">${d.storeName}</td>
           <td class="p-3 font-mono text-gray-700">${d.email}</td>
-          <td class="p-3 text-xs"><span class="block font-semibold text-rose-700">IG: ${igDisp}</span><span class="block font-semibold text-slate-700">TikTok: ${ttDisp}</span></td>
+          <td class="p-3 text-xs space-y-0.5">
+            <span class="block font-semibold text-rose-700">IG: ${igDisp}</span>
+            <span class="block font-semibold text-slate-700">TikTok: ${ttDisp}</span>
+            <span class="block font-semibold text-emerald-700">WA Business: ${waDisp}</span>
+          </td>
           <td class="p-3"><span class="px-2 py-0.5 rounded bg-gray-100 font-bold uppercase">${d.role}</span></td>
-          <td class="p-3 text-right space-x-2">
-            <button onclick='openEditModal("${doc.id}", ${safeData})' class="px-2.5 py-1 bg-indigo-50 text-indigo-700 border border-indigo-200 rounded font-semibold hover:bg-indigo-100">Edit Email / Sandi</button>
-            <button onclick="deleteUserRecord('${doc.id}')" class="text-red-600 hover:underline font-medium">Hapus</button>
+          <td class="p-3 text-right">
+            <div class="inline-flex flex-wrap justify-end gap-1.5">
+              <button type="button" onclick='openSocialModal("${doc.id}", ${safeData})' class="px-2.5 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded font-semibold hover:bg-emerald-100">Edit Sosmed</button>
+              <button type="button" onclick='openEditModal("${doc.id}", ${safeData})' class="px-2.5 py-1 bg-indigo-50 text-indigo-700 border border-indigo-200 rounded font-semibold hover:bg-indigo-100">Edit Email / Sandi</button>
+              <button type="button" onclick="deleteUserRecord('${doc.id}')" class="px-2 py-1 text-red-600 hover:underline font-medium">Hapus</button>
+            </div>
           </td>
         `;
         tbody.appendChild(tr);
@@ -167,12 +213,12 @@
       const email = document.getElementById("newEmail").value.trim().toLowerCase();
       const pass = document.getElementById("newPass").value.trim();
       if (!email || pass.length < 6) return alert("Isi email valid dan password minimal 6 karakter.");
-
       const storeObj = STORES_SUMATERA_2.find(s => s.loc === loc) || {};
       const storeName = loc === "ALL" ? "Admin" : storeObj.name;
       const role = loc === "ALL" ? "admin" : "store";
       const igHandle = (document.getElementById("newIgHandle").value || storeObj.ig || "").trim();
       const tiktokHandle = (document.getElementById("newTtHandle").value || storeObj.tiktok || "").trim();
+      const waNumber = (document.getElementById("newWaNumber").value || storeObj.wa || "").trim();
 
       try {
         let uid = `${loc}_${Date.now()}`;
@@ -183,7 +229,10 @@
         } catch (authErr) {
           if (authErr.code !== "auth/email-already-in-use") throw authErr;
         }
-        await db.collection("users").doc(uid).set({ loc, storeName, email, role, igHandle, tiktokHandle, updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
+        await db.collection("users").doc(uid).set({
+          loc, storeName, email, role, igHandle, tiktokHandle, waNumber,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
         alert(`Akun ${storeName} (${email}) berhasil disimpan!`);
         loadUsersList();
       } catch (err) {
@@ -191,17 +240,56 @@
       }
     }
 
+    function openSocialModal(docId, data) {
+      const stM = STORES_SUMATERA_2.find(s => s.loc === data.loc) || {};
+      document.getElementById("socDocId").value = docId;
+      document.getElementById("socLoc").value = data.loc;
+      document.getElementById("socStoreName").value = data.storeName;
+      document.getElementById("socEmail").value = data.email || "";
+      document.getElementById("socRole").value = data.role || "store";
+      document.getElementById("socIgHandle").value = data.igHandle || stM.ig || "";
+      document.getElementById("socTtHandle").value = data.tiktokHandle || stM.tiktok || "";
+      document.getElementById("socWaNumber").value = data.waNumber || stM.wa || "";
+      document.getElementById("socialModalTitle").textContent = `Edit Sosmed: ${data.loc} — ${data.storeName}`;
+      document.getElementById("socialModal").classList.remove("hidden");
+    }
+
+    function closeSocialModal() {
+      document.getElementById("socialModal").classList.add("hidden");
+    }
+
+    async function saveSocialOnly() {
+      const docId = document.getElementById("socDocId").value;
+      const igHandle = document.getElementById("socIgHandle").value.trim();
+      const tiktokHandle = document.getElementById("socTtHandle").value.trim();
+      const waNumber = document.getElementById("socWaNumber").value.trim();
+      try {
+        await db.collection("users").doc(docId).set({
+          igHandle,
+          tiktokHandle,
+          waNumber,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
+        alert("Akun media sosial & nomor WA Business berhasil disimpan!");
+        closeSocialModal();
+        loadUsersList();
+      } catch (err) {
+        alert("Gagal menyimpan akun media sosial: " + err.message);
+      }
+    }
+
     function openEditModal(docId, data) {
+      const stM = STORES_SUMATERA_2.find(s => s.loc === data.loc) || {};
       document.getElementById("editDocId").value = docId;
       document.getElementById("editLoc").value = data.loc;
       document.getElementById("editStoreName").value = data.storeName;
       document.getElementById("editRole").value = data.role;
-      const stM = STORES_SUMATERA_2.find(s => s.loc === data.loc) || {};
       document.getElementById("editEmail").value = data.email;
       document.getElementById("editIgHandle").value = data.igHandle || stM.ig || "";
       document.getElementById("editTtHandle").value = data.tiktokHandle || stM.tiktok || "";
+      document.getElementById("editWaNumber").value = data.waNumber || stM.wa || "";
       document.getElementById("editPass").value = "";
-      document.getElementById("modalTitle").textContent = `Edit Akun: ${data.loc} — ${data.storeName}`;
+      document.getElementById("modalTitle").textContent = `Edit Email & Sandi: ${data.loc} — ${data.storeName}`;
       document.getElementById("editModal").classList.remove("hidden");
     }
 
@@ -217,6 +305,7 @@
       const email = document.getElementById("editEmail").value.trim().toLowerCase();
       const igHandle = document.getElementById("editIgHandle").value.trim();
       const tiktokHandle = document.getElementById("editTtHandle").value.trim();
+      const waNumber = document.getElementById("editWaNumber").value.trim();
       const pass = document.getElementById("editPass").value.trim();
 
       if (!email) return alert("Email tidak boleh kosong.");
@@ -229,8 +318,11 @@
             if (e.code !== "auth/email-already-in-use") throw e;
           }
         }
-        await db.collection("users").doc(docId).set({ loc, storeName, email, role, igHandle, tiktokHandle, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
-        alert("Perubahan email/akun berhasil disimpan!");
+        await db.collection("users").doc(docId).set({
+          loc, storeName, email, role, igHandle, tiktokHandle, waNumber,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
+        alert("Email & sandi berhasil diperbarui!");
         closeEditModal();
         loadUsersList();
       } catch (err) {

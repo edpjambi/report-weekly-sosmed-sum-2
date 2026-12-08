@@ -336,9 +336,15 @@
 
             <div><label class="block font-semibold text-slate-700 mb-1">Lokasi Indonesia (%)</label><input type="number" step="0.1" id="demoId" placeholder="99.6" class="w-full border border-slate-300 rounded-xl px-3 py-2"></div>
             <div><label class="block font-semibold text-slate-700 mb-1">Puncak Trafik Harian</label><input type="text" id="peakTraffic" placeholder="30 Nov (~2.500 views)" class="w-full border border-slate-300 rounded-xl px-3 py-2"></div>
-            <div><label class="block font-semibold text-slate-700 mb-1">Hari Paling Aktif</label><input type="text" id="activeDays" placeholder="Senin, Rabu, & Jumat" class="w-full border border-slate-300 rounded-xl px-3 py-2"></div>
-            <div><label class="block font-semibold text-slate-700 mb-1">Jam Puncak (Peak Hours)</label><input type="text" id="peakHours" placeholder="18.00 – 21.00 WIB" class="w-full border border-slate-300 rounded-xl px-3 py-2"></div>
-            <div><label class="block font-semibold text-slate-700 mb-1">Rekomendasi Jam Tayang</label><input type="text" id="bestPostTime" placeholder="Pukul 18.00 WIB" class="w-full border border-slate-300 rounded-xl px-3 py-2"></div>
+            <div><label class="block font-semibold text-slate-700 mb-1">Hari Paling Aktif</label><input type="text" id="activeDays" oninput="generateAiBestPostTime()" placeholder="Senin, Rabu, & Jumat" class="w-full border border-slate-300 rounded-xl px-3 py-2"></div>
+            <div><label class="block font-semibold text-slate-700 mb-1">Jam Puncak (Peak Hours)</label><input type="text" id="peakHours" oninput="generateAiBestPostTime()" placeholder="18.00 – 21.00 WIB" class="w-full border border-slate-300 rounded-xl px-3 py-2"></div>
+            <div>
+              <div class="flex items-center justify-between gap-1 mb-1">
+                <label class="block font-semibold text-slate-700">Rekomendasi Jam Tayang</label>
+                <button type="button" onclick="generateAiBestPostTime(true)" class="px-2 py-0.5 rounded-md bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-bold text-[10px] transition">✨ Auto AI</button>
+              </div>
+              <input type="text" id="bestPostTime" oninput="markBestPostTimeManual()" placeholder="Pukul 18.00 WIB (atau klik Auto AI)" class="w-full border border-slate-300 rounded-xl px-3 py-2">
+            </div>
           </div>
         </div>
       </section>
@@ -524,6 +530,69 @@
       document.getElementById("lblFormat3").textContent = cfg.f3;
       document.getElementById("lblFormat4").textContent = cfg.f4;
 
+    }
+
+
+    let bestPostTimeIsManual = false;
+
+    function markBestPostTimeManual() {
+      bestPostTimeIsManual = true;
+    }
+
+    function computeAiBestPostTime() {
+      const plat = (document.getElementById("platform")?.value || "IG").toUpperCase();
+      const peakStr = (document.getElementById("peakHours")?.value || "").trim();
+      const daysStr = (document.getElementById("activeDays")?.value || "").trim();
+      const female = Number(document.getElementById("demoFemale")?.value || 0);
+      const age25 = Number(document.getElementById("age25_34")?.value || 0);
+      const age35 = Number(document.getElementById("age35_44")?.value || 0);
+      const age18 = Number(document.getElementById("age18_24")?.value || 0);
+
+      // Extract first time token like 18.00 or 18:00 from peakHours if available
+      const timeMatch = peakStr.match(/(\d{1,2})[.:](\d{2})/);
+      let startHour = null;
+      if (timeMatch) {
+        startHour = Math.min(23, Math.max(0, parseInt(timeMatch[1], 10)));
+      }
+
+      if (startHour === null) {
+        if (plat === "TIKTOK") {
+          startHour = (age18 >= 25) ? 19 : 18;
+        } else if (plat === "WA") {
+          startHour = (age35 >= 35 || female >= 70) ? 10 : 17;
+        } else {
+          // Instagram default prime evening window for retail shoppers
+          startHour = (female >= 65 || age25 + age35 >= 60) ? 18 : 19;
+        }
+      }
+
+      // Slightly earlier/later micro-adjustment based on platform & age
+      if (plat === "TIKTOK" && !timeMatch && startHour < 19) startHour = 19;
+      if (plat === "WA" && !timeMatch && startHour === 10) {
+        // Morning broadcast/status window
+      }
+
+      const hh = String(startHour).padStart(2, "0") + ".00 WIB";
+      const daysPart = daysStr ? ` (${daysStr})` : "";
+
+      if (plat === "WA") {
+        return `Pukul ${hh}${daysPart} — Broadcast & Status Promo`;
+      }
+      if (plat === "TIKTOK") {
+        return `Pukul ${hh}${daysPart} — Upload Video / FYP`;
+      }
+      return `Pukul ${hh}${daysPart} — Feed & Story Prime Time`;
+    }
+
+    function generateAiBestPostTime(force = false) {
+      const el = document.getElementById("bestPostTime");
+      if (!el) return;
+      if (!force && bestPostTimeIsManual && el.value.trim() !== "") return;
+      const rec = computeAiBestPostTime();
+      if (rec) {
+        el.value = rec;
+        if (force) bestPostTimeIsManual = false;
+      }
     }
 
     function onPlatformChange() {
@@ -992,6 +1061,7 @@
           const ud = snap.docs[0].data();
           if (plat === "IG" && ud.igHandle) handleInput.value = ud.igHandle;
           else if (plat === "TIKTOK" && ud.tiktokHandle) handleInput.value = ud.tiktokHandle;
+          else if (plat === "WA" && ud.waNumber) handleInput.value = ud.waNumber;
         }
       } catch (_) {}
     }
@@ -1087,7 +1157,13 @@
 
         document.getElementById("activeDays").value = act.activeDays || "";
         document.getElementById("peakHours").value = act.peakHours || "";
-        document.getElementById("bestPostTime").value = act.bestPostTime || "";
+        if (act.bestPostTime) {
+          document.getElementById("bestPostTime").value = act.bestPostTime;
+          bestPostTimeIsManual = true;
+        } else {
+          bestPostTimeIsManual = false;
+          generateAiBestPostTime(true);
+        }
 
         document.getElementById("keyWins").value = s.keyWins || "";
         document.getElementById("challenges").value = s.challenges || "";
