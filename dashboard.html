@@ -249,6 +249,7 @@
                 <th class="p-3 text-right">ER %</th>
                 <th class="p-3 text-right">SLA</th>
                 <th class="p-3 text-center">Kesehatan</th>
+                <th class="p-3 text-center no-print">Aksi</th>
               </tr>
             </thead>
             <tbody id="reportTable" class="divide-y divide-slate-200"></tbody>
@@ -597,6 +598,9 @@
           <td class="p-3 text-right font-extrabold text-indigo-700">${Number(k.er || 0).toFixed(2)}%</td>
           <td class="p-3 text-right">${Number(k.slaMinutes || 0)} mnt</td>
           <td class="p-3 text-center"><span class="px-2 py-0.5 rounded-full font-bold ${badgeClass}">${r.audit.score}/100</span></td>
+          <td class="p-3 text-center no-print">
+            <a href="input.html?loc=${encodeURIComponent(r.loc)}&week=${encodeURIComponent(r.week)}&platform=${encodeURIComponent(r.platform)}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-white font-bold text-[11px] shadow-sm transition">✏️ Edit</a>
+          </td>
         `;
         tbody.appendChild(tr);
       });
