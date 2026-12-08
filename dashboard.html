@@ -349,8 +349,21 @@
         </div>
       </div>
 
-      <!-- Detail Tab 5: Demografi, Jam Aktif & Matriks Rencana Aksi -->
-      <div id="detailSec5" class="hidden p-5 space-y-5 text-xs">
+            <!-- Detail Tab 5: Analytics Demografi & Jam Aktif (Otomatis per Akun Media Sosial IG & TikTok) -->
+      <div id="detailSec5" class="hidden p-5 space-y-6 text-xs">
+        <div class="flex flex-wrap justify-between items-center gap-2 border-b border-slate-100 pb-3">
+          <div>
+            <h3 class="text-sm font-extrabold text-slate-900">Analytics Demografi & Jam Aktif</h3>
+            <p id="demoAutoSourceInfo" class="text-[11px] text-slate-500">Menampilkan data demografi & jam aktif sesuai akun/toko yang tersimpan (kosongkan atau isi manual di menu Input).</p>
+          </div>
+          <div class="flex items-center gap-1.5" id="demoPlatformFilter">
+            <button type="button" onclick="setDemoPlatform('ALL')" id="demoBtnALL" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-red-600 text-white">Semua Akun</button>
+            <button type="button" onclick="setDemoPlatform('IG')" id="demoBtnIG" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">IG</button>
+            <button type="button" onclick="setDemoPlatform('TIKTOK')" id="demoBtnTIKTOK" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">TikTok</button>
+            <button type="button" onclick="setDemoPlatform('WA')" id="demoBtnWA" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">WA</button>
+          </div>
+        </div>
+
         <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
           <div class="p-3 rounded-xl bg-pink-50 border border-pink-100"><span class="text-slate-500 block">Gender (Wanita / Pria)</span><strong id="detDemoGender" class="text-sm text-pink-800">-</strong></div>
           <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-100"><span class="text-slate-500 block">Usia Dominan (25–44)</span><strong id="detDemoAge" class="text-sm text-indigo-800">-</strong></div>
@@ -358,21 +371,39 @@
           <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-100"><span class="text-slate-500 block">Jam Puncak (Peak)</span><strong id="detPeakHours" class="text-sm text-emerald-800">-</strong></div>
           <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><span class="text-slate-500 block">Rekomendasi Jam</span><strong id="detBestTime" class="text-sm text-slate-800">-</strong></div>
         </div>
+
+        <!-- Grafik Analytics Demografi & Jam Aktif -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/50">
+            <p class="text-[11px] font-extrabold uppercase tracking-wider text-slate-700 mb-2">Proporsi Gender (%)</p>
+            <canvas id="demoGenderChart" height="170"></canvas>
+          </div>
+          <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/50">
+            <p class="text-[11px] font-extrabold uppercase tracking-wider text-slate-700 mb-2">Kelompok Usia Audiens (%)</p>
+            <canvas id="demoAgeChart" height="170"></canvas>
+          </div>
+          <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/50">
+            <p class="text-[11px] font-extrabold uppercase tracking-wider text-slate-700 mb-2">Perbandingan Jam Aktif & Performa per Akun</p>
+            <canvas id="demoActiveHoursChart" height="170"></canvas>
+          </div>
+        </div>
+
+        <!-- Tabel Rekap Otomatis per Akun Media Sosial (IG & TikTok) -->
         <div class="overflow-x-auto rounded-xl border border-slate-200">
           <table class="w-full text-xs text-left">
             <thead class="bg-slate-100 text-slate-700 font-bold uppercase">
               <tr>
-                <th class="p-2.5">Toko & Kanal</th>
-                <th class="p-2.5">Kategori Kerja</th>
-                <th class="p-2.5">Rencana Aksi / Tugas Spesifik</th>
-                <th class="p-2.5">Target Output</th>
-                <th class="p-2.5">Prioritas</th>
-                <th class="p-2.5">PIC</th>
-                <th class="p-2.5">Deadline</th>
-                <th class="p-2.5 text-center">Status</th>
+                <th class="p-2.5">Toko</th>
+                <th class="p-2.5">Kanal</th>
+                <th class="p-2.5">Akun / Handle</th>
+                <th class="p-2.5 text-right">Wanita / Pria</th>
+                <th class="p-2.5 text-right">Usia 25–34 / 35–44</th>
+                <th class="p-2.5">Hari Aktif</th>
+                <th class="p-2.5">Jam Puncak</th>
+                <th class="p-2.5">Rekomendasi Jam</th>
               </tr>
             </thead>
-            <tbody id="detActionsTable" class="divide-y divide-slate-200"></tbody>
+            <tbody id="detDemoAccountTable" class="divide-y divide-slate-200"></tbody>
           </table>
         </div>
       </div>
@@ -422,6 +453,19 @@
     let currentData = [];
     let charts = {};
     let q1Platform = "ALL";
+    let demoPlatform = "ALL";
+
+    function setDemoPlatform(plat) {
+      demoPlatform = plat;
+      ["ALL", "IG", "TIKTOK", "WA"].forEach(p => {
+        const btn = document.getElementById("demoBtn" + p);
+        if (!btn) return;
+        btn.className = p === plat
+          ? "px-2.5 py-1 rounded-lg text-[11px] font-bold bg-red-600 text-white"
+          : "px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200";
+      });
+      renderDetailTabs(currentData);
+    }
 
     function setQ1Platform(plat) {
       q1Platform = plat;
@@ -792,34 +836,175 @@
           }).join("")
         : `<tr><td colspan="7" class="p-4 text-center text-slate-400">Belum ada data kesehatan akun.</td></tr>`;
 
-      // Tab 5 Demographics & Action Matrix
-      if (rows.length) {
-        const n = rows.length;
-        const avg = (fn) => (rows.reduce((a, b) => a + Number(fn(b) || 0), 0) / n).toFixed(1);
-        document.getElementById("detDemoGender").textContent = `${avg(x => x.demographics?.female)}% W / ${avg(x => x.demographics?.male)}% P`;
-        document.getElementById("detDemoAge").textContent = `${(Number(avg(x => x.demographics?.age25_34)) + Number(avg(x => x.demographics?.age35_44))).toFixed(1)}%`;
-        document.getElementById("detActiveDays").textContent = rows.map(x => x.activeTime?.activeDays).filter(Boolean)[0] || "Senin, Rabu, Jumat";
-        document.getElementById("detPeakHours").textContent = rows.map(x => x.activeTime?.peakHours).filter(Boolean)[0] || "18.00 – 21.00 WIB";
-        document.getElementById("detBestTime").textContent = rows.map(x => x.activeTime?.bestPostTime).filter(Boolean)[0] || "Pukul 18.00 WIB";
-      } else {
-        ["detDemoGender","detDemoAge","detActiveDays","detPeakHours","detBestTime"].forEach(id => document.getElementById(id).textContent = "-");
+      // Tab 5 Analytics Demografi & Jam Aktif (Terisi otomatis dari akun media sosial tersimpan seperti IG & TikTok)
+      const demoRows = demoPlatform === "ALL"
+        ? rows
+        : rows.filter(r => r.platform === demoPlatform);
+
+      const srcInfoEl = document.getElementById("demoAutoSourceInfo");
+      if (srcInfoEl) {
+        const platLabel = demoPlatform === "ALL" ? "Semua Akun (IG, TikTok, WA)" : `Akun ${demoPlatform}`;
+        srcInfoEl.textContent = `Otomatis dari ${demoRows.length} data tersimpan pada ${platLabel} (${scopeLabel}).`;
       }
 
-      const actionRows = rows.flatMap(r => (r.actions || []).map(a => ({ ...a, store: `${r.loc} (${r.platform})` })));
-      document.getElementById("detActionsTable").innerHTML = actionRows.length
-        ? actionRows.map(a => `
-          <tr class="hover:bg-slate-50">
-            <td class="p-2.5 font-bold">${a.store}</td>
-            <td class="p-2.5 font-semibold">${a.category || "-"}</td>
-            <td class="p-2.5">${a.task}</td>
-            <td class="p-2.5">${a.target || "-"}</td>
-            <td class="p-2.5">${a.priority || "Tinggi"}</td>
-            <td class="p-2.5">${a.pic || "-"}</td>
-            <td class="p-2.5">${a.deadline || "-"}</td>
-            <td class="p-2.5 text-center"><span class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 font-bold">${a.status || "Siap Eksekusi"}</span></td>
-          </tr>
-        `).join("")
-        : `<tr><td colspan="8" class="p-4 text-center text-slate-400">Belum ada rencana aksi minggu depan pada filter ini.</td></tr>`;
+      // Ambil murni dari data yang memang tersimpan pada baris/toko/kanal terkait (tidak mengambil dari toko lain)
+      const sourceForDemo = demoRows;
+
+      const pickDemoNum = (rowObj, key) => {
+        const raw = rowObj?.demographics?.[key];
+        if (raw === undefined || raw === null || raw === "") return 0;
+        const num = Number(raw);
+        return !isNaN(num) ? num : 0;
+      };
+
+      const pickActiveStr = (rowObj, key) => {
+        const direct = rowObj?.activeTime?.[key];
+        return (direct && String(direct).trim() !== "") ? String(direct).trim() : "";
+      };
+
+      const avgPickedDemo = (key) => {
+        if (!sourceForDemo.length) return 0;
+        const vals = sourceForDemo.map(r => pickDemoNum(r, key)).filter(n => !isNaN(n));
+        const nonZero = vals.filter(n => n > 0);
+        if (!nonZero.length) return 0;
+        return Number((nonZero.reduce((a, b) => a + b, 0) / nonZero.length).toFixed(1));
+      };
+
+      const fPct = avgPickedDemo("female");
+      const mPct = avgPickedDemo("male");
+      const a18 = avgPickedDemo("age18_24");
+      const a25 = avgPickedDemo("age25_34");
+      const a35 = avgPickedDemo("age35_44");
+      const a45 = avgPickedDemo("age45_54");
+
+      document.getElementById("detDemoGender").textContent = (fPct > 0 || mPct > 0) ? `${fPct}% / ${mPct}%` : "-";
+      document.getElementById("detDemoAge").textContent = (a25 > 0 || a35 > 0) ? `${a25}% / ${a35}%` : "-";
+
+      const joinPickedActive = (key) => {
+        const list = [...new Set(sourceForDemo.map(r => pickActiveStr(r, key)).filter(Boolean))];
+        return list.join(" • ") || "-";
+      };
+      document.getElementById("detActiveDays").textContent = joinPickedActive("activeDays");
+      document.getElementById("detPeakHours").textContent = joinPickedActive("peakHours");
+      document.getElementById("detBestTime").textContent = joinPickedActive("bestPostTime");
+
+      const accBody = document.getElementById("detDemoAccountTable");
+      if (accBody) {
+        if (!demoRows.length) {
+          accBody.innerHTML = `<tr><td colspan="8" class="p-3 text-center text-slate-400">Belum ada data akun media sosial tersimpan untuk filter ini.</td></tr>`;
+        } else {
+          accBody.innerHTML = demoRows.map(r => {
+            const wVal = pickDemoNum(r, "female");
+            const pVal = pickDemoNum(r, "male");
+            const u25Val = pickDemoNum(r, "age25_34");
+            const u35Val = pickDemoNum(r, "age35_44");
+            const hAktif = pickActiveStr(r, "activeDays") || "-";
+            const jPuncak = pickActiveStr(r, "peakHours") || "-";
+            const jRek = pickActiveStr(r, "bestPostTime") || "-";
+            return `
+              <tr class="hover:bg-slate-50">
+                <td class="p-2.5 font-bold text-slate-800">${r.loc} — ${r.storeName || ""}</td>
+                <td class="p-2.5"><span class="px-2 py-0.5 rounded bg-slate-100 font-bold">${r.platform}</span></td>
+                <td class="p-2.5 text-slate-600">${r.accountHandle || "-"}</td>
+                <td class="p-2.5 text-right font-semibold">${(wVal || pVal) ? `${wVal}% / ${pVal}%` : "-"}</td>
+                <td class="p-2.5 text-right font-semibold">${(u25Val || u35Val) ? `${u25Val}% / ${u35Val}%` : "-"}</td>
+                <td class="p-2.5">${hAktif}</td>
+                <td class="p-2.5 font-semibold text-emerald-700">${jPuncak}</td>
+                <td class="p-2.5 text-indigo-700 font-semibold">${jRek}</td>
+              </tr>
+            `;
+          }).join("");
+        }
+      }
+
+      // Grafik Analytics Demografi & Jam Aktif
+      destroyChart("demoGender");
+      charts.demoGender = new Chart(document.getElementById("demoGenderChart"), {
+        type: "doughnut",
+        data: {
+          labels: [`Wanita (${fPct}%)`, `Laki-laki (${mPct}%)`],
+          datasets: [{
+            data: [fPct, mPct],
+            backgroundColor: ["#EC4899", "#3B82F6"],
+            borderWidth: 2,
+            borderColor: "#ffffff"
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: { legend: { position: "bottom", labels: { boxWidth: 10, font: { size: 10, weight: "bold" } } } }
+        }
+      });
+
+      destroyChart("demoAge");
+      charts.demoAge = new Chart(document.getElementById("demoAgeChart"), {
+        type: "bar",
+        data: {
+          labels: ["18–24", "25–34", "35–44", "45+"],
+          datasets: [{
+            label: "Proporsi Usia (%)",
+            data: [a18, a25, a35, a45],
+            backgroundColor: ["#6366F1", "#E11D48", "#10B981", "#F59E0B"],
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { grid: { display: false }, ticks: { font: { size: 10, weight: "bold" } } },
+            y: { beginAtZero: true, max: 100, ticks: { callback: v => v + "%" } }
+          }
+        }
+      });
+
+      // Grafik Perbandingan Jam Aktif / Aktivitas Audiens per Akun Media Sosial (IG, TikTok, WA)
+      const countActiveSlots = (platCode) => {
+        const pList = rows.filter(r => r.platform === platCode);
+        if (!pList.length) return 0;
+        const slots = pList.reduce((acc, item) => {
+          const daysArr = (item.activeTime?.activeDays || "").split(",").map(s => s.trim()).filter(Boolean);
+          const peakStr = (item.activeTime?.peakHours || "").trim();
+          return acc + daysArr.length + (peakStr ? 1 : 0);
+        }, 0);
+        return slots;
+      };
+
+      const avgViewsByPlat = (platCode) => {
+        const pList = rows.filter(r => r.platform === platCode);
+        if (!pList.length) return 0;
+        return Math.round(pList.reduce((a, b) => a + Number(b.kpi?.views || 0), 0) / pList.length);
+      };
+
+      destroyChart("demoHours");
+      charts.demoHours = new Chart(document.getElementById("demoActiveHoursChart"), {
+        type: "bar",
+        data: {
+          labels: ["IG", "TikTok", "WA"],
+          datasets: [
+            {
+              label: "Indeks Hari & Jam Aktif",
+              data: [countActiveSlots("IG"), countActiveSlots("TIKTOK"), countActiveSlots("WA")],
+              backgroundColor: ["#E11D48", "#1E293B", "#10B981"],
+              borderRadius: 6
+            },
+            {
+              label: "Avg Views / Laporan",
+              data: [avgViewsByPlat("IG"), avgViewsByPlat("TIKTOK"), avgViewsByPlat("WA")],
+              backgroundColor: "#6366F1",
+              borderRadius: 6
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          plugins: { legend: { position: "bottom", labels: { boxWidth: 10, font: { size: 10 } } } },
+          scales: {
+            x: { grid: { display: false }, ticks: { font: { size: 10, weight: "bold" } } },
+            y: { beginAtZero: true }
+          }
+        }
+      });
     }
 
     function renderHealthAudit(auditedRows) {

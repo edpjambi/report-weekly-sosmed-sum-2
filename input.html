@@ -986,9 +986,8 @@
         "peakTraffic","viewsFeed","viewsStory","viewsReels","viewsLive",
         "topFormatNote","formatRecommendation","demoFemale","demoMale","demoId",
         "age18_24","age25_34","age35_44","age45_54","activeDays","peakHours",
-        "bestPostTime","keyWins","challenges","actionPlanSummary",
-        "securityIncidentNote"
-      ].forEach(id => document.getElementById(id).value = "");
+        "bestPostTime","keyWins","challenges","actionPlanSummary"
+      ].forEach(id => { const el = document.getElementById(id); if (el) el.value = ""; });
       document.getElementById("targetER").value = "3.5";
       document.getElementById("accountHandle").value = getDefaultHandle(storeSelect.value, document.getElementById("platform").value);
       const wEl = document.getElementById("weekInput");
