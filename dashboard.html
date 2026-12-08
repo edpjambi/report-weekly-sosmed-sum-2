@@ -95,11 +95,17 @@
 
     <!-- 4 COMMAND HUB QUADRANTS (Inspired by Command Hub Layout in Light Mode) -->
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      <!-- QUADRANT 1: PERFORMA TAYANGAN & JANGKAUAN (HERO KPI + CHART) -->
+      <!-- QUADRANT 1: PERFORMA TAYANGAN & JANGKAUAN (HERO KPI + GRAFIK PER MEDIA SOSIAL) -->
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
-        <div class="bg-gradient-to-r from-red-700 to-rose-600 px-5 py-3 flex justify-between items-center text-white">
+        <div class="bg-gradient-to-r from-red-700 to-rose-600 px-5 py-3 flex flex-wrap justify-between items-center gap-2 text-white">
           <h2 class="text-xs font-extrabold uppercase tracking-wider">1. Performa Tayangan & Jangkauan (Reach)</h2>
-          <span id="q1GrowthBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white/20">WoW: 0.0%</span>
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="setQ1Platform('ALL')" id="q1BtnALL" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-white text-red-700">Semua</button>
+            <button type="button" onclick="setQ1Platform('IG')" id="q1BtnIG" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/20 text-white hover:bg-white/30">IG</button>
+            <button type="button" onclick="setQ1Platform('TIKTOK')" id="q1BtnTIKTOK" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/20 text-white hover:bg-white/30">TikTok</button>
+            <button type="button" onclick="setQ1Platform('WA')" id="q1BtnWA" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/20 text-white hover:bg-white/30">WA</button>
+            <span id="q1GrowthBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white/20">WoW: 0.0%</span>
+          </div>
         </div>
         <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
           <div class="grid grid-cols-3 gap-3">
@@ -119,8 +125,26 @@
               <p id="kpiNetGrowth" class="text-[11px] text-emerald-600 font-semibold mt-0.5">Net: +0</p>
             </div>
           </div>
-          <div>
-            <canvas id="trendLineChart" height="125"></canvas>
+
+          <div class="space-y-3">
+            <div>
+              <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1" id="q1MainChartTitle">Tren Gabungan (Views & Reach)</p>
+              <canvas id="trendLineChart" height="90"></canvas>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2 border-t border-slate-100">
+              <div class="p-2 rounded-xl bg-pink-50/50 border border-pink-100">
+                <p class="text-[10px] font-extrabold text-pink-700 text-center mb-1">Instagram (IG)</p>
+                <canvas id="chartIG" height="105"></canvas>
+              </div>
+              <div class="p-2 rounded-xl bg-slate-50 border border-slate-200">
+                <p class="text-[10px] font-extrabold text-slate-800 text-center mb-1">TikTok</p>
+                <canvas id="chartTT" height="105"></canvas>
+              </div>
+              <div class="p-2 rounded-xl bg-emerald-50/50 border border-emerald-100">
+                <p class="text-[10px] font-extrabold text-emerald-700 text-center mb-1">WA Business</p>
+                <canvas id="chartWA" height="105"></canvas>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -397,6 +421,19 @@
     let allReports = [];
     let currentData = [];
     let charts = {};
+    let q1Platform = "ALL";
+
+    function setQ1Platform(plat) {
+      q1Platform = plat;
+      ["ALL", "IG", "TIKTOK", "WA"].forEach(p => {
+        const btn = document.getElementById("q1Btn" + p);
+        if (!btn) return;
+        btn.className = p === plat
+          ? "px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-white text-red-700"
+          : "px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/20 text-white hover:bg-white/30";
+      });
+      renderDashboard(currentData);
+    }
 
     function showDetailTab(num) {
       [1, 2, 3, 4, 5].forEach(i => {
@@ -644,9 +681,46 @@
 
     function renderDetailTabs(rows) {
       // Tab 1 Executive Summary
-      document.getElementById("detKeyWins").textContent = rows.map(r => r.summary?.keyWins ? `[${r.loc} - ${r.platform}]\n${r.summary.keyWins}` : "").filter(Boolean).join("\n\n") || "Belum ada catatan pencapaian utama.";
-      document.getElementById("detChallenges").textContent = rows.map(r => r.summary?.challenges ? `[${r.loc} - ${r.platform}]\n${r.summary.challenges}` : "").filter(Boolean).join("\n\n") || "Belum ada catatan tantangan.";
-      document.getElementById("detActionPlan").textContent = rows.map(r => r.summary?.actionPlan ? `[${r.loc} - ${r.platform}]\n${r.summary.actionPlan}` : "").filter(Boolean).join("\n\n") || "Belum ada catatan fokus minggu depan.";
+      const selStoreCode = filterStore.value;
+      const isAllStores = selStoreCode === "ALL";
+      const storeMeta = STORES_SUMATERA_2.find(s => s.loc === selStoreCode);
+      const scopeLabel = isAllStores
+        ? "RANGKUMAN REGIONAL SUMATERA 2 (SEMUA TOKO)"
+        : `RANGKUMAN TOKO ${selStoreCode} — ${storeMeta ? storeMeta.name : ""}`;
+
+      const detTitleEl = document.getElementById("detailPanelTitle");
+      const detSubEl = document.getElementById("detailPanelSub");
+      if (detTitleEl) detTitleEl.textContent = `Ringkasan & Metrik — ${scopeLabel}`;
+      if (detSubEl) {
+        detSubEl.textContent = isAllStores
+          ? `Rangkuman gabungan ${rows.length} laporan dari seluruh toko Regional Sumatera 2`
+          : `Rangkuman khusus toko ${selStoreCode} (${storeMeta ? storeMeta.name : ""}) — ${rows.length} laporan`;
+      }
+
+      const totViews = rows.reduce((a, b) => a + Number(b.kpi?.views || 0), 0);
+      const totReach = rows.reduce((a, b) => a + Number(b.kpi?.reach || 0), 0);
+      const totFollowers = rows.reduce((a, b) => a + Number(b.kpi?.followers || 0), 0);
+      const totNet = rows.reduce((a, b) => a + Number(b.kpi?.netGrowth || 0), 0);
+      const totEng = rows.reduce((a, b) => a + Number(b.kpi?.engagement || 0), 0);
+      const avgErVal = rows.length ? (rows.reduce((a, b) => a + Number(b.kpi?.er || 0), 0) / rows.length).toFixed(2) : "0.00";
+
+      const rangkumanHeader = rows.length
+        ? `[${scopeLabel}]\n• Total Views: ${totViews.toLocaleString("id-ID")} | Reach: ${totReach.toLocaleString("id-ID")} | Followers/Kontak: ${totFollowers.toLocaleString("id-ID")} (Net: ${totNet >= 0 ? "+" : ""}${totNet}) | Interaksi: ${totEng.toLocaleString("id-ID")} (Avg ER: ${avgErVal}%)\n\n`
+        : "";
+
+      const winsItems = rows.map(r => r.summary?.keyWins ? `[${r.loc} - ${r.platform}] ${r.summary.keyWins}` : "").filter(Boolean);
+      const chalItems = rows.map(r => r.summary?.challenges ? `[${r.loc} - ${r.platform}] ${r.summary.challenges}` : "").filter(Boolean);
+      const planItems = rows.map(r => r.summary?.actionPlan ? `[${r.loc} - ${r.platform}] ${r.summary.actionPlan}` : "").filter(Boolean);
+
+      document.getElementById("detKeyWins").textContent = rows.length
+        ? (rangkumanHeader + (winsItems.join("\n\n") || "Belum ada catatan pencapaian utama."))
+        : "Belum ada data ringkasan untuk filter ini.";
+      document.getElementById("detChallenges").textContent = rows.length
+        ? (rangkumanHeader + (chalItems.join("\n\n") || "Belum ada catatan tantangan & evaluasi."))
+        : "Belum ada data tantangan untuk filter ini.";
+      document.getElementById("detActionPlan").textContent = rows.length
+        ? (rangkumanHeader + (planItems.join("\n\n") || "Belum ada catatan fokus minggu depan."))
+        : "Belum ada data rencana aksi untuk filter ini.";
 
       // Tab 2 Content Distribution & Top Content
       const sumDist = (k) => rows.reduce((a, b) => a + Number(b.contentDistribution?.[k] || 0), 0);
@@ -796,13 +870,23 @@
         }
       });
 
+      const q1SourceRows = q1Platform === "ALL" ? rows : rows.filter(r => r.platform === q1Platform);
       const weekMap = {};
-      allReports.forEach(r => {
+      q1SourceRows.forEach(r => {
         if (!weekMap[r.week]) weekMap[r.week] = { reach: 0, views: 0 };
         weekMap[r.week].reach += Number(r.kpi?.reach || 0);
         weekMap[r.week].views += Number(r.kpi?.views || 0);
       });
       const sortedWeeks = Object.keys(weekMap).sort();
+
+      const q1TitleMap = {
+        ALL: "Tren Gabungan Semua Media Sosial (Views & Reach)",
+        IG: "Tren Khusus Instagram (Views & Reach)",
+        TIKTOK: "Tren Khusus TikTok (Views & Reach)",
+        WA: "Tren Khusus WA Business (Views & Reach)"
+      };
+      const q1TitleEl = document.getElementById("q1MainChartTitle");
+      if (q1TitleEl) q1TitleEl.textContent = q1TitleMap[q1Platform] || q1TitleMap.ALL;
 
       destroyChart("line");
       charts.line = new Chart(document.getElementById("trendLineChart"), {
@@ -810,8 +894,8 @@
         data: {
           labels: sortedWeeks.length ? sortedWeeks : ["Belum Ada Data"],
           datasets: [
-            { label: "Total Views", data: sortedWeeks.map(w => weekMap[w].views), borderColor: "#DC2626", backgroundColor: "rgba(220,38,38,0.1)", fill: true, tension: 0.35 },
-            { label: "Total Reach", data: sortedWeeks.map(w => weekMap[w].reach), borderColor: "#4F46E5", backgroundColor: "rgba(79,70,229,0.08)", fill: true, tension: 0.35 }
+            { label: "Views", data: sortedWeeks.map(w => weekMap[w].views), borderColor: "#DC2626", backgroundColor: "rgba(220,38,38,0.1)", fill: true, tension: 0.35 },
+            { label: "Reach", data: sortedWeeks.map(w => weekMap[w].reach), borderColor: "#4F46E5", backgroundColor: "rgba(79,70,229,0.08)", fill: true, tension: 0.35 }
           ]
         },
         options: {
@@ -821,12 +905,53 @@
         }
       });
 
+      const buildSinglePlatformChart = (platCode, chartKey, canvasId, barColor) => {
+        const pRows = rows.filter(r => r.platform === platCode);
+        const wMap = {};
+        pRows.forEach(r => {
+          if (!wMap[r.week]) wMap[r.week] = { views: 0, reach: 0 };
+          wMap[r.week].views += Number(r.kpi?.views || 0);
+          wMap[r.week].reach += Number(r.kpi?.reach || 0);
+        });
+        const wks = Object.keys(wMap).sort();
+        destroyChart(chartKey);
+        charts[chartKey] = new Chart(document.getElementById(canvasId), {
+          type: "bar",
+          data: {
+            labels: wks.length ? wks : ["-"],
+            datasets: [
+              { label: "Views", data: wks.map(w => wMap[w].views), backgroundColor: barColor, borderRadius: 4 },
+              { label: "Reach", data: wks.map(w => wMap[w].reach), backgroundColor: "#94A3B8", borderRadius: 4 }
+            ]
+          },
+          options: {
+            responsive: true,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { grid: { display: false }, ticks: { font: { size: 9 } } },
+              y: { beginAtZero: true, ticks: { font: { size: 9 } } }
+            }
+          }
+        });
+      };
+
+      buildSinglePlatformChart("IG", "platIG", "chartIG", "#E11D48");
+      buildSinglePlatformChart("TIKTOK", "platTT", "chartTT", "#1E293B");
+      buildSinglePlatformChart("WA", "platWA", "chartWA", "#10B981");
+
       const pCounts = platCounts || { igCount: 0, ttCount: 0, waCount: 0 };
+      const sumReports = pCounts.igCount + pCounts.ttCount + pCounts.waCount;
+      const pctOf = (val, tot) => tot > 0 ? ((val / tot) * 100).toFixed(1) : "0.0";
+
+      const igPct = pctOf(pCounts.igCount, sumReports);
+      const ttPct = pctOf(pCounts.ttCount, sumReports);
+      const waPct = pctOf(pCounts.waCount, sumReports);
+
       destroyChart("socialDoughnut");
       charts.socialDoughnut = new Chart(document.getElementById("topSocialDoughnutChart"), {
         type: "doughnut",
         data: {
-          labels: ["Instagram", "TikTok", "WA Business"],
+          labels: [`IG (${igPct}%)`, `TikTok (${ttPct}%)`, `WA (${waPct}%)`],
           datasets: [{
             data: [pCounts.igCount, pCounts.ttCount, pCounts.waCount],
             backgroundColor: ["#E11D48", "#1E293B", "#10B981"],
@@ -836,30 +961,56 @@
         },
         options: {
           responsive: true,
-          plugins: { legend: { position: "bottom", labels: { boxWidth: 10, font: { size: 10 } } } }
+          plugins: {
+            legend: { position: "bottom", labels: { boxWidth: 10, font: { size: 10, weight: "bold" } } },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => `${ctx.label}: ${ctx.raw} laporan (${pctOf(ctx.raw, sumReports)}%)`
+              }
+            }
+          }
         }
       });
 
       const igViews = rows.filter(r => r.platform === "IG").reduce((a, b) => a + Number(b.kpi?.views || 0), 0);
       const ttViews = rows.filter(r => r.platform === "TIKTOK").reduce((a, b) => a + Number(b.kpi?.views || 0), 0);
       const waViews = rows.filter(r => r.platform === "WA").reduce((a, b) => a + Number(b.kpi?.views || 0), 0);
+      const totAllViews = igViews + ttViews + waViews;
 
       destroyChart("socialBar");
       charts.socialBar = new Chart(document.getElementById("topSocialBarChart"), {
         type: "bar",
         data: {
-          labels: ["Instagram", "TikTok", "WA Business"],
+          labels: [
+            `IG (${pctOf(igViews, totAllViews)}%)`,
+            `TikTok (${pctOf(ttViews, totAllViews)}%)`,
+            `WA (${pctOf(waViews, totAllViews)}%)`
+          ],
           datasets: [{
-            label: "Total Views per Kanal",
-            data: [igViews, ttViews, waViews],
+            label: "Porsi Views (%)",
+            data: [
+              Number(pctOf(igViews, totAllViews)),
+              Number(pctOf(ttViews, totAllViews)),
+              Number(pctOf(waViews, totAllViews))
+            ],
             backgroundColor: ["#E11D48", "#1E293B", "#10B981"],
             borderRadius: 6
           }]
         },
         options: {
           responsive: true,
-          plugins: { legend: { display: false } },
-          scales: { x: { grid: { display: false } }, y: { beginAtZero: true } }
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => `${ctx.raw}% dari total views`
+              }
+            }
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { font: { size: 10, weight: "bold" } } },
+            y: { beginAtZero: true, max: 100, ticks: { callback: (v) => v + "%" } }
+          }
         }
       });
     }
