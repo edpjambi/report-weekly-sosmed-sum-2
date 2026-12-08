@@ -98,7 +98,7 @@
       <!-- QUADRANT 1: PERFORMA TAYANGAN & JANGKAUAN (HERO KPI + GRAFIK PER MEDIA SOSIAL) -->
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
         <div class="bg-gradient-to-r from-red-700 to-rose-600 px-5 py-3 flex flex-wrap justify-between items-center gap-2 text-white">
-          <h2 class="text-xs font-extrabold uppercase tracking-wider">1. Performa Tayangan & Jangkauan (Reach)</h2>
+          <h2 class="text-xs font-extrabold uppercase tracking-wider" id="q1HeaderTitle">1. Performa Tayangan & Jangkauan (Reach)</h2>
           <div class="flex items-center gap-1.5">
             <button type="button" onclick="setQ1Platform('ALL')" id="q1BtnALL" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-white text-red-700">Semua</button>
             <button type="button" onclick="setQ1Platform('IG')" id="q1BtnIG" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/20 text-white hover:bg-white/30">IG</button>
@@ -188,7 +188,7 @@
       <!-- QUADRANT 4: DIAGRAM MEDIA SOSIAL PALING SERING DIPAKAI REGIONAL SUMATERA 2 -->
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
         <div class="bg-gradient-to-r from-red-700 to-rose-600 px-5 py-3 flex justify-between items-center text-white">
-          <h2 class="text-xs font-extrabold uppercase tracking-wider">4. Media Sosial Paling Sering Dipakai (Regional Sum 2)</h2>
+          <h2 class="text-xs font-extrabold uppercase tracking-wider" id="q4HeaderTitle">4. Media Sosial Paling Sering Dipakai (Regional Sum 2)</h2>
           <span id="topPlatformBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white/20">Teratas: -</span>
         </div>
         <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
@@ -665,6 +665,16 @@
       document.getElementById("pctPlatformIG").textContent = pctStr(igCount);
       document.getElementById("pctPlatformTT").textContent = pctStr(ttCount);
       document.getElementById("pctPlatformWA").textContent = pctStr(waCount);
+
+      const selStoreCode = filterStore.value;
+      const storeObj = STORES_SUMATERA_2.find(s => s.loc === selStoreCode);
+      const scopeShort = selStoreCode === "ALL" ? "Regional Sum 2" : `${selStoreCode} ${storeObj ? storeObj.name : ""}`;
+
+      const q1Hdr = document.getElementById("q1HeaderTitle");
+      if (q1Hdr) q1Hdr.textContent = `1. Performa Tayangan & Jangkauan (${scopeShort})`;
+
+      const q4Hdr = document.getElementById("q4HeaderTitle");
+      if (q4Hdr) q4Hdr.textContent = `4. Media Sosial Paling Sering Dipakai (${scopeShort})`;
 
       const ranking = [
         { name: "Instagram", count: igCount },
