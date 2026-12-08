@@ -12,6 +12,7 @@
   <style>
     body { font-family: 'Plus Jakarta Sans', sans-serif; }
   </style>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27><rect width=%2716%27 height=%2716%27 rx=%273%27 fill=%27%23dc2626%27/></svg>">
 </head>
 <body class="bg-slate-50 text-slate-800 pb-20">
   <!-- Command Hub Top Header -->
@@ -113,7 +114,7 @@
           </div>
           <div>
             <label class="block font-bold text-slate-700 mb-1">Siklus Minggu (Week)</label>
-            <input type="week" id="weekInput" onchange="onWeekChange()" required class="w-full border border-slate-300 rounded-xl px-3 py-2">
+            <input type="week" id="weekInput" onchange="onWeekChange()" oninput="onWeekChange()" required class="w-full border border-slate-300 rounded-xl px-3 py-2">
           </div>
           <div>
             <label class="block font-bold text-slate-700 mb-1">Rentang Tanggal (7 Hari)</label>
@@ -384,6 +385,8 @@
       user = { role: "admin", loc: "312", storeName: "MDS LIPPO PLAZA JAMBI", email: "admin@mds-sumatera2.id" };
     }
     const storeSelect = document.getElementById("storeSelect");
+    let currentHealth = { score: 100, status: "Aman / Hijau", note: "Performa KPI, SLA, dan sentimen komunitas prima." };
+    let currentStep = 1;
 
     STORES_SUMATERA_2.forEach(s => {
       if (user && (user.role === "admin" || user.loc === s.loc)) {
@@ -520,10 +523,7 @@
       document.getElementById("lblFormat2").textContent = cfg.f2;
       document.getElementById("lblFormat3").textContent = cfg.f3;
       document.getElementById("lblFormat4").textContent = cfg.f4;
-      document.getElementById("thContentMetric1").textContent = cfg.m1;
-      document.getElementById("thContentMetric2").textContent = cfg.m2;
-      document.getElementById("thContentMetric3").textContent = cfg.m3;
-      document.getElementById("thContentMetric4").textContent = cfg.m4;
+
     }
 
     function onPlatformChange() {
@@ -641,7 +641,6 @@
     document.getElementById("weekInput").value = getCurrentISOWeek();
     applyPlatformLabels();
 
-    let currentStep = 1;
 
     function showTab(num) {
       currentStep = num;
@@ -697,7 +696,6 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    let currentHealth = { score: 100, status: "Aman / Hijau", note: "Performa KPI, SLA, dan sentimen komunitas prima." };
 
     function calcWoW(curr, prev) {
       if (!prev || prev <= 0) return 0;
@@ -993,7 +991,9 @@
       ].forEach(id => document.getElementById(id).value = "");
       document.getElementById("targetER").value = "3.5";
       document.getElementById("accountHandle").value = getDefaultHandle(storeSelect.value, document.getElementById("platform").value);
-      document.getElementById("periodLabel").value = computeDateRangeFromWeek(document.getElementById("weekInput").value);
+      const wEl = document.getElementById("weekInput");
+      if (!wEl.value) wEl.value = getCurrentISOWeek();
+      document.getElementById("periodLabel").value = computeDateRangeFromWeek(wEl.value);
       calcAll();
       document.getElementById("autoLoadBanner").classList.add("hidden");
     }
@@ -1008,7 +1008,7 @@
         const dist = d.contentDistribution || {}, demo = d.demographics || {}, act = d.activeTime || {}, traf = d.traffic || {}, hl = d.healthDetails || {};
 
         document.getElementById("accountHandle").value = d.accountHandle || getDefaultHandle(loc, platform);
-        document.getElementById("periodLabel").value = d.periodLabel || "";
+        document.getElementById("periodLabel").value = (d.periodLabel && d.periodLabel !== "-") ? d.periodLabel : computeDateRangeFromWeek(week);
         document.getElementById("picName").value = d.picName || "";
         document.getElementById("targetER").value = k.targetER ?? 3.5;
 
@@ -1097,6 +1097,7 @@
         banner.className = "rounded-2xl p-3.5 text-xs font-semibold flex items-center justify-between border bg-amber-50 border-amber-200 text-amber-900 shadow-sm";
         bannerText.textContent = `ℹ Data Baseline Minggu Lalu (LW), PIC, Demografi & Rencana Aksi disalin otomatis.`;
       }
+      document.getElementById("periodLabel").value = computeDateRangeFromWeek(week);
     }
 
     async function changeOwnPassword() {
