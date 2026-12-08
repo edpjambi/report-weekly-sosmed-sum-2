@@ -113,7 +113,7 @@
           </div>
           <div>
             <label class="block font-bold text-slate-700 mb-1">Siklus Minggu (Week)</label>
-            <input type="week" id="weekInput" onchange="autoLoadReport()" required class="w-full border border-slate-300 rounded-xl px-3 py-2">
+            <input type="week" id="weekInput" onchange="onWeekChange()" required class="w-full border border-slate-300 rounded-xl px-3 py-2">
           </div>
           <div>
             <label class="block font-bold text-slate-700 mb-1">Rentang Tanggal (7 Hari)</label>
@@ -230,11 +230,11 @@
           <div class="grid grid-cols-2 sm:grid-cols-6 gap-3.5 text-xs">
             <div>
               <label id="lblProfileVisits" class="block font-semibold text-slate-600 mb-1">Kunjungan Profil</label>
-              <input type="number" id="profileVisits" class="w-full border border-slate-300 rounded-xl px-3 py-2" placeholder="520">
+              <input type="number" id="profileVisits" oninput="calcAll()" class="w-full border border-slate-300 rounded-xl px-3 py-2" placeholder="520">
             </div>
             <div>
               <label id="lblLinkClicks" class="block font-semibold text-slate-600 mb-1">Klik Tautan Bio / CTA</label>
-              <input type="number" id="linkClicks" class="w-full border border-slate-300 rounded-xl px-3 py-2" placeholder="48">
+              <input type="number" id="linkClicks" oninput="calcAll()" class="w-full border border-slate-300 rounded-xl px-3 py-2" placeholder="48">
             </div>
             <div>
               <label id="lblEngagement" class="block font-bold text-slate-800 mb-1">Total Interaksi / Respon *</label>
@@ -242,11 +242,11 @@
             </div>
             <div>
               <label id="lblSaves" class="block font-semibold text-slate-600 mb-1">Total Simpanan (Saves)</label>
-              <input type="number" id="saves" class="w-full border border-slate-300 rounded-xl px-3 py-2" placeholder="0">
+              <input type="number" id="saves" oninput="calcAll()" class="w-full border border-slate-300 rounded-xl px-3 py-2" placeholder="0">
             </div>
             <div>
               <label id="lblShares" class="block font-semibold text-slate-600 mb-1">Total Bagikan (Shares)</label>
-              <input type="number" id="shares" class="w-full border border-slate-300 rounded-xl px-3 py-2" placeholder="53">
+              <input type="number" id="shares" oninput="calcAll()" class="w-full border border-slate-300 rounded-xl px-3 py-2" placeholder="53">
             </div>
             <div>
               <label class="block font-bold text-indigo-800 mb-1">Engagement Rate (ER %)</label>
@@ -257,7 +257,16 @@
 
         <!-- Baris 4: Ringkasan Eksekutif (Sesuai 3 Kolom Utama Sheet 1) -->
         <div class="border-t border-slate-100 pt-4">
-          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-3">D. Ringkasan Eksekutif (Executive Summary)</h3>
+          <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-700">D. Ringkasan Eksekutif (Executive Summary)</h3>
+            <div class="flex items-center gap-3 text-[11px]">
+              <label class="flex items-center gap-1.5 font-semibold text-slate-600 cursor-pointer">
+                <input type="checkbox" id="autoExecSummary" checked onchange="generateExecutiveSummaryFromABC()">
+                <span>Otomatis terisi dari A, B & C</span>
+              </label>
+              <button type="button" onclick="generateExecutiveSummaryFromABC(true)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">↻ Susun Ulang</button>
+            </div>
+          </div>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
             <div>
               <label class="block font-bold text-emerald-700 mb-1">🌟 Pencapaian Utama (Key Wins)</label>
@@ -883,6 +892,131 @@
       badge.textContent = `Skor: ${score}/100 — ${status}`;
       badge.className = `text-base font-extrabold mt-0.5 ${score >= 85 ? "text-emerald-700" : score >= 60 ? "text-amber-700" : "text-rose-700"}`;
       document.getElementById("autoHealthReason").textContent = note;
+
+      generateExecutiveSummaryFromABC();
+    }
+
+    function computeDateRangeFromWeek(weekStr) {
+      if (!weekStr || !weekStr.includes("-W")) return "";
+      const parts = weekStr.split("-W");
+      const year = parseInt(parts[0], 10);
+      const week = parseInt(parts[1], 10);
+      if (!year || !week) return "";
+      const jan4 = new Date(Date.UTC(year, 0, 4));
+      const dayNum = jan4.getUTCDay() || 7;
+      const startW1 = new Date(jan4);
+      startW1.setUTCDate(jan4.getUTCDate() - (dayNum - 1));
+      const startDt = new Date(startW1);
+      startDt.setUTCDate(startW1.getUTCDate() + (week - 1) * 7);
+      const endDt = new Date(startDt);
+      endDt.setUTCDate(startDt.getUTCDate() + 6);
+
+      const monthsId = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+      const dStart = `${startDt.getUTCDate()} ${monthsId[startDt.getUTCMonth()]}`;
+      const dEnd = `${endDt.getUTCDate()} ${monthsId[endDt.getUTCMonth()]} ${endDt.getUTCFullYear()}`;
+      return `${dStart} – ${dEnd}`;
+    }
+
+    function onWeekChange() {
+      const w = document.getElementById("weekInput").value;
+      const computedRange = computeDateRangeFromWeek(w);
+      if (computedRange) {
+        document.getElementById("periodLabel").value = computedRange;
+      }
+      autoLoadReport();
+    }
+
+    function generateExecutiveSummaryFromABC(force = false) {
+      const autoChk = document.getElementById("autoExecSummary");
+      if (!force && (!autoChk || !autoChk.checked)) return;
+
+      const plat = document.getElementById("platform").value || "IG";
+      const audLabel = plat === "WA" ? "kontak" : "pengikut";
+
+      // A. Audiens
+      const fPrev = Number(document.getElementById("followersPrev").value || 0);
+      const fNow = Number(document.getElementById("followers").value || 0);
+      const gained = Number(document.getElementById("gainedFollowers").value || 0);
+      const lost = Number(document.getElementById("lostFollowers").value || 0);
+      const net = gained - lost;
+      const fWoW = calcWoW(fNow, fPrev);
+
+      // B. Visibilitas
+      const rPrev = Number(document.getElementById("reachPrev").value || 0);
+      const reach = Number(document.getElementById("reach").value || 0);
+      const rWoW = calcWoW(reach, rPrev);
+      const vPrev = Number(document.getElementById("viewsPrev").value || 0);
+      const views = Number(document.getElementById("views").value || 0);
+      const vWoW = calcWoW(views, vPrev);
+      const fViews = Number(document.getElementById("followerViews").value || 0);
+      const nfViews = Number(document.getElementById("nonFollowerViews").value || 0);
+      const totSplit = fViews + nfViews;
+      const nfPct = totSplit > 0 ? ((nfViews / totSplit) * 100).toFixed(1) : "0.0";
+
+      // C. Konversi Profil & Interaksi
+      const visits = Number(document.getElementById("profileVisits").value || 0);
+      const clicks = Number(document.getElementById("linkClicks").value || 0);
+      const eng = Number(document.getElementById("engagement").value || 0);
+      const saves = Number(document.getElementById("saves").value || 0);
+      const shares = Number(document.getElementById("shares").value || 0);
+      const er = reach > 0 ? ((eng / reach) * 100) : 0;
+      const targetEr = Number(document.getElementById("targetER").value || 3.5);
+
+      const wins = [];
+      const challenges = [];
+      const focus = [];
+
+      // Evaluasi A
+      if (net > 0 || fWoW > 0) {
+        wins.push(`• Pertumbuhan ${audLabel} positif: bertambah bersih ${net >= 0 ? "+" : ""}${net} (${gained} baru vs ${lost} keluar) menjadi ${fNow.toLocaleString("id-ID")} (${fWoW >= 0 ? "+" : ""}${fWoW.toFixed(1)}% vs W-1).`);
+      } else if (fNow > 0 && lost === 0) {
+        wins.push(`• Retensi ${audLabel} terjaga stabil di angka ${fNow.toLocaleString("id-ID")} tanpa kehilangan ${audLabel} (${lost} keluar).`);
+      } else if (net < 0 || fWoW < 0) {
+        challenges.push(`• Pertumbuhan ${audLabel} melambat/turun: net ${net} (${gained} baru vs ${lost} keluar), perubahan ${fWoW.toFixed(1)}% dibanding minggu lalu.`);
+      }
+
+      // Evaluasi B
+      if (rWoW > 0) {
+        wins.push(`• Jangkauan (Reach) naik ${rWoW >= 0 ? "+" : ""}${rWoW.toFixed(1)}% menjadi ${reach.toLocaleString("id-ID")} pemirsa (vs ${rPrev.toLocaleString("id-ID")} minggu lalu).`);
+      } else if (rPrev > 0 && rWoW < 0) {
+        challenges.push(`• Jangkauan (Reach) turun ${rWoW.toFixed(1)}% menjadi ${reach.toLocaleString("id-ID")} pemirsa (vs ${rPrev.toLocaleString("id-ID")} minggu lalu).`);
+      }
+
+      if (vWoW > 0) {
+        wins.push(`• Total tayangan (Views) meningkat ${vWoW >= 0 ? "+" : ""}${vWoW.toFixed(1)}% mencapai ${views.toLocaleString("id-ID")} tayangan.`);
+      } else if (vPrev > 0 && vWoW < 0) {
+        challenges.push(`• Total tayangan (Views) turun ${vWoW.toFixed(1)}% menjadi ${views.toLocaleString("id-ID")} tayangan (vs ${vPrev.toLocaleString("id-ID")} minggu lalu).`);
+      }
+
+      if (totSplit > 0 && Number(nfPct) >= 50) {
+        wins.push(`• Eksposur non-${audLabel} dominan (${nfPct}% / ${nfViews.toLocaleString("id-ID")} tayangan), memperluas jangkauan ke audiens baru.`);
+      } else if (totSplit > 0 && Number(nfPct) < 30) {
+        challenges.push(`• Porsi tayangan non-${audLabel} masih rendah (${nfPct}%), sehingga pertumbuhan audiens baru perlu didorong.`);
+        focus.push(`• Perkuat hook 3 detik awal pada video/konten pendek dan gunakan tagar/kolaborasi lokal untuk menaikkan jangkauan non-${audLabel}.`);
+      }
+
+      // Evaluasi C
+      if (eng > 0) {
+        wins.push(`• Tercatat ${eng.toLocaleString("id-ID")} total interaksi (${saves} saves, ${shares} shares) dengan ER ${er.toFixed(2)}%.`);
+      } else {
+        challenges.push(`• Total interaksi masih 0 (ER ${er.toFixed(2)}% vs target ${targetEr.toFixed(1)}%), sehingga keterlibatan audiens perlu dipancing.`);
+        focus.push(`• Tambahkan CTA ajakan komentar, simpan katalog, atau klik tautan promo di caption untuk menaikkan ER menuju target ${targetEr.toFixed(1)}%.`);
+      }
+
+      if (visits > 0 || clicks > 0) {
+        wins.push(`• Trafik konversi profil aktif: ${visits.toLocaleString("id-ID")} kunjungan profil dan ${clicks.toLocaleString("id-ID")} klik tautan/CTA.`);
+      } else {
+        challenges.push(`• Kunjungan profil (${visits}) dan klik tautan (${clicks}) masih minim.`);
+        focus.push(`• Sematkan stiker tautan/CTA promo secara rutin dan arahkan audiens ke profil/link katalog.`);
+      }
+
+      if (focus.length === 0) {
+        focus.push(`• Pertahankan konsistensi jadwal tayang di jam puncak (18.00–21.00 WIB) dan optimalkan format konten dengan interaksi tertinggi.`);
+      }
+
+      document.getElementById("keyWins").value = wins.join("\n");
+      document.getElementById("challenges").value = challenges.join("\n");
+      document.getElementById("actionPlanSummary").value = focus.join("\n");
     }
 
     function addContentRow(d = {}) {
@@ -954,6 +1088,7 @@
       document.getElementById("slaMinutes").value = "18";
       document.getElementById("hasViolation").checked = false;
       document.getElementById("accountHandle").value = getDefaultHandle(storeSelect.value, document.getElementById("platform").value);
+      document.getElementById("periodLabel").value = computeDateRangeFromWeek(document.getElementById("weekInput").value);
       document.getElementById("contentRows").innerHTML = "";
       document.getElementById("issueRows").innerHTML = "";
       document.getElementById("actionRows").innerHTML = "";
