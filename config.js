@@ -29,7 +29,7 @@ const auth = firebase.auth();
 const db = firebase.firestore();
 
 // Konfigurasi Gemini API Key (opsional: isi langsung di sini atau atur lewat modal di dashboard)
-const GEMINI_API_KEY = "";
+const GEMINI_API_KEY = "AIzaSy...";
 
 function getDefaultHandle(loc, platform) {
   const s = STORES_SUMATERA_2.find(item => item.loc === loc);
