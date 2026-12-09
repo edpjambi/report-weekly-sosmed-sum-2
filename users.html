@@ -275,7 +275,7 @@
         closeSocialModal();
         loadUsersList();
       } catch (err) {
-        alert("Gagal menyimpan akun media sosial: " + err.message);
+        alert("Gagal menyimpan akun media sosial (" + (err.code || "error") + "): " + err.message);
       }
     }
 
@@ -314,39 +314,35 @@
       if (!email) return alert("Email tidak boleh kosong.");
       if (pass && pass.length < 6) return alert("Sandi minimal 6 karakter.");
 
-      let emailAlreadyExists = false;
+      let authNote = "";
 
-      try {
-        if (pass) {
-          try {
-            await secondaryAuth.createUserWithEmailAndPassword(email, pass);
-            await secondaryAuth.signOut();
-          } catch (e) {
-            if (e.code === "auth/email-already-in-use") {
-              emailAlreadyExists = true;
-              await secondaryAuth.signOut().catch(() => {});
-            } else {
-              throw e;
-            }
+      if (pass) {
+        try {
+          await secondaryAuth.createUserWithEmailAndPassword(email, pass);
+          await secondaryAuth.signOut();
+          authNote = "Akun baru di Auth berhasil dibuat.";
+        } catch (e) {
+          await secondaryAuth.signOut().catch(() => {});
+          if (e.code === "auth/email-already-in-use") {
+            authNote = "Email sudah terdaftar di Auth (sandi lama tidak berubah; gunakan Kirim Link Reset Password jika perlu).";
+          } else {
+            authNote = `Catatan Auth (${e.code || "400"}): akun Auth tidak dibuat/diubah otomatis.`;
           }
         }
+      }
 
+      try {
         await db.collection("users").doc(docId).set({
           loc, storeName, email, role, igHandle, tiktokHandle, waNumber,
           updatedAt: firebase.firestore.FieldValue.serverTimestamp()
         }, { merge: true });
 
-        if (emailAlreadyExists) {
-          alert("Data Firestore diperbarui. Catatan: email sudah terdaftar di Auth, jadi sandi lama tidak berubah otomatis (gunakan tombol Kirim Link Reset Password jika perlu mengganti sandi).");
-        } else {
-          alert("Email & sandi berhasil diperbarui!");
-        }
-
+        alert("Data akun tersimpan! " + authNote);
         closeEditModal();
         loadUsersList();
       } catch (err) {
-        console.error("saveEditedAccount error:", err);
-        alert("Gagal memperbarui akun (" + (err.code || "error") + "): " + err.message);
+        console.error("saveEditedAccount Firestore error:", err);
+        alert("Gagal memperbarui akun di Firestore (" + (err.code || "error") + "): " + err.message);
       }
     }
 
@@ -363,8 +359,12 @@
 
     async function deleteUserRecord(docId) {
       if (!confirm("Hapus catatan akun ini dari tabel database?")) return;
-      await db.collection("users").doc(docId).delete();
-      loadUsersList();
+      try {
+        await db.collection("users").doc(docId).delete();
+        loadUsersList();
+      } catch (err) {
+        alert("Gagal menghapus data (" + (err.code || "error") + "): " + err.message);
+      }
     }
 
     loadUsersList();
