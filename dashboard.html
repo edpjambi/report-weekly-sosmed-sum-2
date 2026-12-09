@@ -418,15 +418,7 @@
 
   <script src="config.js"></script>
   <script>
-    let user = null;
-    try {
-      const rawSess = localStorage.getItem("mds_session") || sessionStorage.getItem("mds_sosmed_user");
-      if (rawSess) user = JSON.parse(rawSess);
-    } catch (e) {}
-
-    if (!user) {
-      user = { role: "admin", loc: "ALL", storeName: "Admin HO Sumatera 2", email: "admin@mds-sumatera2.id" };
-    }
+    const user = getSessionUser();
 
     document.getElementById("userBadge").textContent = `${user.storeName} (${user.email})`;
     if (user.role === "admin") document.getElementById("navUsers").classList.remove("hidden");
@@ -1099,6 +1091,7 @@
 
     function renderHealthAudit(auditedRows) {
       const container = document.getElementById("healthAlerts");
+      if (!container) return;
       container.innerHTML = "";
 
       if (auditedRows.length === 0) {
