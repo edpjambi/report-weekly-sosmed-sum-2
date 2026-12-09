@@ -578,16 +578,20 @@
     applyPlatformLabels();
 
     function showTab(num) {
-      currentStep = num;
-      [1, 2, 3].forEach(i => {
-        document.getElementById("tab" + i).classList.toggle("hidden", i !== num);
-        document.getElementById("tabBtn" + i).className = i === num
-          ? "px-4 py-2 text-xs font-bold rounded-xl bg-red-600 text-white shadow-sm"
-          : "px-4 py-2 text-xs font-semibold rounded-xl text-slate-600 hover:bg-slate-100";
-      });
-
       const plat = document.getElementById("platform").value;
       const isWA = plat === "WA";
+      if (isWA) num = 1;
+      currentStep = num;
+      [1, 2, 3].forEach(i => {
+        const hideSection = (i !== num) || (isWA && i > 1);
+        document.getElementById("tab" + i).classList.toggle("hidden", hideSection);
+        const btn = document.getElementById("tabBtn" + i);
+        const hideBtn = isWA && i > 1;
+        btn.className = (i === num
+          ? "px-4 py-2 text-xs font-bold rounded-xl bg-red-600 text-white shadow-sm"
+          : "px-4 py-2 text-xs font-semibold rounded-xl text-slate-600 hover:bg-slate-100")
+          + (hideBtn ? " hidden" : "");
+      });
       const btnPrev = document.getElementById("btnPrevStep");
       const btnNext = document.getElementById("btnNextStep");
       const btnSubmit = document.getElementById("btnFinalSubmit");
@@ -1113,6 +1117,7 @@
         await editSpecificReport(qLoc, qWeek, qPlatform);
       } else {
         clearFormInputs();
+        onPlatformChange();
         syncSavedSocialHandle();
         loadSavedHistoryList();
       }
@@ -1165,7 +1170,9 @@
         traffic: {
           peakTraffic: document.getElementById("peakTraffic").value,
         },
-        contentDistribution: {
+        contentDistribution: platform === "WA" ? {
+          feed: 0, story: 0, reels: 0, live: 0, total: 0, topFormatNote: "", recommendation: ""
+        } : {
           feed: Number(document.getElementById("viewsFeed").value || 0),
           story: Number(document.getElementById("viewsStory").value || 0),
           reels: Number(document.getElementById("viewsReels").value || 0),
@@ -1174,7 +1181,9 @@
           topFormatNote: document.getElementById("topFormatNote").value,
           recommendation: document.getElementById("formatRecommendation").value
         },
-        demographics: {
+        demographics: platform === "WA" ? {
+          female: 0, male: 0, indonesia: 0, age18_24: 0, age25_34: 0, age35_44: 0, age45_54: 0
+        } : {
           female: Number(document.getElementById("demoFemale").value || 0),
           male: Number(document.getElementById("demoMale").value || 0),
           indonesia: Number(document.getElementById("demoId").value || 0),
@@ -1183,7 +1192,9 @@
           age35_44: Number(document.getElementById("age35_44").value || 0),
           age45_54: Number(document.getElementById("age45_54").value || 0)
         },
-        activeTime: {
+        activeTime: platform === "WA" ? {
+          activeDays: "", peakHours: "", bestPostTime: ""
+        } : {
           activeDays: document.getElementById("activeDays").value,
           peakHours: document.getElementById("peakHours").value,
           bestPostTime: document.getElementById("bestPostTime").value,
