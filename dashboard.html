@@ -658,65 +658,28 @@
         if (!list.length) {
           return `<span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-slate-100 text-slate-400 text-[11px]">•</span>`;
         }
-        if (!isAllWeeks) {
-          return `<span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 font-bold text-[11px]">✓</span>`;
-        }
-        const wkLabels = [...new Set(list.map(x => x.week).filter(Boolean))].sort();
-        return `<span title="${wkLabels.join(", ")}" class="inline-flex items-center justify-center px-1.5 h-5 rounded-full bg-emerald-100 text-emerald-800 font-extrabold text-[10px]">✓ ${list.length}m</span>`;
+        return `<span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 font-bold text-[11px]">✓</span>`;
       };
 
       storesToShow.forEach(s => {
-        if (!isAllWeeks) {
-          const storeWeekReports = scopedRows.filter(r => r.loc === s.loc && r.week === targetWeek);
-          const ig = storeWeekReports.filter(r => r.platform === "IG");
-          const tt = storeWeekReports.filter(r => r.platform === "TIKTOK");
-          const wa = storeWeekReports.filter(r => r.platform === "WA");
+        const storeReports = isAllWeeks
+          ? scopedRows.filter(r => r.loc === s.loc)
+          : scopedRows.filter(r => r.loc === s.loc && r.week === targetWeek);
 
-          const tr = document.createElement("tr");
-          tr.className = "hover:bg-slate-50";
-          tr.innerHTML = `
-            <td class="p-2 font-extrabold text-slate-700">${s.loc}</td>
-            <td class="p-2 font-semibold text-slate-800">${s.name}</td>
-            <td class="p-2 text-center">${checkIcon(ig)}</td>
-            <td class="p-2 text-center">${checkIcon(tt)}</td>
-            <td class="p-2 text-center">${checkIcon(wa)}</td>
-          `;
-          tbody.appendChild(tr);
-        } else {
-          const storeAllReports = scopedRows.filter(r => r.loc === s.loc);
-          const storeWeeks = [...new Set(storeAllReports.map(r => r.week).filter(Boolean))].sort();
+        const ig = storeReports.filter(r => r.platform === "IG");
+        const tt = storeReports.filter(r => r.platform === "TIKTOK");
+        const wa = storeReports.filter(r => r.platform === "WA");
 
-          if (!storeWeeks.length) {
-            const tr = document.createElement("tr");
-            tr.className = "hover:bg-slate-50";
-            tr.innerHTML = `
-              <td class="p-2 font-extrabold text-slate-700">${s.loc}</td>
-              <td class="p-2 font-semibold text-slate-800">${s.name} <span class="text-[10px] text-slate-400 font-normal">(Semua Minggu)</span></td>
-              <td class="p-2 text-center">${checkIcon([])}</td>
-              <td class="p-2 text-center">${checkIcon([])}</td>
-              <td class="p-2 text-center">${checkIcon([])}</td>
-            `;
-            tbody.appendChild(tr);
-          } else {
-            storeWeeks.forEach(wk => {
-              const wkReports = storeAllReports.filter(r => r.week === wk);
-              const ig = wkReports.filter(r => r.platform === "IG");
-              const tt = wkReports.filter(r => r.platform === "TIKTOK");
-              const wa = wkReports.filter(r => r.platform === "WA");
-
-              const tr = document.createElement("tr");
-              tr.className = "hover:bg-slate-50";
-              tr.innerHTML = `
-                <td class="p-2 font-extrabold text-slate-700">${s.loc}</td>
-                <td class="p-2 font-semibold text-slate-800">${s.name} <span class="ml-1 px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-mono text-[10px]">${wk}</span></td>
-                <td class="p-2 text-center">${checkIcon(ig)}</td>
-                <td class="p-2 text-center">${checkIcon(tt)}</td>
-                <td class="p-2 text-center">${checkIcon(wa)}</td>
-              `;
-              tbody.appendChild(tr);
-            });
-          }
-        }
+        const tr = document.createElement("tr");
+        tr.className = "hover:bg-slate-50";
+        tr.innerHTML = `
+          <td class="p-2 font-extrabold text-slate-700">${s.loc}</td>
+          <td class="p-2 font-semibold text-slate-800">${s.name}</td>
+          <td class="p-2 text-center">${checkIcon(ig)}</td>
+          <td class="p-2 text-center">${checkIcon(tt)}</td>
+          <td class="p-2 text-center">${checkIcon(wa)}</td>
+        `;
+        tbody.appendChild(tr);
       });
     }
 
