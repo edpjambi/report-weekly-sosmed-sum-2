@@ -420,13 +420,15 @@
   <script>
     let user = null;
     try {
-      const rawSess = localStorage.getItem("mds_session") || sessionStorage.getItem("mds_sosmed_user");
+      const rawSess = sessionStorage.getItem("mds_sosmed_user") || localStorage.getItem("mds_session");
       if (rawSess) user = JSON.parse(rawSess);
     } catch (e) {}
 
     if (!user) {
-      user = { role: "admin", loc: "ALL", storeName: "Admin HO Sumatera 2", email: "admin@mds-sumatera2.id" };
+      window.location.replace("index.html");
+      throw new Error("Belum login");
     }
+    verifySession(user);
 
     document.getElementById("userBadge").textContent = `${user.storeName} (${user.email})`;
     if (user.role === "admin") document.getElementById("navUsers").classList.remove("hidden");
@@ -612,7 +614,9 @@
 
     async function loadReports() {
       try {
-        const snap = await db.collection("weekly_reports").get();
+        const snap = (user && user.role !== "admin")
+          ? await db.collection("weekly_reports").where("loc", "==", user.loc).get()
+          : await db.collection("weekly_reports").get();
         allReports = snap.docs.map(d => ({ id: d.id, ...d.data() }));
       } catch (err) {
         console.error("Gagal membaca Firestore:", err);
