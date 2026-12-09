@@ -11,14 +11,17 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
+    html, body {
+      height: 100%;
+      margin: 0;
+    }
     body {
       font-family: 'Plus Jakarta Sans', sans-serif;
       background-color: #dcebf2;
       background-image: url('bg-login.jpg');
-      background-size: cover;
-      background-position: center bottom;
+      background-size: 100% 100%;
+      background-position: center center;
       background-repeat: no-repeat;
-      background-attachment: fixed;
     }
     .login-card {
       background: rgba(255, 255, 255, 0.96);
@@ -31,7 +34,7 @@
 <body class="min-h-screen flex items-center justify-center p-4 text-slate-800">
   <div class="login-card rounded-2xl max-w-sm w-full overflow-hidden border border-white/80">
     <div class="bg-gradient-to-r from-red-700 via-red-600 to-rose-600 px-6 py-4 text-center text-white">
-      <h1 class="text-xl font-extrabold tracking-tight">MATAHARI</h1>
+      <h1 class="text-xl font-extrabold tracking-tight">matahari</h1>
       <p class="text-[10px] font-semibold text-amber-100 tracking-wider uppercase mt-0.5">SUMATERA 2 — SOSMED COMMAND HUB</p>
     </div>
 
