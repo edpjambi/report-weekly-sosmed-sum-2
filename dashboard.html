@@ -50,8 +50,9 @@
       <div class="flex flex-wrap gap-2">
         <a href="input.html" class="px-3.5 py-2 text-xs font-bold bg-gradient-to-r from-red-600 to-rose-600 text-white rounded-xl shadow-sm hover:from-red-700 hover:to-rose-700 transition">+ Input Laporan</a>
         <a href="users.html" id="navUsers" class="hidden px-3.5 py-2 text-xs font-bold bg-slate-800 text-white rounded-xl hover:bg-slate-700">Kelola Akun 11 Toko</a>
+        <button type="button" onclick="openAiKeyModal()" id="btnAiKey" class="px-3 py-2 text-xs font-bold bg-purple-50 text-purple-700 border border-purple-200 rounded-xl hover:bg-purple-100" title="Atur API Key Gemini untuk narasi AI otomatis">🔑 API AI</button>
         <button onclick="printExecutivePDF()" class="px-3.5 py-2 text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 rounded-xl hover:bg-indigo-100">Cetak / PDF</button>
-        <button onclick="exportToExcel()" class="px-3.5 py-2 text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-xl hover:bg-emerald-100">Export Excel</button>
+        <button onclick="exportToExcel()" id="btnExportExcel" class="px-3.5 py-2 text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-xl hover:bg-emerald-100">✨ Export Excel (AI)</button>
         <button onclick="logoutUser()" class="px-3 py-2 text-xs font-semibold text-rose-600 border border-rose-200 rounded-xl hover:bg-rose-50">Keluar</button>
       </div>
     </div>
@@ -451,6 +452,28 @@
       </div>
     </div>
   </main>
+
+    <!-- Modal Pengaturan Gemini API Key -->
+  <div id="aiKeyModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex justify-between items-center border-b border-slate-100 pb-2.5">
+        <h3 class="text-sm font-extrabold text-slate-900">🔑 Pengaturan Gemini API Key (Narasi AI)</h3>
+        <button type="button" onclick="closeAiKeyModal()" class="text-slate-400 hover:text-slate-700 font-bold text-base">✕</button>
+      </div>
+      <p class="text-xs text-slate-600 leading-relaxed">
+        Masukkan <strong>Gemini API Key</strong> agar setiap kalimat catatan kinerja, insight format konten, dan evaluasi di file <strong>Export Excel</strong> otomatis di-generate oleh AI langsung dari angka laporan.
+      </p>
+      <div>
+        <label class="block text-[11px] font-bold text-slate-600 mb-1">Gemini API Key</label>
+        <input type="password" id="geminiApiKeyInput" placeholder="AIzaSy..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs font-mono focus:outline-none focus:border-purple-500">
+        <p class="text-[11px] text-slate-400 mt-1">Tersimpan aman di browser ini (localStorage) atau otomatis memakai <code>GEMINI_API_KEY</code> dari <code>config.js</code> jika tersedia.</p>
+      </div>
+      <div class="flex justify-end gap-2 pt-1">
+        <button type="button" onclick="closeAiKeyModal()" class="px-3.5 py-2 text-xs font-semibold text-slate-600 bg-slate-100 rounded-xl hover:bg-slate-200">Batal</button>
+        <button type="button" onclick="saveAiKey()" class="px-4 py-2 text-xs font-bold text-white bg-purple-600 rounded-xl hover:bg-purple-700">Simpan API Key</button>
+      </div>
+    </div>
+  </div>
 
   <script src="config.js"></script>
   <script>
@@ -1611,446 +1634,637 @@
       window.print();
     }
 
-    function exportToExcel() {
-      if (!currentData.length) return alert("Tidak ada data untuk diunduh.");
+    function getGeminiApiKey() {
+      if (typeof GEMINI_API_KEY !== "undefined" && GEMINI_API_KEY && String(GEMINI_API_KEY).trim() !== "") {
+        return String(GEMINI_API_KEY).trim();
+      }
+      return (localStorage.getItem("mds_gemini_api_key") || "").trim();
+    }
 
-      // Helper styling (SheetJS + xlsx-js-style)
-      const borderThin = {
-        top: { style: "thin", color: { rgb: "D1D5DB" } },
-        bottom: { style: "thin", color: { rgb: "D1D5DB" } },
-        left: { style: "thin", color: { rgb: "D1D5DB" } },
-        right: { style: "thin", color: { rgb: "D1D5DB" } }
-      };
-      const borderCard = {
-        top: { style: "medium", color: { rgb: "9D3B5E" } },
-        bottom: { style: "medium", color: { rgb: "9D3B5E" } },
-        left: { style: "medium", color: { rgb: "9D3B5E" } },
-        right: { style: "medium", color: { rgb: "9D3B5E" } }
-      };
+    function updateAiKeyBadge() {
+      const btn = document.getElementById("btnAiKey");
+      if (!btn) return;
+      const hasKey = Boolean(getGeminiApiKey());
+      btn.textContent = hasKey ? "🔑 API AI Aktif" : "🔑 Set API AI";
+      btn.className = hasKey
+        ? "px-3 py-2 text-xs font-bold bg-purple-100 text-purple-800 border border-purple-300 rounded-xl hover:bg-purple-200"
+        : "px-3 py-2 text-xs font-bold bg-amber-50 text-amber-800 border border-amber-300 rounded-xl hover:bg-amber-100";
+    }
 
-      const stTitle = {
-        font: { name: "Calibri", sz: 16, bold: true, color: { rgb: "6B1D3A" } },
-        alignment: { horizontal: "left", vertical: "center" }
-      };
-      const stSubTitle = {
-        font: { name: "Calibri", sz: 10, color: { rgb: "4B5563" } },
-        alignment: { horizontal: "left", vertical: "center" }
-      };
-      const stSecHeader = {
-        font: { name: "Calibri", sz: 10, bold: true, color: { rgb: "FFFFFF" } },
-        fill: { fgColor: { rgb: "9D3B5E" } },
-        alignment: { horizontal: "left", vertical: "center" },
-        border: borderThin
-      };
-      const stTblHeader = {
-        font: { name: "Calibri", sz: 9.5, bold: true, color: { rgb: "6B1D3A" } },
-        fill: { fgColor: { rgb: "F3E1E8" } },
-        alignment: { horizontal: "left", vertical: "center", wrapText: true },
-        border: borderThin
-      };
-      const stTblHeaderRight = {
-        ...stTblHeader,
-        alignment: { horizontal: "right", vertical: "center", wrapText: true }
-      };
-      const stKpiTitle = {
-        font: { name: "Calibri", sz: 9, bold: true, color: { rgb: "6B1D3A" } },
-        fill: { fgColor: { rgb: "FAF2F5" } },
-        alignment: { horizontal: "center", vertical: "center" },
-        border: borderCard
-      };
-      const stKpiValMaroon = {
-        font: { name: "Calibri", sz: 16, bold: true, color: { rgb: "9D3B5E" } },
-        fill: { fgColor: { rgb: "FAF2F5" } },
-        alignment: { horizontal: "center", vertical: "center" },
-        border: borderCard
-      };
-      const stKpiValGreen = {
-        font: { name: "Calibri", sz: 16, bold: true, color: { rgb: "15803D" } },
-        fill: { fgColor: { rgb: "FAF2F5" } },
-        alignment: { horizontal: "center", vertical: "center" },
-        border: borderCard
-      };
-      const stKpiSub = (isNeg) => ({
-        font: { name: "Calibri", sz: 9, bold: true, color: { rgb: isNeg ? "DC2626" : "15803D" } },
-        fill: { fgColor: { rgb: "FAF2F5" } },
-        alignment: { horizontal: "center", vertical: "center" },
-        border: borderCard
-      });
-      const stCell = (bold = false, align = "left", bg = "FFFFFF", color = "1F2937") => ({
-        font: { name: "Calibri", sz: 9.5, bold, color: { rgb: color } },
-        fill: { fgColor: { rgb: bg } },
-        alignment: { horizontal: align, vertical: "center", wrapText: true },
-        border: borderThin
-      });
-      const stEvalTitle = {
-        font: { name: "Calibri", sz: 9.5, bold: true, color: { rgb: "6B1D3A" } },
-        fill: { fgColor: { rgb: "F9EBEF" } },
-        alignment: { horizontal: "left", vertical: "center", wrapText: true },
-        border: borderThin
-      };
-      const stEvalBody = {
-        font: { name: "Calibri", sz: 9.5, color: { rgb: "1F2937" } },
-        fill: { fgColor: { rgb: "FFFFFF" } },
-        alignment: { horizontal: "left", vertical: "center", wrapText: true },
-        border: borderThin
-      };
+    function openAiKeyModal() {
+      document.getElementById("geminiApiKeyInput").value = localStorage.getItem("mds_gemini_api_key") || "";
+      document.getElementById("aiKeyModal").classList.remove("hidden");
+    }
 
-      const fmtInt = (v) => Number(v || 0).toLocaleString("id-ID");
-      const fmtSignInt = (v) => {
-        const n = Number(v || 0);
-        return (n >= 0 ? "+" : "") + n.toLocaleString("id-ID");
-      };
-      const fmtPctSign = (v) => {
-        const n = Number(v || 0);
-        return (n >= 0 ? "+" : "") + n.toFixed(1).replace(".", ",") + "%";
-      };
-      const fmtPct = (v) => Number(v || 0).toFixed(1).replace(".", ",") + "%";
+    function closeAiKeyModal() {
+      document.getElementById("aiKeyModal").classList.add("hidden");
+    }
 
-      function buildExecutiveReportSheet(rowsSubset, titleScope, handleText, platText, periodText) {
-        const ws = {};
-        const merges = [];
-        const rowHeights = {};
+    function saveAiKey() {
+      const val = document.getElementById("geminiApiKeyInput").value.trim();
+      if (val) localStorage.setItem("mds_gemini_api_key", val);
+      else localStorage.removeItem("mds_gemini_api_key");
+      updateAiKeyBadge();
+      closeAiKeyModal();
+    }
 
-        const setCell = (r, c, val, style) => {
-          const ref = XLSX.utils.encode_cell({ r, c });
-          ws[ref] = { v: val, t: typeof val === "number" ? "n" : "s", s: style };
-        };
-        const setMergedBox = (r1, c1, r2, c2, val, style) => {
-          merges.push({ s: { r: r1, c: c1 }, e: { r: r2, c: c2 } });
-          for (let r = r1; r <= r2; r++) {
-            for (let c = c1; c <= c2; c++) {
-              setCell(r, c, r === r1 && c === c1 ? val : "", style);
-            }
-          }
-        };
+    updateAiKeyBadge();
 
-        // Aggregate metrics from rowsSubset
-        const sumK = (key) => rowsSubset.reduce((a, b) => a + Number(b.kpi?.[key] || 0), 0);
-        const avgK = (key) => rowsSubset.length ? rowsSubset.reduce((a, b) => a + Number(b.kpi?.[key] || 0), 0) / rowsSubset.length : 0;
+    function buildDynamicRuleFallback(metrics) {
+      const {
+        views, viewsWoW, reach, reachWoW, followers, followersWoW,
+        netGrowth, gained, lost, fViews, nfViews, fPctNum, nfPctNum,
+        engagement, erAvg, slaAvg, profileVisits, linkClicks, saves, shares,
+        feedV, storyV, reelsV, liveV, totDistV, activeDays, peakHours, bestPostTime
+      } = metrics;
 
-        const views = sumK("views");
-        const viewsWoW = avgK("viewsWoW");
-        const reach = sumK("reach");
-        const reachWoW = avgK("reachWoW");
-        const followers = sumK("followers");
-        const followersWoW = avgK("followersWoW");
-        const netGrowth = sumK("netGrowth");
-        const gained = sumK("gainedFollowers");
-        const lost = sumK("lostFollowers");
-        const fViews = sumK("followerViews");
-        const nfViews = sumK("nonFollowerViews");
-        const totSplit = (fViews + nfViews) || 1;
-        const fPct = ((fViews / totSplit) * 100).toFixed(1).replace(".", ",");
-        const nfPct = ((nfViews / totSplit) * 100).toFixed(1).replace(".", ",");
+      const fmtI = (n) => Number(n || 0).toLocaleString("id-ID");
+      const fmtP = (n) => Number(n || 0).toFixed(1).replace(".", ",") + "%";
 
-        const feedV = rowsSubset.reduce((a, b) => a + Number(b.contentDistribution?.feed || 0), 0);
-        const storyV = rowsSubset.reduce((a, b) => a + Number(b.contentDistribution?.story || 0), 0);
-        const reelsV = rowsSubset.reduce((a, b) => a + Number(b.contentDistribution?.reels || 0), 0);
-        const liveV = rowsSubset.reduce((a, b) => a + Number(b.contentDistribution?.live || 0), 0);
-        const totDistV = feedV + storyV + reelsV + liveV;
-        const pctDist = (v) => totDistV > 0 ? ((v / totDistV) * 100).toFixed(1).replace(".", ",") + "%" : "0,0%";
+      const formats = [
+        { name: "Feeds / Carousel", v: feedV },
+        { name: "Stories", v: storyV },
+        { name: "Reels / Video Pendek", v: reelsV },
+        { name: "Live", v: liveV }
+      ].sort((a, b) => b.v - a.v);
 
-        const nonZeroAvgDemo = (key) => {
-          const vals = rowsSubset.map(r => Number(r.demographics?.[key] || 0)).filter(n => n > 0);
-          return vals.length ? Number((vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(1)) : 0;
-        };
-        const dFemale = nonZeroAvgDemo("female");
-        const dMale = nonZeroAvgDemo("male");
-        const d25 = nonZeroAvgDemo("age25_34");
-        const d35 = nonZeroAvgDemo("age35_44");
-        const d18 = nonZeroAvgDemo("age18_24");
-        const d45 = nonZeroAvgDemo("age45_54");
-        const dOther = Math.max(0, Number((100 - (d25 + d35 + d18 + d45)).toFixed(1)));
-        const dIndo = nonZeroAvgDemo("indonesia") || (dFemale > 0 ? 99.6 : 0);
-        const dIntl = dIndo > 0 ? Math.max(0, Number((100 - dIndo).toFixed(1))) : 0;
+      const topFmt = formats[0];
+      const topFmtPct = totDistV > 0 ? ((topFmt.v / totDistV) * 100).toFixed(1).replace(".", ",") + "%" : "0,0%";
 
-        const pickStr = (getter) => [...new Set(rowsSubset.map(getter).filter(s => s && String(s).trim()))].join(" • ") || "-";
-        const peakTraffic = pickStr(r => r.traffic?.peakTraffic);
-        const activeDays = pickStr(r => r.activeTime?.activeDays);
-        const peakHours = pickStr(r => r.activeTime?.peakHours);
-        const bestPostTime = pickStr(r => r.activeTime?.bestPostTime);
-        const topFormatNote = pickStr(r => r.contentDistribution?.topFormatNote);
-        const formatRec = pickStr(r => r.contentDistribution?.recommendation);
-
-        const winsText = pickStr(r => r.summary?.keyWins);
-        const chalText = pickStr(r => r.summary?.challenges);
-        const planText = pickStr(r => r.summary?.actionPlan);
-
-        // ROW 0-1: Main Title & Subtitle
-        setMergedBox(0, 0, 0, 8, `LAPORAN KINERJA MEDIA SOSIAL MINGGUAN — ${titleScope}`, stTitle);
-        rowHeights[0] = 26;
-        setMergedBox(1, 0, 1, 8, `Akun: ${handleText}  |  Platform: ${platText}  |  Periode: ${periodText}`, stSubTitle);
-        rowHeights[1] = 18;
-
-        // ROW 3-5: 4 KPI HERO CARDS (Columns 0-1, 2-3, 4-6, 7-8)
-        rowHeights[2] = 8;
-        rowHeights[3] = 18;
-        rowHeights[4] = 28;
-        rowHeights[5] = 18;
-
-        setMergedBox(3, 0, 3, 1, "TOTAL TAYANGAN (VIEWS)", stKpiTitle);
-        setMergedBox(4, 0, 4, 1, fmtInt(views), stKpiValMaroon);
-        setMergedBox(5, 0, 5, 1, `${fmtPctSign(viewsWoW)} vs Minggu Lalu`, stKpiSub(viewsWoW < 0));
-
-        setMergedBox(3, 2, 3, 3, "PEMIRSA TERJANGKAU", stKpiTitle);
-        setMergedBox(4, 2, 4, 3, fmtInt(reach), stKpiValMaroon);
-        setMergedBox(5, 2, 5, 3, `${fmtPctSign(reachWoW)} vs Minggu Lalu`, stKpiSub(reachWoW < 0));
-
-        setMergedBox(3, 4, 3, 6, "TOTAL PENGIKUT", stKpiTitle);
-        setMergedBox(4, 4, 4, 6, fmtInt(followers), stKpiValMaroon);
-        setMergedBox(5, 4, 5, 6, `${fmtPctSign(followersWoW)} vs Minggu Lalu`, stKpiSub(followersWoW < 0));
-
-        setMergedBox(3, 7, 3, 8, "PERTUMBUHAN BERSIH", stKpiTitle);
-        setMergedBox(4, 7, 4, 8, fmtSignInt(netGrowth), netGrowth >= 0 ? stKpiValGreen : stKpiValMaroon);
-        setMergedBox(5, 7, 5, 8, `+${fmtInt(gained)} Baru / -${fmtInt(lost)} Batal`, stKpiSub(netGrowth < 0));
-
-        rowHeights[6] = 10;
-
-        // SECTION 1: RINGKASAN KINERJA (Cols 0..4) & TRAFIK HARIAN (Cols 5..8)
-        rowHeights[7] = 22;
-        setMergedBox(7, 0, 7, 4, "RINGKASAN KINERJA (PERFORMANCE OVERVIEW)", stSecHeader);
-        setMergedBox(7, 5, 7, 8, "TRAFIK HARIAN & DINAMIKA AUDIENS", stSecHeader);
-
-        rowHeights[8] = 20;
-        setCell(8, 0, "Metrik Kinerja", stTblHeader);
-        setCell(8, 1, "Nilai", stTblHeaderRight);
-        setCell(8, 2, "WoW (%)", stTblHeaderRight);
-        setMergedBox(8, 3, 8, 4, "Catatan Kinerja", stTblHeader);
-        setMergedBox(8, 5, 8, 6, "Parameter Trafik", stTblHeader);
-        setMergedBox(8, 7, 8, 8, "Nilai / Status", stTblHeader);
-
-        const sec1Left = [
-          ["Tayangan dari Pengikut", fmtInt(fViews), `${fPct}%`, `${fPct}% dari total tayangan`, false],
-          ["Tayangan dari Non-Pengikut", fmtInt(nfViews), `${nfPct}%`, nfViews < fViews ? "Perlu dorongan Reels / Explore" : "Jangkauan non-pengikut kuat", false],
-          ["Total Tayangan (Views)", fmtInt(views), fmtPctSign(viewsWoW), "Akumulasi tayangan mingguan", true],
-          ["Pemirsa Terjangkau (Reach)", fmtInt(reach), fmtPctSign(reachWoW), reachWoW >= 0 ? "Lonjakan jangkauan signifikan" : "Jangkauan perlu ditingkatkan", false],
-          ["Total Pengikut (Followers)", fmtInt(followers), fmtPctSign(followersWoW), "Basis komunitas pengikut aktif", false],
-          ["Pertumbuhan Pengikut Bersih", fmtSignInt(netGrowth), fmtPctSign(followersWoW), `Net (${fmtSignInt(gained)} baru, -${fmtInt(lost)} batal)`, true]
-        ];
-        const sec1Right = [
-          ["Puncak Trafik Harian", peakTraffic],
-          ["Total Interaksi & ER", `${fmtInt(sumK("engagement"))} interaksi (ER ${avgK("er").toFixed(2).replace(".", ",")}%)`],
-          ["Pengikut Baru (Gained)", `+${fmtInt(gained)} pengikut baru`],
-          ["Batal Mengikuti (Lost)", `-${fmtInt(lost)} berhenti mengikuti`],
-          ["Pertumbuhan Bersih (Net)", `${fmtSignInt(netGrowth)} pengikut bertambah`],
-          ["Rasio Follower vs Non-Follower", `${fPct}% vs ${nfPct}%`]
-        ];
-
-        for (let i = 0; i < 6; i++) {
-          const r = 9 + i;
-          rowHeights[r] = 19;
-          const [mName, mVal, mWow, mNote, isB] = sec1Left[i];
-          const bg = isB ? "FAF2F5" : "FFFFFF";
-          setCell(r, 0, mName, stCell(isB, "left", bg));
-          setCell(r, 1, mVal, stCell(isB, "right", bg));
-          setCell(r, 2, mWow, stCell(isB, "right", bg, String(mWow).startsWith("-") ? "DC2626" : "15803D"));
-          setMergedBox(r, 3, r, 4, mNote, stCell(isB, "left", bg));
-
-          const [pName, pVal] = sec1Right[i];
-          setMergedBox(r, 5, r, 6, pName, stCell(false, "left", "FFFFFF"));
-          setMergedBox(r, 7, r, 8, pVal, stCell(i === 4 || i === 5, "left", "FFFFFF"));
-        }
-
-        rowHeights[15] = 10;
-
-        // SECTION 2: DISTRIBUSI TAYANGAN BERDASARKAN JENIS KONTEN (Cols 0..4) & INSIGHT FORMAT KONTEN (Cols 5..8)
-        rowHeights[16] = 22;
-        setMergedBox(16, 0, 16, 4, "DISTRIBUSI TAYANGAN BERDASARKAN JENIS KONTEN", stSecHeader);
-        setMergedBox(16, 5, 16, 8, "INSIGHT FORMAT KONTEN", stSecHeader);
-
-        rowHeights[17] = 20;
-        setCell(17, 0, "Jenis Konten", stTblHeader);
-        setCell(17, 1, "Tayangan", stTblHeaderRight);
-        setCell(17, 2, "Proporsi (%)", stTblHeaderRight);
-        setMergedBox(17, 3, 17, 4, "Karakter Audiens", stTblHeader);
-        setMergedBox(17, 5, 17, 6, "Format Unggulan", stTblHeader);
-        setMergedBox(17, 7, 17, 8, "Catatan Strategis", stTblHeader);
-
-        const sec2Left = [
-          ["Postingan (Feeds / Carousel)", fmtInt(feedV), pctDist(feedV), "Dominan dari pengikut setia", false],
-          ["Cerita (Stories)", fmtInt(storyV), pctDist(storyV), "Mayoritas dari pengikut aktif harian", false],
-          ["Reels / Short Video", fmtInt(reelsV), pctDist(reelsV), "Merata pengikut & non-pengikut", false],
-          ["Video Siaran Langsung (Live)", fmtInt(liveV), pctDist(liveV), liveV > 0 ? "Interaksi real-time audiens" : "Tidak ada aktivitas siaran langsung", false],
-          ["Total Tayangan Konten", fmtInt(totDistV), totDistV > 0 ? "100,0%" : "0,0%", "100,0% Akumulasi tayangan", true]
-        ];
-        const sec2Right = [
-          ["Format Unggulan", topFormatNote !== "-" ? topFormatNote : `Feeds (${pctDist(feedV)}) & Stories (${pctDist(storyV)})`],
-          ["Reels / Video Pendek", `${fmtInt(reelsV)} tayangan (${pctDist(reelsV)})`],
-          ["Siaran Langsung / Live", `${fmtInt(liveV)} tayangan (${pctDist(liveV)})`],
-          ["Rekomendasi Format", formatRec !== "-" ? formatRec : "Perbanyak Reels promo tenant & carousel event"],
-          ["Fokus Minggu Depan", planText]
-        ];
-
-        for (let i = 0; i < 5; i++) {
-          const r = 18 + i;
-          rowHeights[r] = 19;
-          const [jName, jVal, jPct, jChar, isB] = sec2Left[i];
-          const bg = isB ? "FAF2F5" : "FFFFFF";
-          setCell(r, 0, jName, stCell(isB, "left", bg));
-          setCell(r, 1, jVal, stCell(isB, "right", bg));
-          setCell(r, 2, jPct, stCell(isB, "right", bg));
-          setMergedBox(r, 3, r, 4, jChar, stCell(isB, "left", bg));
-
-          const [fName, fVal] = sec2Right[i];
-          setMergedBox(r, 5, r, 6, fName, stCell(isB, "left", bg));
-          setMergedBox(r, 7, r, 8, fVal, stCell(isB, "left", bg));
-        }
-
-        rowHeights[23] = 10;
-
-        // SECTION 3: DEMOGRAFI AUDIENS (Cols 0..4) & WAKTU PALING AKTIF PENGIKUT (Cols 5..8)
-        rowHeights[24] = 22;
-        setMergedBox(24, 0, 24, 4, `DEMOGRAFI AUDIENS (${handleText})`, stSecHeader);
-        setMergedBox(24, 5, 24, 8, "WAKTU PALING AKTIF PENGIKUT", stSecHeader);
-
-        rowHeights[25] = 20;
-        setCell(25, 0, "Kategori Demografi", stTblHeader);
-        setCell(25, 1, "Segmen Audiens", stTblHeader);
-        setCell(25, 2, "Persentase", stTblHeaderRight);
-        setMergedBox(25, 3, 25, 4, "Status / Keterangan", stTblHeader);
-        setMergedBox(25, 5, 25, 6, "Parameter Waktu", stTblHeader);
-        setMergedBox(25, 7, 25, 8, "Jadwal Puncak & Keterangan", stTblHeader);
-
-        const demoRows = [
-          ["Jenis Kelamin", "Wanita", dFemale ? fmtPct(dFemale) : "-", "Mayoritas penikmat konten"],
-          ["Jenis Kelamin", "Laki-laki", dMale ? fmtPct(dMale) : "-", "Segmen pendukung belanja/keluarga"],
-          ["Rentang Usia", "25–34 tahun", d25 ? fmtPct(d25) : "-", "Kelompok usia utama (Young Adults)"],
-          ["Rentang Usia", "35–44 tahun", d35 ? fmtPct(d35) : "-", "Segmen keluarga & pengambil keputusan"],
-          ["Rentang Usia", "18–24 tahun", d18 ? fmtPct(d18) : "-", "Mahasiswa & first jobber"],
-          ["Rentang Usia", "45–54 tahun", d45 ? fmtPct(d45) : "-", "Segmen dewasa mapan"],
-          ["Rentang Usia", "Usia Lainnya", (d25 || d35 || d18 || d45) ? fmtPct(dOther) : "-", "Kelompok usia pelengkap"],
-          ["Lokasi Teratas", "Indonesia", dIndo ? fmtPct(dIndo) : "-", "Fokus pasar lokal area toko"],
-          ["Lokasi Teratas", "Internasional", dIndo ? fmtPct(dIntl) : "-", "Audiens luar negeri"]
-        ];
-        const activeRows = [
-          ["Hari Paling Aktif", activeDays],
-          ["Jam Puncak (Peak Hours)", peakHours],
-          ["Rekomendasi Waktu Tayang", bestPostTime],
-          ["Kelompok Usia Produktif", (d25 || d35) ? `${(d25 + d35).toFixed(1).replace(".", ",")}% audiens berusia 25–44 tahun` : "-"],
-          ["Dominasi Gender", dFemale ? `Wanita ${fmtPct(dFemale)} vs Pria ${fmtPct(dMale)}` : "-"],
-          ["Distribusi Geografis", dIndo ? `${fmtPct(dIndo)} audiens berlokasi di Indonesia` : "-"],
-          ["Kunjungan Profil & Klik CTA", `${fmtInt(sumK("profileVisits"))} kunjungan profil • ${fmtInt(sumK("linkClicks"))} klik tautan`],
-          ["Simpanan & Bagikan", `${fmtInt(sumK("saves"))} saves • ${fmtInt(sumK("shares"))} shares`],
-          ["Status Pemirsa Terjangkau", `${fmtInt(reach)} pemirsa (${fmtPctSign(reachWoW)} WoW)`]
-        ];
-
-        for (let i = 0; i < 9; i++) {
-          const r = 26 + i;
-          rowHeights[r] = 19;
-          const [cat, seg, pct, stat] = demoRows[i];
-          setCell(r, 0, cat, stCell(false, "left"));
-          setCell(r, 1, seg, stCell(false, "left"));
-          setCell(r, 2, pct, stCell(true, "right"));
-          setMergedBox(r, 3, r, 4, stat, stCell(false, "left"));
-
-          const [wParam, wVal] = activeRows[i];
-          setMergedBox(r, 5, r, 6, wParam, stCell(false, "left"));
-          setMergedBox(r, 7, r, 8, wVal, stCell(i < 3, "left"));
-        }
-
-        rowHeights[35] = 10;
-
-        // SECTION 4: EVALUASI KINERJA & REKOMENDASI STRATEGIS MINGGU DEPAN (Full width Cols 0..8)
-        rowHeights[36] = 22;
-        setMergedBox(36, 0, 36, 8, "EVALUASI KINERJA & REKOMENDASI STRATEGIS MINGGU DEPAN", stSecHeader);
-
-        const evalBlocks = [
-          ["1. PENCAPAIAN UTAMA (KEY WINS)", winsText],
-          ["2. TANTANGAN & EVALUASI", chalText],
-          ["3. FOKUS & REKOMENDASI MINGGU DEPAN", planText]
-        ];
-        let curR = 37;
-        evalBlocks.forEach(([bTitle, bBody]) => {
-          rowHeights[curR] = 19;
-          setMergedBox(curR, 0, curR, 8, bTitle, stEvalTitle);
-          curR++;
-          const lineCount = Math.max(2, String(bBody || "").split("\n").length);
-          rowHeights[curR] = Math.min(90, lineCount * 16 + 10);
-          setMergedBox(curR, 0, curR, 8, bBody, stEvalBody);
-          curR++;
-        });
-
-        // Footer note
-        rowHeights[curR] = 18;
-        setMergedBox(curR, 0, curR, 8, `Laporan Mingguan Kinerja Media Sosial • ${titleScope} (${handleText}) • Periode: ${periodText} • Sosmed Command Hub MDS Sumatera 2`, {
-          font: { name: "Calibri", sz: 8.5, italic: true, color: { rgb: "6B7280" } },
-          fill: { fgColor: { rgb: "F3F4F6" } },
-          alignment: { horizontal: "center", vertical: "center" }
-        });
-
-        ws["!ref"] = XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: curR, c: 8 } });
-        ws["!merges"] = merges;
-        ws["!cols"] = [
-          { wch: 27 }, // A
-          { wch: 18 }, // B
-          { wch: 13 }, // C
-          { wch: 24 }, // D
-          { wch: 14 }, // E
-          { wch: 15 }, // F
-          { wch: 16 }, // G
-          { wch: 22 }, // H
-          { wch: 24 }  // I
-        ];
-        ws["!rows"] = Object.keys(rowHeights).map(idx => {
-          const arr = [];
-          return arr;
-        });
-        const maxRowIdx = curR;
-        const rowsMeta = [];
-        for (let r = 0; r <= maxRowIdx; r++) {
-          rowsMeta.push({ hpt: rowHeights[r] || 18 });
-        }
-        ws["!rows"] = rowsMeta;
-        ws["!views"] = [{ showGridLines: true }];
-
-        return ws;
+      const wins = [];
+      if (netGrowth > 0) wins.push(`• Pertumbuhan pengikut positif: bertambah bersih +${fmtI(netGrowth)} (${fmtI(gained)} baru vs ${fmtI(lost)} keluar) menjadi ${fmtI(followers)}.`);
+      else wins.push(`• Basis komunitas terjaga di ${fmtI(followers)} pengikut dengan ${fmtI(gained)} pengikut baru.`);
+      if (reachWoW >= 0) wins.push(`• Jangkauan (Reach) naik +${fmtP(reachWoW)} menjadi ${fmtI(reach)} pemirsa.`);
+      else wins.push(`• Pemirsa terjangkau (Reach) mencapai ${fmtI(reach)} akun unik.`);
+      wins.push(`• Tercatat ${fmtI(engagement)} total interaksi (${fmtI(saves)} saves, ${fmtI(shares)} shares) dengan rata-rata ER ${erAvg.toFixed(2).replace(".", ",")}%.`);
+      if (profileVisits > 0 || linkClicks > 0) {
+        wins.push(`• Trafik konversi profil aktif: ${fmtI(profileVisits)} kunjungan profil dan ${fmtI(linkClicks)} klik tautan/CTA.`);
       }
 
-      const wb = XLSX.utils.book_new();
+      const challenges = [];
+      if (viewsWoW < 0) challenges.push(`• Total tayangan (Views) turun ${fmtP(viewsWoW)} menjadi ${fmtI(views)} tayangan dibanding minggu lalu.`);
+      else challenges.push(`• Perlu menjaga konsistensi tayangan (${fmtI(views)} views, ${viewsWoW >= 0 ? "+" : ""}${fmtP(viewsWoW)} WoW) agar tetap stabil.`);
+      if (nfPctNum < 40) challenges.push(`• Porsi tayangan non-pengikut masih ${fmtP(nfPctNum)} (${fmtI(nfViews)} views), sehingga perlu dorongan konten penemuan (Explore/FYP).`);
+      if (slaAvg > 30) challenges.push(`• Rata-rata waktu respons (SLA) berada di ${Math.round(slaAvg)} menit, perlu dipercepat di bawah 30 menit.`);
+      if (!challenges.length) challenges.push(`• Seluruh indikator utama tumbuh positif; tantangan berikutnya adalah meningkatkan rasio konversi klik dan simpanan.`);
 
-      // Sheet 1: Laporan Utama sesuai Filter Aktif (Tampilan Visual Persis Template)
-      const selStoreCode = filterStore.value;
-      const storeObj = STORES_SUMATERA_2.find(s => s.loc === selStoreCode);
-      const scopeTitle = selStoreCode === "ALL"
-        ? "REGIONAL SUMATERA 2 (SEMUA TOKO)"
-        : `${selStoreCode} — ${storeObj ? storeObj.name : ""}`;
-      const handlesUniq = [...new Set(currentData.map(r => r.accountHandle).filter(Boolean))].join(", ") || "-";
-      const platsUniq = [...new Set(currentData.map(r => r.platform).filter(Boolean))].join(" + ") || "Semua Kanal";
-      const periodsUniq = [...new Set(currentData.map(r => r.periodLabel || r.week).filter(Boolean))].join(" | ") || "-";
+      const recs = [];
+      if (reelsV === 0 || (totDistV > 0 && (reelsV / totDistV) < 0.25)) {
+        recs.push(`• Perkuat hook 3 detik awal pada Reels/video pendek (saat ini ${fmtI(reelsV)} tayangan) dan gunakan tagar lokal area toko.`);
+      }
+      if (liveV === 0) {
+        recs.push(`• Jadwalkan sesi Live promo akhir pekan (saat ini 0 tayangan) untuk mendorong interaksi langsung.`);
+      }
+      const jadwalHint = (activeDays !== "-" || peakHours !== "-")
+        ? ` pada hari aktif (${activeDays}) jam puncak (${peakHours})`
+        : "";
+      recs.push(`• Optimalkan jadwal publikasi katalog promo${jadwalHint} untuk memaksimalkan jangkauan non-pengikut.`);
 
-      const mainSheet = buildExecutiveReportSheet(currentData, scopeTitle, handlesUniq, platsUniq, periodsUniq);
-      XLSX.utils.book_append_sheet(wb, mainSheet, "Laporan Mingguan");
+      return {
+        cat_f_views: `${fmtP(fPctNum)} dari total tayangan`,
+        cat_nf_views: nfPctNum < 40 ? "Perlu dorongan Reels / Explore" : "Jangkauan non-pengikut kuat",
+        cat_views: viewsWoW >= 0 ? "Pertumbuhan tayangan positif" : "Koreksi tayangan dibanding minggu lalu",
+        cat_reach: reachWoW >= 0 ? "Lonjakan jangkauan signifikan" : "Jangkauan perlu didorong ulang",
+        cat_followers: "Basis komunitas pengikut aktif",
+        cat_net: `Net (+${fmtI(gained)} baru, -${fmtI(lost)} batal)`,
+        char_feed: feedV > 0 ? "Dominan dari pengikut setia" : "Belum ada unggahan feed",
+        char_story: storyV > 0 ? "Mayoritas dari pengikut aktif harian" : "Belum ada unggahan stories",
+        char_reels: reelsV > 0 ? "Menjangkau pengikut & non-pengikut" : "Belum ada konten video pendek",
+        char_live: liveV > 0 ? "Interaksi real-time audiens" : "Tidak ada aktivitas siaran langsung",
+        insight_top_format: totDistV > 0 ? `${topFmt.name} dominan (${topFmtPct})` : "Belum ada distribusi konten",
+        insight_rec_format: liveV === 0
+          ? `Perbanyak Reels & dorong Live (saat ini 0,0%) agar jangkauan lebih merata.`
+          : `Pertahankan komposisi ${topFmt.name} dan perkuat CTA pada setiap unggahan.`,
+        insight_focus: recs[0].replace(/^•\s*/, ""),
+        eval_wins: wins.join("\n"),
+        eval_challenges: challenges.join("\n"),
+        eval_recommendations: recs.join("\n")
+      };
+    }
 
-      // Jika ada beberapa kanal (IG / TIKTOK / WA), buat juga sheet terpisah per kanal dengan tampilan visual yang sama
-      ["IG", "TIKTOK", "WA"].forEach(platCode => {
-        const sub = currentData.filter(r => r.platform === platCode);
-        if (sub.length > 0 && platsUniq.includes("+")) {
-          const subHandles = [...new Set(sub.map(r => r.accountHandle).filter(Boolean))].join(", ") || "-";
-          const subPeriods = [...new Set(sub.map(r => r.periodLabel || r.week).filter(Boolean))].join(" | ") || "-";
-          const wsPlat = buildExecutiveReportSheet(sub, scopeTitle, subHandles, platCode, subPeriods);
-          XLSX.utils.book_append_sheet(wb, wsPlat, `Laporan_${platCode}`);
+    async function generateAiReportNarratives(metrics, scopeTitle, handleText, platText, periodText) {
+      const apiKey = getGeminiApiKey();
+      if (!apiKey) return buildDynamicRuleFallback(metrics);
+
+      const prompt = `Kamu adalah Senior Social Media Analyst untuk PT Matahari Department Store Tbk (${scopeTitle}, Akun: ${handleText}, Platform: ${platText}, Periode: ${periodText}).
+Buat seluruh narasi laporan mingguan dalam Bahasa Indonesia yang profesional, ringkas, tajam, dan 100% berbasis angka data berikut (dilarang mengarang angka di luar data):
+
+DATA KINERJA:
+${JSON.stringify(metrics, null, 2)}
+
+Balas HANYA JSON valid (tanpa markdown) dengan key persis seperti berikut:
+{
+  "cat_f_views": "catatan singkat maks 6 kata soal tayangan pengikut",
+  "cat_nf_views": "catatan singkat maks 6 kata soal tayangan non-pengikut",
+  "cat_views": "catatan singkat maks 6 kata soal total views & WoW",
+  "cat_reach": "catatan singkat maks 6 kata soal reach & WoW",
+  "cat_followers": "catatan singkat maks 6 kata soal total pengikut",
+  "cat_net": "catatan singkat net growth (+baru, -batal)",
+  "char_feed": "karakter audiens konten Feed/Carousel maks 6 kata",
+  "char_story": "karakter audiens konten Stories maks 6 kata",
+  "char_reels": "karakter audiens konten Reels/Video maks 6 kata",
+  "char_live": "karakter audiens konten Live maks 6 kata",
+  "insight_top_format": "sebutkan format unggulan & angkanya, maks 8 kata",
+  "insight_rec_format": "1 kalimat rekomendasi format konten berdasarkan proporsi tayangan",
+  "insight_focus": "1 kalimat fokus utama minggu depan berdasarkan jam puncak & metrik terlemah",
+  "eval_wins": "3 sampai 4 poin pencapaian utama diawali '• ' dipisah newline (\n) dengan angka spesifik",
+  "eval_challenges": "2 sampai 3 poin tantangan & evaluasi diawali '• ' dipisah newline (\n) dengan angka spesifik",
+  "eval_recommendations": "2 sampai 3 poin rekomendasi strategis minggu depan diawali '• ' dipisah newline (\n) yang konkret"
+}`;
+
+      try {
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: prompt }] }],
+              generationConfig: {
+                responseMimeType: "application/json",
+                temperature: 0.35
+              }
+            })
+          }
+        );
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const json = await res.json();
+        const rawText = json?.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
+        const parsed = JSON.parse(rawText);
+        return { ...buildDynamicRuleFallback(metrics), ...parsed };
+      } catch (err) {
+        console.warn("Fallback narasi otomatis digunakan karena AI API gagal:", err);
+        return buildDynamicRuleFallback(metrics);
+      }
+    }
+
+    async function exportToExcel() {
+      if (!currentData.length) return alert("Tidak ada data untuk diunduh.");
+
+      const btnExport = document.getElementById("btnExportExcel");
+      const origBtnText = btnExport ? btnExport.textContent : "✨ Export Excel (AI)";
+      if (btnExport) {
+        btnExport.disabled = true;
+        btnExport.textContent = "⏳ AI Menyusun Analisa...";
+      }
+
+      try {
+        // Helper styling (SheetJS + xlsx-js-style)
+        const borderThin = {
+          top: { style: "thin", color: { rgb: "D1D5DB" } },
+          bottom: { style: "thin", color: { rgb: "D1D5DB" } },
+          left: { style: "thin", color: { rgb: "D1D5DB" } },
+          right: { style: "thin", color: { rgb: "D1D5DB" } }
+        };
+        const borderCard = {
+          top: { style: "medium", color: { rgb: "9D3B5E" } },
+          bottom: { style: "medium", color: { rgb: "9D3B5E" } },
+          left: { style: "medium", color: { rgb: "9D3B5E" } },
+          right: { style: "medium", color: { rgb: "9D3B5E" } }
+        };
+
+        const stTitle = {
+          font: { name: "Calibri", sz: 16, bold: true, color: { rgb: "6B1D3A" } },
+          alignment: { horizontal: "left", vertical: "center" }
+        };
+        const stSubTitle = {
+          font: { name: "Calibri", sz: 10, color: { rgb: "4B5563" } },
+          alignment: { horizontal: "left", vertical: "center" }
+        };
+        const stSecHeader = {
+          font: { name: "Calibri", sz: 10, bold: true, color: { rgb: "FFFFFF" } },
+          fill: { fgColor: { rgb: "9D3B5E" } },
+          alignment: { horizontal: "left", vertical: "center" },
+          border: borderThin
+        };
+        const stTblHeader = {
+          font: { name: "Calibri", sz: 9.5, bold: true, color: { rgb: "6B1D3A" } },
+          fill: { fgColor: { rgb: "F3E1E8" } },
+          alignment: { horizontal: "left", vertical: "center", wrapText: true },
+          border: borderThin
+        };
+        const stTblHeaderRight = {
+          ...stTblHeader,
+          alignment: { horizontal: "right", vertical: "center", wrapText: true }
+        };
+        const stKpiTitle = {
+          font: { name: "Calibri", sz: 9, bold: true, color: { rgb: "6B1D3A" } },
+          fill: { fgColor: { rgb: "FAF2F5" } },
+          alignment: { horizontal: "center", vertical: "center" },
+          border: borderCard
+        };
+        const stKpiValMaroon = {
+          font: { name: "Calibri", sz: 16, bold: true, color: { rgb: "9D3B5E" } },
+          fill: { fgColor: { rgb: "FAF2F5" } },
+          alignment: { horizontal: "center", vertical: "center" },
+          border: borderCard
+        };
+        const stKpiValGreen = {
+          font: { name: "Calibri", sz: 16, bold: true, color: { rgb: "15803D" } },
+          fill: { fgColor: { rgb: "FAF2F5" } },
+          alignment: { horizontal: "center", vertical: "center" },
+          border: borderCard
+        };
+        const stKpiSub = (isNeg) => ({
+          font: { name: "Calibri", sz: 9, bold: true, color: { rgb: isNeg ? "DC2626" : "15803D" } },
+          fill: { fgColor: { rgb: "FAF2F5" } },
+          alignment: { horizontal: "center", vertical: "center" },
+          border: borderCard
+        });
+        const stCell = (bold = false, align = "left", bg = "FFFFFF", color = "1F2937") => ({
+          font: { name: "Calibri", sz: 9.5, bold, color: { rgb: color } },
+          fill: { fgColor: { rgb: bg } },
+          alignment: { horizontal: align, vertical: "center", wrapText: true },
+          border: borderThin
+        });
+        const stEvalTitle = {
+          font: { name: "Calibri", sz: 9.5, bold: true, color: { rgb: "6B1D3A" } },
+          fill: { fgColor: { rgb: "F9EBEF" } },
+          alignment: { horizontal: "left", vertical: "center", wrapText: true },
+          border: borderThin
+        };
+        const stEvalBody = {
+          font: { name: "Calibri", sz: 9.5, color: { rgb: "1F2937" } },
+          fill: { fgColor: { rgb: "FFFFFF" } },
+          alignment: { horizontal: "left", vertical: "center", wrapText: true },
+          border: borderThin
+        };
+
+        const fmtInt = (v) => Number(v || 0).toLocaleString("id-ID");
+        const fmtSignInt = (v) => {
+          const n = Number(v || 0);
+          return (n >= 0 ? "+" : "") + n.toLocaleString("id-ID");
+        };
+        const fmtPctSign = (v) => {
+          const n = Number(v || 0);
+          return (n >= 0 ? "+" : "") + n.toFixed(1).replace(".", ",") + "%";
+        };
+        const fmtPct = (v) => Number(v || 0).toFixed(1).replace(".", ",") + "%";
+
+        async function buildExecutiveReportSheet(rowsSubset, titleScope, handleText, platText, periodText) {
+          const ws = {};
+          const merges = [];
+          const rowHeights = {};
+
+          const setCell = (r, c, val, style) => {
+            const ref = XLSX.utils.encode_cell({ r, c });
+            ws[ref] = { v: val, t: typeof val === "number" ? "n" : "s", s: style };
+          };
+          const setMergedBox = (r1, c1, r2, c2, val, style) => {
+            merges.push({ s: { r: r1, c: c1 }, e: { r: r2, c: c2 } });
+            for (let r = r1; r <= r2; r++) {
+              for (let c = c1; c <= c2; c++) {
+                setCell(r, c, r === r1 && c === c1 ? val : "", style);
+              }
+            }
+          };
+
+          // Aggregate metrics from rowsSubset
+          const sumK = (key) => rowsSubset.reduce((a, b) => a + Number(b.kpi?.[key] || 0), 0);
+          const avgK = (key) => rowsSubset.length ? rowsSubset.reduce((a, b) => a + Number(b.kpi?.[key] || 0), 0) / rowsSubset.length : 0;
+
+          const views = sumK("views");
+          const viewsWoW = avgK("viewsWoW");
+          const reach = sumK("reach");
+          const reachWoW = avgK("reachWoW");
+          const followers = sumK("followers");
+          const followersWoW = avgK("followersWoW");
+          const netGrowth = sumK("netGrowth");
+          const gained = sumK("gainedFollowers");
+          const lost = sumK("lostFollowers");
+          const fViews = sumK("followerViews");
+          const nfViews = sumK("nonFollowerViews");
+          const totSplit = (fViews + nfViews) || 1;
+          const fPctNum = Number(((fViews / totSplit) * 100).toFixed(1));
+          const nfPctNum = Number(((nfViews / totSplit) * 100).toFixed(1));
+          const fPct = fPctNum.toFixed(1).replace(".", ",");
+          const nfPct = nfPctNum.toFixed(1).replace(".", ",");
+
+          const engagement = sumK("engagement");
+          const erAvg = avgK("er");
+          const slaAvg = avgK("slaMinutes");
+          const profileVisits = sumK("profileVisits");
+          const linkClicks = sumK("linkClicks");
+          const saves = sumK("saves");
+          const shares = sumK("shares");
+
+          const feedV = rowsSubset.reduce((a, b) => a + Number(b.contentDistribution?.feed || 0), 0);
+          const storyV = rowsSubset.reduce((a, b) => a + Number(b.contentDistribution?.story || 0), 0);
+          const reelsV = rowsSubset.reduce((a, b) => a + Number(b.contentDistribution?.reels || 0), 0);
+          const liveV = rowsSubset.reduce((a, b) => a + Number(b.contentDistribution?.live || 0), 0);
+          const totDistV = feedV + storyV + reelsV + liveV;
+          const pctDist = (v) => totDistV > 0 ? ((v / totDistV) * 100).toFixed(1).replace(".", ",") + "%" : "0,0%";
+
+          const nonZeroAvgDemo = (key) => {
+            const vals = rowsSubset.map(r => Number(r.demographics?.[key] || 0)).filter(n => n > 0);
+            return vals.length ? Number((vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(1)) : 0;
+          };
+          const dFemale = nonZeroAvgDemo("female");
+          const dMale = nonZeroAvgDemo("male");
+          const d25 = nonZeroAvgDemo("age25_34");
+          const d35 = nonZeroAvgDemo("age35_44");
+          const d18 = nonZeroAvgDemo("age18_24");
+          const d45 = nonZeroAvgDemo("age45_54");
+          const dOther = Math.max(0, Number((100 - (d25 + d35 + d18 + d45)).toFixed(1)));
+          const dIndo = nonZeroAvgDemo("indonesia") || (dFemale > 0 ? 99.6 : 0);
+          const dIntl = dIndo > 0 ? Math.max(0, Number((100 - dIndo).toFixed(1))) : 0;
+
+          const pickStr = (getter) => [...new Set(rowsSubset.map(getter).filter(s => s && String(s).trim()))].join(" • ") || "-";
+          const peakTraffic = pickStr(r => r.traffic?.peakTraffic);
+          const activeDays = pickStr(r => r.activeTime?.activeDays);
+          const peakHours = pickStr(r => r.activeTime?.peakHours);
+          const bestPostTime = pickStr(r => r.activeTime?.bestPostTime);
+
+          // Generate narasi AI langsung berdasarkan angka teragregasi
+          const aiNarratives = await generateAiReportNarratives(
+            {
+              views, viewsWoW, reach, reachWoW, followers, followersWoW,
+              netGrowth, gained, lost, fViews, nfViews, fPctNum, nfPctNum,
+              engagement, erAvg, slaAvg, profileVisits, linkClicks, saves, shares,
+              feedV, storyV, reelsV, liveV, totDistV,
+              dFemale, dMale, d18, d25, d35, d45,
+              activeDays, peakHours, bestPostTime, peakTraffic
+            },
+            titleScope,
+            handleText,
+            platText,
+            periodText
+          );
+
+          // ROW 0-1: Main Title & Subtitle
+          setMergedBox(0, 0, 0, 8, `LAPORAN KINERJA MEDIA SOSIAL MINGGUAN — ${titleScope}`, stTitle);
+          rowHeights[0] = 26;
+          setMergedBox(1, 0, 1, 8, `Akun: ${handleText}  |  Platform: ${platText}  |  Periode: ${periodText}`, stSubTitle);
+          rowHeights[1] = 18;
+
+          // ROW 3-5: 4 KPI HERO CARDS
+          rowHeights[2] = 8;
+          rowHeights[3] = 18;
+          rowHeights[4] = 28;
+          rowHeights[5] = 18;
+
+          setMergedBox(3, 0, 3, 1, "TOTAL TAYANGAN (VIEWS)", stKpiTitle);
+          setMergedBox(4, 0, 4, 1, fmtInt(views), stKpiValMaroon);
+          setMergedBox(5, 0, 5, 1, `${fmtPctSign(viewsWoW)} vs Minggu Lalu`, stKpiSub(viewsWoW < 0));
+
+          setMergedBox(3, 2, 3, 3, "PEMIRSA TERJANGKAU", stKpiTitle);
+          setMergedBox(4, 2, 4, 3, fmtInt(reach), stKpiValMaroon);
+          setMergedBox(5, 2, 5, 3, `${fmtPctSign(reachWoW)} vs Minggu Lalu`, stKpiSub(reachWoW < 0));
+
+          setMergedBox(3, 4, 3, 6, "TOTAL PENGIKUT", stKpiTitle);
+          setMergedBox(4, 4, 4, 6, fmtInt(followers), stKpiValMaroon);
+          setMergedBox(5, 4, 5, 6, `${fmtPctSign(followersWoW)} vs Minggu Lalu`, stKpiSub(followersWoW < 0));
+
+          setMergedBox(3, 7, 3, 8, "PERTUMBUHAN BERSIH", stKpiTitle);
+          setMergedBox(4, 7, 4, 8, fmtSignInt(netGrowth), netGrowth >= 0 ? stKpiValGreen : stKpiValMaroon);
+          setMergedBox(5, 7, 5, 8, `+${fmtInt(gained)} Baru / -${fmtInt(lost)} Batal`, stKpiSub(netGrowth < 0));
+
+          rowHeights[6] = 10;
+
+          // SECTION 1: RINGKASAN KINERJA & TRAFIK HARIAN
+          rowHeights[7] = 22;
+          setMergedBox(7, 0, 7, 4, "RINGKASAN KINERJA (PERFORMANCE OVERVIEW)", stSecHeader);
+          setMergedBox(7, 5, 7, 8, "TRAFIK HARIAN & DINAMIKA AUDIENS", stSecHeader);
+
+          rowHeights[8] = 20;
+          setCell(8, 0, "Metrik Kinerja", stTblHeader);
+          setCell(8, 1, "Nilai", stTblHeaderRight);
+          setCell(8, 2, "WoW (%)", stTblHeaderRight);
+          setMergedBox(8, 3, 8, 4, "Catatan Kinerja (AI)", stTblHeader);
+          setMergedBox(8, 5, 8, 6, "Parameter Trafik", stTblHeader);
+          setMergedBox(8, 7, 8, 8, "Nilai / Status", stTblHeader);
+
+          const sec1Left = [
+            ["Tayangan dari Pengikut", fmtInt(fViews), `${fPct}%`, aiNarratives.cat_f_views, false],
+            ["Tayangan dari Non-Pengikut", fmtInt(nfViews), `${nfPct}%`, aiNarratives.cat_nf_views, false],
+            ["Total Tayangan (Views)", fmtInt(views), fmtPctSign(viewsWoW), aiNarratives.cat_views, true],
+            ["Pemirsa Terjangkau (Reach)", fmtInt(reach), fmtPctSign(reachWoW), aiNarratives.cat_reach, false],
+            ["Total Pengikut (Followers)", fmtInt(followers), fmtPctSign(followersWoW), aiNarratives.cat_followers, false],
+            ["Pertumbuhan Pengikut Bersih", fmtSignInt(netGrowth), fmtPctSign(followersWoW), aiNarratives.cat_net, true]
+          ];
+          const sec1Right = [
+            ["Puncak Trafik Harian", peakTraffic],
+            ["Total Interaksi & ER", `${fmtInt(engagement)} interaksi (ER ${erAvg.toFixed(2).replace(".", ",")}%)`],
+            ["Pengikut Baru (Gained)", `+${fmtInt(gained)} pengikut baru`],
+            ["Batal Mengikuti (Lost)", `-${fmtInt(lost)} berhenti mengikuti`],
+            ["Pertumbuhan Bersih (Net)", `${fmtSignInt(netGrowth)} pengikut bertambah`],
+            ["Rasio Follower vs Non-Follower", `${fPct}% vs ${nfPct}%`]
+          ];
+
+          for (let i = 0; i < 6; i++) {
+            const r = 9 + i;
+            rowHeights[r] = 20;
+            const [mName, mVal, mWow, mNote, isB] = sec1Left[i];
+            const bg = isB ? "FAF2F5" : "FFFFFF";
+            setCell(r, 0, mName, stCell(isB, "left", bg));
+            setCell(r, 1, mVal, stCell(isB, "right", bg));
+            setCell(r, 2, mWow, stCell(isB, "right", bg, String(mWow).startsWith("-") ? "DC2626" : "15803D"));
+            setMergedBox(r, 3, r, 4, mNote, stCell(isB, "left", bg));
+
+            const [pName, pVal] = sec1Right[i];
+            setMergedBox(r, 5, r, 6, pName, stCell(false, "left", "FFFFFF"));
+            setMergedBox(r, 7, r, 8, pVal, stCell(i === 4 || i === 5, "left", "FFFFFF"));
+          }
+
+          rowHeights[15] = 10;
+
+          // SECTION 2: DISTRIBUSI TAYANGAN & INSIGHT FORMAT KONTEN (AI)
+          rowHeights[16] = 22;
+          setMergedBox(16, 0, 16, 4, "DISTRIBUSI TAYANGAN BERDASARKAN JENIS KONTEN", stSecHeader);
+          setMergedBox(16, 5, 16, 8, "INSIGHT FORMAT KONTEN (AI)", stSecHeader);
+
+          rowHeights[17] = 20;
+          setCell(17, 0, "Jenis Konten", stTblHeader);
+          setCell(17, 1, "Tayangan", stTblHeaderRight);
+          setCell(17, 2, "Proporsi (%)", stTblHeaderRight);
+          setMergedBox(17, 3, 17, 4, "Karakter Audiens (AI)", stTblHeader);
+          setMergedBox(17, 5, 17, 6, "Format Unggulan", stTblHeader);
+          setMergedBox(17, 7, 17, 8, "Catatan Strategis (AI)", stTblHeader);
+
+          const sec2Left = [
+            ["Postingan (Feeds / Carousel)", fmtInt(feedV), pctDist(feedV), aiNarratives.char_feed, false],
+            ["Cerita (Stories)", fmtInt(storyV), pctDist(storyV), aiNarratives.char_story, false],
+            ["Reels / Short Video", fmtInt(reelsV), pctDist(reelsV), aiNarratives.char_reels, false],
+            ["Video Siaran Langsung (Live)", fmtInt(liveV), pctDist(liveV), aiNarratives.char_live, false],
+            ["Total Tayangan Konten", fmtInt(totDistV), totDistV > 0 ? "100,0%" : "0,0%", "100,0% Akumulasi tayangan", true]
+          ];
+          const sec2Right = [
+            ["Format Unggulan", aiNarratives.insight_top_format],
+            ["Reels / Video Pendek", `${fmtInt(reelsV)} tayangan (${pctDist(reelsV)})`],
+            ["Siaran Langsung / Live", `${fmtInt(liveV)} tayangan (${pctDist(liveV)})`],
+            ["Rekomendasi Format", aiNarratives.insight_rec_format],
+            ["Fokus Minggu Depan", aiNarratives.insight_focus]
+          ];
+
+          for (let i = 0; i < 5; i++) {
+            const r = 18 + i;
+            rowHeights[r] = i >= 3 ? 28 : 20;
+            const [jName, jVal, jPct, jChar, isB] = sec2Left[i];
+            const bg = isB ? "FAF2F5" : "FFFFFF";
+            setCell(r, 0, jName, stCell(isB, "left", bg));
+            setCell(r, 1, jVal, stCell(isB, "right", bg));
+            setCell(r, 2, jPct, stCell(isB, "right", bg));
+            setMergedBox(r, 3, r, 4, jChar, stCell(isB, "left", bg));
+
+            const [fName, fVal] = sec2Right[i];
+            setMergedBox(r, 5, r, 6, fName, stCell(isB, "left", bg));
+            setMergedBox(r, 7, r, 8, fVal, stCell(isB, "left", bg));
+          }
+
+          rowHeights[23] = 10;
+
+          // SECTION 3: DEMOGRAFI AUDIENS & WAKTU PALING AKTIF PENGIKUT
+          rowHeights[24] = 22;
+          setMergedBox(24, 0, 24, 4, `DEMOGRAFI AUDIENS (${handleText})`, stSecHeader);
+          setMergedBox(24, 5, 24, 8, "WAKTU PALING AKTIF PENGIKUT", stSecHeader);
+
+          rowHeights[25] = 20;
+          setCell(25, 0, "Kategori Demografi", stTblHeader);
+          setCell(25, 1, "Segmen Audiens", stTblHeader);
+          setCell(25, 2, "Persentase", stTblHeaderRight);
+          setMergedBox(25, 3, 25, 4, "Status / Keterangan", stTblHeader);
+          setMergedBox(25, 5, 25, 6, "Parameter Waktu", stTblHeader);
+          setMergedBox(25, 7, 25, 8, "Jadwal Puncak & Keterangan", stTblHeader);
+
+          const demoRows = [
+            ["Jenis Kelamin", "Wanita", dFemale ? fmtPct(dFemale) : "-", "Mayoritas penikmat konten"],
+            ["Jenis Kelamin", "Laki-laki", dMale ? fmtPct(dMale) : "-", "Segmen pendukung belanja/keluarga"],
+            ["Rentang Usia", "25–34 tahun", d25 ? fmtPct(d25) : "-", "Kelompok usia utama (Young Adults)"],
+            ["Rentang Usia", "35–44 tahun", d35 ? fmtPct(d35) : "-", "Segmen keluarga & pengambil keputusan"],
+            ["Rentang Usia", "18–24 tahun", d18 ? fmtPct(d18) : "-", "Mahasiswa & first jobber"],
+            ["Rentang Usia", "45–54 tahun", d45 ? fmtPct(d45) : "-", "Segmen dewasa mapan"],
+            ["Rentang Usia", "Usia Lainnya", (d25 || d35 || d18 || d45) ? fmtPct(dOther) : "-", "Kelompok usia pelengkap"],
+            ["Lokasi Teratas", "Indonesia", dIndo ? fmtPct(dIndo) : "-", "Fokus pasar lokal area toko"],
+            ["Lokasi Teratas", "Internasional", dIndo ? fmtPct(dIntl) : "-", "Audiens luar negeri"]
+          ];
+          const activeRows = [
+            ["Hari Paling Aktif", activeDays],
+            ["Jam Puncak (Peak Hours)", peakHours],
+            ["Rekomendasi Waktu Tayang", bestPostTime],
+            ["Kelompok Usia Produktif", (d25 || d35) ? `${(d25 + d35).toFixed(1).replace(".", ",")}% audiens berusia 25–44 tahun` : "-"],
+            ["Dominasi Gender", dFemale ? `Wanita ${fmtPct(dFemale)} vs Pria ${fmtPct(dMale)}` : "-"],
+            ["Distribusi Geografis", dIndo ? `${fmtPct(dIndo)} audiens berlokasi di Indonesia` : "-"],
+            ["Kunjungan Profil & Klik CTA", `${fmtInt(profileVisits)} kunjungan profil • ${fmtInt(linkClicks)} klik tautan`],
+            ["Simpanan & Bagikan", `${fmtInt(saves)} saves • ${fmtInt(shares)} shares`],
+            ["Status Pemirsa Terjangkau", `${fmtInt(reach)} pemirsa (${fmtPctSign(reachWoW)} WoW)`]
+          ];
+
+          for (let i = 0; i < 9; i++) {
+            const r = 26 + i;
+            rowHeights[r] = 19;
+            const [cat, seg, pct, stat] = demoRows[i];
+            setCell(r, 0, cat, stCell(false, "left"));
+            setCell(r, 1, seg, stCell(false, "left"));
+            setCell(r, 2, pct, stCell(true, "right"));
+            setMergedBox(r, 3, r, 4, stat, stCell(false, "left"));
+
+            const [wParam, wVal] = activeRows[i];
+            setMergedBox(r, 5, r, 6, wParam, stCell(false, "left"));
+            setMergedBox(r, 7, r, 8, wVal, stCell(i < 3, "left"));
+          }
+
+          rowHeights[35] = 10;
+
+          // SECTION 4: EVALUASI KINERJA & REKOMENDASI STRATEGIS MINGGU DEPAN (AI)
+          rowHeights[36] = 22;
+          setMergedBox(36, 0, 36, 8, "EVALUASI KINERJA & REKOMENDASI STRATEGIS MINGGU DEPAN (AI GENERATED)", stSecHeader);
+
+          const evalBlocks = [
+            ["1. PENCAPAIAN UTAMA (KEY WINS)", aiNarratives.eval_wins],
+            ["2. TANTANGAN & EVALUASI", aiNarratives.eval_challenges],
+            ["3. FOKUS & REKOMENDASI MINGGU DEPAN", aiNarratives.eval_recommendations]
+          ];
+          let curR = 37;
+          evalBlocks.forEach(([bTitle, bBody]) => {
+            rowHeights[curR] = 19;
+            setMergedBox(curR, 0, curR, 8, bTitle, stEvalTitle);
+            curR++;
+            const lineCount = Math.max(2, String(bBody || "").split("\n").length);
+            rowHeights[curR] = Math.min(110, lineCount * 17 + 12);
+            setMergedBox(curR, 0, curR, 8, bBody, stEvalBody);
+            curR++;
+          });
+
+          // Footer note
+          rowHeights[curR] = 18;
+          setMergedBox(curR, 0, curR, 8, `Laporan Mingguan Kinerja Media Sosial • ${titleScope} (${handleText}) • Periode: ${periodText} • Sosmed Command Hub MDS Sumatera 2`, {
+            font: { name: "Calibri", sz: 8.5, italic: true, color: { rgb: "6B7280" } },
+            fill: { fgColor: { rgb: "F3F4F6" } },
+            alignment: { horizontal: "center", vertical: "center" }
+          });
+
+          ws["!ref"] = XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: curR, c: 8 } });
+          ws["!merges"] = merges;
+          ws["!cols"] = [
+            { wch: 27 }, // A
+            { wch: 18 }, // B
+            { wch: 13 }, // C
+            { wch: 24 }, // D
+            { wch: 14 }, // E
+            { wch: 15 }, // F
+            { wch: 16 }, // G
+            { wch: 22 }, // H
+            { wch: 24 }  // I
+          ];
+          const maxRowIdx = curR;
+          const rowsMeta = [];
+          for (let r = 0; r <= maxRowIdx; r++) {
+            rowsMeta.push({ hpt: rowHeights[r] || 18 });
+          }
+          ws["!rows"] = rowsMeta;
+          ws["!views"] = [{ showGridLines: true }];
+
+          return ws;
         }
-      });
 
-      // Sheet Rekap Tabel Mentah 11 Toko untuk kebutuhan olah data
-      const rawRows = currentData.map(r => ({
-        Kode_Toko: r.loc, Nama_Toko: r.storeName, Akun: r.accountHandle || "", Platform: r.platform, Minggu: r.week, Periode: r.periodLabel || "", PIC: r.picName,
-        Followers_LW: r.kpi?.followersPrev || 0, Followers_TW: r.kpi?.followers || 0, Pengikut_Baru: r.kpi?.gainedFollowers || 0, Batal_Ikut: r.kpi?.lostFollowers || 0, Net_Growth: r.kpi?.netGrowth || 0,
-        Reach_LW: r.kpi?.reachPrev || 0, Reach_TW: r.kpi?.reach || 0, Reach_WoW_Pct: r.kpi?.reachWoW || 0,
-        Views_LW: r.kpi?.viewsPrev || 0, Views_TW: r.kpi?.views || 0, Views_WoW_Pct: r.kpi?.viewsWoW || 0,
-        Views_Pengikut: r.kpi?.followerViews || 0, Views_NonPengikut: r.kpi?.nonFollowerViews || 0,
-        Profile_Visits: r.kpi?.profileVisits || 0, Link_Clicks: r.kpi?.linkClicks || 0, Interaksi: r.kpi?.engagement || 0, Saves: r.kpi?.saves || 0, Shares: r.kpi?.shares || 0, ER_Persen: r.kpi?.er || 0,
-        Views_Feed: r.contentDistribution?.feed || 0, Views_Story: r.contentDistribution?.story || 0, Views_Reels: r.contentDistribution?.reels || 0, Views_Live: r.contentDistribution?.live || 0,
-        Wanita_Pct: r.demographics?.female || 0, Laki_Pct: r.demographics?.male || 0,
-        Usia_25_34: r.demographics?.age25_34 || 0, Usia_35_44: r.demographics?.age35_44 || 0,
-        Hari_Aktif: r.activeTime?.activeDays || "", Jam_Puncak: r.activeTime?.peakHours || "", Rekomendasi_Jam: r.activeTime?.bestPostTime || ""
-      }));
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rawRows), "Data_Rekap_Toko");
+        const wb = XLSX.utils.book_new();
 
-      const safeFileName = selStoreCode === "ALL"
-        ? "Laporan_Kinerja_Sosmed_Regional_Sumatera2.xlsx"
-        : `Laporan_Kinerja_Sosmed_${selStoreCode}.xlsx`;
-      XLSX.writeFile(wb, safeFileName);
+        const selStoreCode = filterStore.value;
+        const storeObj = STORES_SUMATERA_2.find(s => s.loc === selStoreCode);
+        const scopeTitle = selStoreCode === "ALL"
+          ? "REGIONAL SUMATERA 2 (SEMUA TOKO)"
+          : `${selStoreCode} — ${storeObj ? storeObj.name : ""}`;
+        const handlesUniq = [...new Set(currentData.map(r => r.accountHandle).filter(Boolean))].join(", ") || "-";
+        const platsUniq = [...new Set(currentData.map(r => r.platform).filter(Boolean))].join(" + ") || "Semua Kanal";
+        const periodsUniq = [...new Set(currentData.map(r => r.periodLabel || r.week).filter(Boolean))].join(" | ") || "-";
+
+        const mainSheet = await buildExecutiveReportSheet(currentData, scopeTitle, handlesUniq, platsUniq, periodsUniq);
+        XLSX.utils.book_append_sheet(wb, mainSheet, "Laporan Mingguan");
+
+        for (const platCode of ["IG", "TIKTOK", "WA"]) {
+          const sub = currentData.filter(r => r.platform === platCode);
+          if (sub.length > 0 && platsUniq.includes("+")) {
+            const subHandles = [...new Set(sub.map(r => r.accountHandle).filter(Boolean))].join(", ") || "-";
+            const subPeriods = [...new Set(sub.map(r => r.periodLabel || r.week).filter(Boolean))].join(" | ") || "-";
+            const wsPlat = await buildExecutiveReportSheet(sub, scopeTitle, subHandles, platCode, subPeriods);
+            XLSX.utils.book_append_sheet(wb, wsPlat, `Laporan_${platCode}`);
+          }
+        }
+
+        const rawRows = currentData.map(r => ({
+          Kode_Toko: r.loc, Nama_Toko: r.storeName, Akun: r.accountHandle || "", Platform: r.platform, Minggu: r.week, Periode: r.periodLabel || "", PIC: r.picName,
+          Followers_LW: r.kpi?.followersPrev || 0, Followers_TW: r.kpi?.followers || 0, Pengikut_Baru: r.kpi?.gainedFollowers || 0, Batal_Ikut: r.kpi?.lostFollowers || 0, Net_Growth: r.kpi?.netGrowth || 0,
+          Reach_LW: r.kpi?.reachPrev || 0, Reach_TW: r.kpi?.reach || 0, Reach_WoW_Pct: r.kpi?.reachWoW || 0,
+          Views_LW: r.kpi?.viewsPrev || 0, Views_TW: r.kpi?.views || 0, Views_WoW_Pct: r.kpi?.viewsWoW || 0,
+          Views_Pengikut: r.kpi?.followerViews || 0, Views_NonPengikut: r.kpi?.nonFollowerViews || 0,
+          Profile_Visits: r.kpi?.profileVisits || 0, Link_Clicks: r.kpi?.linkClicks || 0, Interaksi: r.kpi?.engagement || 0, Saves: r.kpi?.saves || 0, Shares: r.kpi?.shares || 0, ER_Persen: r.kpi?.er || 0,
+          Views_Feed: r.contentDistribution?.feed || 0, Views_Story: r.contentDistribution?.story || 0, Views_Reels: r.contentDistribution?.reels || 0, Views_Live: r.contentDistribution?.live || 0,
+          Wanita_Pct: r.demographics?.female || 0, Laki_Pct: r.demographics?.male || 0,
+          Usia_25_34: r.demographics?.age25_34 || 0, Usia_35_44: r.demographics?.age35_44 || 0,
+          Hari_Aktif: r.activeTime?.activeDays || "", Jam_Puncak: r.activeTime?.peakHours || "", Rekomendasi_Jam: r.activeTime?.bestPostTime || ""
+        }));
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rawRows), "Data_Rekap_Toko");
+
+        const safeFileName = selStoreCode === "ALL"
+          ? "Laporan_Kinerja_Sosmed_Regional_Sumatera2.xlsx"
+          : `Laporan_Kinerja_Sosmed_${selStoreCode}.xlsx`;
+        XLSX.writeFile(wb, safeFileName);
+      } finally {
+        if (btnExport) {
+          btnExport.disabled = false;
+          btnExport.textContent = origBtnText;
+        }
+      }
     }
 
     loadReports();
