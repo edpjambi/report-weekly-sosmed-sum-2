@@ -168,6 +168,10 @@
               <input type="text" id="followersWoWDisplay" readonly class="w-full border border-slate-200 rounded-xl px-3 py-2 bg-slate-100 font-bold" value="0.0%">
             </div>
           </div>
+          <div id="waGroupInputWrap" class="hidden mt-3.5 pt-3 border-t border-slate-100 max-w-xs">
+            <label class="block font-bold text-emerald-800 mb-1">Aktivitas / Konten WA Group</label>
+            <input type="number" id="waGroupCount" oninput="syncWaGroupInput()" class="w-full border border-emerald-200 rounded-xl px-3 py-2 bg-emerald-50/40" placeholder="0">
+          </div>
         </div>
 
         <div id="sectionBContainer" class="border-t border-slate-100 pt-4">
@@ -504,6 +508,13 @@
       document.getElementById("lblFormat2").textContent = cfg.f2;
       document.getElementById("lblFormat3").textContent = cfg.f3;
       document.getElementById("lblFormat4").textContent = cfg.f4;
+    }
+
+    function syncWaGroupInput() {
+      const val = document.getElementById("waGroupCount")?.value || "";
+      const liveEl = document.getElementById("viewsLive");
+      if (liveEl) liveEl.value = val;
+      calcAll();
     }
 
     function markBestPostTimeManual() {
@@ -924,6 +935,8 @@
       const secC = document.getElementById("sectionCContainer");
       const targetErCont = document.getElementById("targetErContainer");
       const autoExecLabel = document.getElementById("autoExecSummaryLabel");
+      const waGrpWrap = document.getElementById("waGroupInputWrap");
+      if (waGrpWrap) waGrpWrap.classList.toggle("hidden", !isWA);
       if (secB) secB.classList.toggle("hidden", isWA);
       if (secC) secC.classList.toggle("hidden", isWA);
       if (targetErCont) targetErCont.classList.toggle("hidden", isWA);
@@ -949,7 +962,7 @@
         "periodLabel","picName","followersPrev","followers","gainedFollowers","lostFollowers",
         "reachPrev","reach","viewsPrev","views","followerViews","nonFollowerViews",
         "profileVisits","linkClicks","engagement","saves","shares",
-        "peakTraffic","viewsFeed","viewsStory","viewsReels","viewsLive",
+        "peakTraffic","viewsFeed","viewsStory","viewsReels","viewsLive","waGroupCount",
         "topFormatNote","formatRecommendation","demoFemale","demoMale","demoId",
         "age18_24","age25_34","age35_44","age45_54","activeDays","peakHours",
         "bestPostTime","keyWins","challenges","actionPlanSummary"
@@ -1000,6 +1013,7 @@
         document.getElementById("viewsStory").value = dist.story ?? "";
         document.getElementById("viewsReels").value = dist.reels ?? "";
         document.getElementById("viewsLive").value = dist.live ?? "";
+        if (document.getElementById("waGroupCount")) document.getElementById("waGroupCount").value = dist.waGroup ?? dist.live ?? "";
         document.getElementById("topFormatNote").value = dist.topFormatNote || "";
         document.getElementById("formatRecommendation").value = dist.recommendation || "";
 
@@ -1218,12 +1232,24 @@
           peakTraffic: document.getElementById("peakTraffic").value,
         },
         contentDistribution: platform === "WA" ? {
-          feed: 0, story: 0, reels: 0, live: 0, total: 0, topFormatNote: "", recommendation: ""
+          feed: 0, story: 0, reels: 0, live: 0,
+          igPost: 0, ttVideo: 0, igStory: 0, ttStory: 0, igReels: 0, ttSeries: 0, socialLive: 0,
+          waGroup: Number(document.getElementById("viewsLive")?.value || 0),
+          total: Number(document.getElementById("viewsLive")?.value || 0),
+          topFormatNote: "", recommendation: ""
         } : {
           feed: Number(document.getElementById("viewsFeed").value || 0),
           story: Number(document.getElementById("viewsStory").value || 0),
           reels: Number(document.getElementById("viewsReels").value || 0),
           live: Number(document.getElementById("viewsLive").value || 0),
+          igPost: platform === "IG" ? Number(document.getElementById("viewsFeed").value || 0) : 0,
+          ttVideo: platform === "TIKTOK" ? Number(document.getElementById("viewsFeed").value || 0) : 0,
+          igStory: platform === "IG" ? Number(document.getElementById("viewsStory").value || 0) : 0,
+          ttStory: platform === "TIKTOK" ? Number(document.getElementById("viewsStory").value || 0) : 0,
+          igReels: platform === "IG" ? Number(document.getElementById("viewsReels").value || 0) : 0,
+          ttSeries: platform === "TIKTOK" ? Number(document.getElementById("viewsReels").value || 0) : 0,
+          socialLive: (platform === "IG" || platform === "TIKTOK") ? Number(document.getElementById("viewsLive").value || 0) : 0,
+          waGroup: 0,
           total: Number(document.getElementById("totalContentViews").value || 0),
           topFormatNote: document.getElementById("topFormatNote").value,
           recommendation: document.getElementById("formatRecommendation").value
