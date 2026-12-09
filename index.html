@@ -59,7 +59,7 @@
       const adminEmail = customMap["ALL"] || "admin@mds-sumatera2.id";
       const optAdmin = document.createElement("option");
       optAdmin.value = adminEmail;
-      optAdmin.textContent = `ADMIN PUSAT / HO (${adminEmail})`;
+      optAdmin.textContent = `ADMIN (${adminEmail})`;
       quickSelect.appendChild(optAdmin);
 
       STORES_SUMATERA_2.forEach(s => {
@@ -114,7 +114,7 @@
           const foundStore = STORES_SUMATERA_2.find(s => s.loc === prefix);
           sessionData = foundStore
             ? { uid: cred.user.uid, email, role: "store", loc: foundStore.loc, storeName: foundStore.name }
-            : { uid: cred.user.uid, email, role: "admin", loc: "ALL", storeName: "Admin HO Sumatera 2" };
+            : { uid: cred.user.uid, email, role: "admin", loc: "ALL", storeName: "Admin Sumatera 2" };
         }
 
         localStorage.setItem("mds_session", JSON.stringify(sessionData));
