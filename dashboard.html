@@ -535,6 +535,22 @@
       };
     }
 
+    function getPreviousISOWeek(weekStr) {
+      const m = String(weekStr || "").match(/^(\d{4})-W(\d{2})$/);
+      if (!m) return "";
+      const yr = parseInt(m[1], 10);
+      const wk = parseInt(m[2], 10);
+      if (wk > 1) {
+        return `${yr}-W${String(wk - 1).padStart(2, "0")}`;
+      }
+      const dec28 = new Date(Date.UTC(yr - 1, 11, 28));
+      const dayNum = dec28.getUTCDay() || 7;
+      dec28.setUTCDate(dec28.getUTCDate() + 4 - dayNum);
+      const yearStart = new Date(Date.UTC(dec28.getUTCFullYear(), 0, 1));
+      const lastWeekNo = Math.ceil((((dec28 - yearStart) / 86400000) + 1) / 7);
+      return `${yr - 1}-W${String(lastWeekNo).padStart(2, "0")}`;
+    }
+
     async function loadReports() {
       try {
         const snap = await db.collection("weekly_reports").get();
@@ -549,17 +565,26 @@
       const pVal = document.getElementById("filterPlatform").value;
       const wVal = document.getElementById("filterWeek").value;
 
-      let rows = [...allReports];
-      if (user && user.role !== "admin") rows = rows.filter(r => r.loc === user.loc);
-      else if (sVal !== "ALL") rows = rows.filter(r => r.loc === sVal);
+      let baseRows = [...allReports];
+      if (user && user.role !== "admin") baseRows = baseRows.filter(r => r.loc === user.loc);
+      else if (sVal !== "ALL") baseRows = baseRows.filter(r => r.loc === sVal);
 
-      if (pVal !== "ALL") rows = rows.filter(r => r.platform === pVal);
-      if (wVal) rows = rows.filter(r => r.week === wVal);
+      if (pVal !== "ALL") baseRows = baseRows.filter(r => r.platform === pVal);
+
+      let trendRows = [...baseRows];
+      let allowedTrendWeeks = null;
+      if (wVal) {
+        const prevW = getPreviousISOWeek(wVal);
+        allowedTrendWeeks = [prevW, wVal].filter(Boolean);
+        trendRows = baseRows.filter(r => allowedTrendWeeks.includes(r.week));
+      }
+
+      const rows = wVal ? baseRows.filter(r => r.week === wVal) : [...baseRows];
 
       currentData = rows.map(r => ({ ...r, audit: auditAccountHealth(r) }));
       renderHeatmap(wVal || getCurrentISOWeek());
       renderLeaderboard(currentData);
-      renderDashboard(currentData);
+      renderDashboard(currentData, trendRows, allowedTrendWeeks);
       renderDetailTabs(currentData);
     }
 
@@ -639,7 +664,7 @@
       });
     }
 
-    function renderDashboard(auditedRows) {
+    function renderDashboard(auditedRows, trendRows = auditedRows, allowedTrendWeeks = null) {
       document.getElementById("rowCount").textContent = `${auditedRows.length} laporan terdata`;
       const tbody = document.getElementById("reportTable");
       tbody.innerHTML = "";
@@ -1071,14 +1096,22 @@
         }
       });
 
-      const q1SourceRows = q1Platform === "ALL" ? rows : rows.filter(r => r.platform === q1Platform);
+      const q1SourceRows = q1Platform === "ALL" ? trendRows : trendRows.filter(r => r.platform === q1Platform);
       const weekMap = {};
+      if (Array.isArray(allowedTrendWeeks) && allowedTrendWeeks.length) {
+        allowedTrendWeeks.forEach(wk => {
+          weekMap[wk] = { reach: 0, views: 0 };
+        });
+      }
       q1SourceRows.forEach(r => {
+        if (!r.week) return;
         if (!weekMap[r.week]) weekMap[r.week] = { reach: 0, views: 0 };
         weekMap[r.week].reach += Number(r.kpi?.reach || 0);
         weekMap[r.week].views += Number(r.kpi?.views || 0);
       });
-      const sortedWeeks = Object.keys(weekMap).sort();
+      const sortedWeeks = Array.isArray(allowedTrendWeeks) && allowedTrendWeeks.length
+        ? allowedTrendWeeks
+        : Object.keys(weekMap).sort();
 
       const q1TitleMap = {
         ALL: "Tren Gabungan Semua Media Sosial (Views & Reach)",
@@ -1107,14 +1140,22 @@
       });
 
       const buildSinglePlatformChart = (platCode, chartKey, canvasId, barColor) => {
-        const pRows = rows.filter(r => r.platform === platCode);
+        const pRows = trendRows.filter(r => r.platform === platCode);
         const wMap = {};
+        if (Array.isArray(allowedTrendWeeks) && allowedTrendWeeks.length) {
+          allowedTrendWeeks.forEach(wk => {
+            wMap[wk] = { views: 0, reach: 0 };
+          });
+        }
         pRows.forEach(r => {
+          if (!r.week) return;
           if (!wMap[r.week]) wMap[r.week] = { views: 0, reach: 0 };
           wMap[r.week].views += Number(r.kpi?.views || 0);
           wMap[r.week].reach += Number(r.kpi?.reach || 0);
         });
-        const wks = Object.keys(wMap).sort();
+        const wks = Array.isArray(allowedTrendWeeks) && allowedTrendWeeks.length
+          ? allowedTrendWeeks
+          : Object.keys(wMap).sort();
         destroyChart(chartKey);
         charts[chartKey] = new Chart(document.getElementById(canvasId), {
           type: "bar",
