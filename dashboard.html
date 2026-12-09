@@ -761,7 +761,7 @@
         ? `Teratas: ${ranking[0].name} (${ranking[0].count})`
         : "Teratas: -";
 
-      renderCharts(auditedRows, { igCount, ttCount, waCount });
+      renderCharts(auditedRows, { igCount, ttCount, waCount }, trendRows, allowedTrendWeeks);
     }
 
     function renderDetailTabs(rows) {
@@ -1072,7 +1072,10 @@
       if (charts[key]) { charts[key].destroy(); delete charts[key]; }
     }
 
-    function renderCharts(rows, platCounts) {
+    function renderCharts(rows, platCounts, trendRows = rows, allowedTrendWeeks = null) {
+      const lastActiveWeek = Array.isArray(allowedTrendWeeks) && allowedTrendWeeks.length
+        ? allowedTrendWeeks[allowedTrendWeeks.length - 1]
+        : (document.getElementById("filterWeek")?.value || getCurrentISOWeek());
       const storeLabels = STORES_SUMATERA_2.map(s => s.loc);
       const igData = storeLabels.map(loc => rows.filter(r => r.loc === loc && r.platform === "IG").reduce((a, b) => a + Number(b.kpi?.reach || 0), 0));
       const ttData = storeLabels.map(loc => rows.filter(r => r.loc === loc && r.platform === "TIKTOK").reduce((a, b) => a + Number(b.kpi?.reach || 0), 0));
