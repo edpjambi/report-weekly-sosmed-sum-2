@@ -287,11 +287,47 @@
 
       <!-- Detail Tab 2: Rekap Unggahan Konten & Distribusi Format -->
       <div id="detailSec2" class="hidden p-5 space-y-5 text-xs">
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><span class="text-slate-500 block">Postingan / Broadcast</span><strong id="detDistFeed" class="text-base text-slate-900">0</strong></div>
-          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><span class="text-slate-500 block">Stories / Status</span><strong id="detDistStory" class="text-base text-slate-900">0</strong></div>
-          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><span class="text-slate-500 block">Reels / Katalog</span><strong id="detDistReels" class="text-base text-slate-900">0</strong></div>
-          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><span class="text-slate-500 block">Live / WA Group</span><strong id="detDistLive" class="text-base text-slate-900">0</strong></div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-col justify-between">
+            <div>
+              <span class="text-slate-500 font-semibold block">Postingan / Broadcast</span>
+              <strong id="detDistFeed" class="text-lg font-extrabold text-slate-900">0</strong>
+            </div>
+            <div class="mt-2 pt-2 border-t border-slate-200/80 space-y-1 text-[11px]">
+              <div class="flex justify-between text-slate-600"><span>IG Post</span><strong id="detSubIgPost" class="text-slate-800">0</strong></div>
+              <div class="flex justify-between text-slate-600"><span>TikTok Video</span><strong id="detSubTtVideo" class="text-slate-800">0</strong></div>
+            </div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-col justify-between">
+            <div>
+              <span class="text-slate-500 font-semibold block">Stories / Status</span>
+              <strong id="detDistStory" class="text-lg font-extrabold text-slate-900">0</strong>
+            </div>
+            <div class="mt-2 pt-2 border-t border-slate-200/80 space-y-1 text-[11px]">
+              <div class="flex justify-between text-slate-600"><span>IG Stories</span><strong id="detSubIgStory" class="text-slate-800">0</strong></div>
+              <div class="flex justify-between text-slate-600"><span>TikTok Stories</span><strong id="detSubTtStory" class="text-slate-800">0</strong></div>
+            </div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-col justify-between">
+            <div>
+              <span class="text-slate-500 font-semibold block">Reels / Katalog</span>
+              <strong id="detDistReels" class="text-lg font-extrabold text-slate-900">0</strong>
+            </div>
+            <div class="mt-2 pt-2 border-t border-slate-200/80 space-y-1 text-[11px]">
+              <div class="flex justify-between text-slate-600"><span>IG Reels</span><strong id="detSubIgReels" class="text-slate-800">0</strong></div>
+              <div class="flex justify-between text-slate-600"><span>TikTok Series / Promo</span><strong id="detSubTtSeries" class="text-slate-800">0</strong></div>
+            </div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-col justify-between">
+            <div>
+              <span class="text-slate-500 font-semibold block">Live / WA Group</span>
+              <strong id="detDistLive" class="text-lg font-extrabold text-slate-900">0</strong>
+            </div>
+            <div class="mt-2 pt-2 border-t border-slate-200/80 space-y-1 text-[11px]">
+              <div class="flex justify-between text-slate-600"><span>IG Live / TikTok Live</span><strong id="detSubSocialLive" class="text-slate-800">0</strong></div>
+              <div class="flex justify-between text-slate-600"><span>WA Group</span><strong id="detSubWaGroup" class="text-slate-800">0</strong></div>
+            </div>
+          </div>
         </div>
 
         <div class="rounded-2xl border border-slate-200 bg-gradient-to-br from-slate-50 via-white to-rose-50/40 p-5 shadow-sm">
@@ -877,7 +913,34 @@
         ? (rangkumanHeader + (planItems.join("\n\n") || "Belum ada catatan fokus minggu depan."))
         : "Belum ada data rencana aksi untuk filter ini.";
 
-      // Tab 2 Content Distribution 3D Pie Chart
+      // Tab 2 Content Distribution 3D Pie Chart & Sub-Kanal
+      const sumSub = (plat, subKey, fallbackKey) => rows
+        .filter(r => r.platform === plat)
+        .reduce((a, b) => {
+          const cd = b.contentDistribution || {};
+          if (cd[subKey] !== undefined && cd[subKey] !== null && cd[subKey] !== "") {
+            return a + Number(cd[subKey] || 0);
+          }
+          return a + Number(cd[fallbackKey] || 0);
+        }, 0);
+
+      const subIgPost = sumSub("IG", "igPost", "feed");
+      const subTtVideo = sumSub("TIKTOK", "ttVideo", "feed");
+      const subIgStory = sumSub("IG", "igStory", "story");
+      const subTtStory = sumSub("TIKTOK", "ttStory", "story");
+      const subIgReels = sumSub("IG", "igReels", "reels");
+      const subTtSeries = sumSub("TIKTOK", "ttSeries", "reels");
+      const subSocialLive = rows
+        .filter(r => r.platform === "IG" || r.platform === "TIKTOK")
+        .reduce((a, b) => {
+          const cd = b.contentDistribution || {};
+          if (cd.socialLive !== undefined && cd.socialLive !== null && cd.socialLive !== "") {
+            return a + Number(cd.socialLive || 0);
+          }
+          return a + Number(cd.live || 0);
+        }, 0);
+      const subWaGroup = sumSub("WA", "waGroup", "live");
+
       const vFeed = rows.reduce((a, b) => a + Number(b.contentDistribution?.feed || 0), 0);
       const vStory = rows.reduce((a, b) => a + Number(b.contentDistribution?.story || 0), 0);
       const vReels = rows.reduce((a, b) => a + Number(b.contentDistribution?.reels || 0), 0);
@@ -887,6 +950,15 @@
       document.getElementById("detDistStory").textContent = vStory.toLocaleString("id-ID");
       document.getElementById("detDistReels").textContent = vReels.toLocaleString("id-ID");
       document.getElementById("detDistLive").textContent = vLive.toLocaleString("id-ID");
+
+      document.getElementById("detSubIgPost").textContent = subIgPost.toLocaleString("id-ID");
+      document.getElementById("detSubTtVideo").textContent = subTtVideo.toLocaleString("id-ID");
+      document.getElementById("detSubIgStory").textContent = subIgStory.toLocaleString("id-ID");
+      document.getElementById("detSubTtStory").textContent = subTtStory.toLocaleString("id-ID");
+      document.getElementById("detSubIgReels").textContent = subIgReels.toLocaleString("id-ID");
+      document.getElementById("detSubTtSeries").textContent = subTtSeries.toLocaleString("id-ID");
+      document.getElementById("detSubSocialLive").textContent = subSocialLive.toLocaleString("id-ID");
+      document.getElementById("detSubWaGroup").textContent = subWaGroup.toLocaleString("id-ID");
 
       const pieItems = [
         { label: "Postingan / Broadcast", value: vFeed, top: "#F43F5E", side: "#9F1239", badge: "bg-rose-50 border-rose-200 text-rose-700", dot: "#F43F5E" },
