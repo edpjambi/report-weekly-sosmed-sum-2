@@ -37,57 +37,18 @@ function getDefaultHandle(loc, platform) {
 }
 
 function getSessionUser() {
-  let raw = null;
-  try { raw = sessionStorage.getItem("mds_sosmed_user") || localStorage.getItem("mds_session"); } catch (e) {}
-  if (!raw) { window.location.replace("index.html"); return null; }
-  try { return JSON.parse(raw); } catch (e) { window.location.replace("index.html"); return null; }
-}
-
-// Verifikasi ulang sesi ke Firebase Auth + Firestore (localStorage mudah dimanipulasi).
-// Jika login Firebase sudah habis atau role di database berbeda, sesi diperbarui / dipaksa login ulang.
-function verifySession(session) {
-  auth.onAuthStateChanged(async (fbUser) => {
-    if (!fbUser) { clearSession(); window.location.replace("index.html"); return; }
-    try {
-      const snap = await db.collection("users").where("email", "==", fbUser.email.toLowerCase()).limit(1).get();
-      if (snap.empty) return;
-      const u = snap.docs[0].data();
-      if (u.role !== session.role || u.loc !== session.loc) {
-        const fresh = { ...session, role: u.role, loc: u.loc, storeName: u.storeName };
-        sessionStorage.setItem("mds_sosmed_user", JSON.stringify(fresh));
-        localStorage.setItem("mds_session", JSON.stringify(fresh));
-        window.location.replace(u.role === "admin" ? "dashboard.html" : "input.html");
-      }
-    } catch (e) { console.warn("verifySession:", e.message); }
-  });
-}
-
-function clearSession() {
-  try { localStorage.removeItem("mds_session"); sessionStorage.removeItem("mds_sosmed_user"); } catch (e) {}
-}
-
-// Escape teks dari database sebelum dimasukkan ke innerHTML (cegah XSS)
-function esc(v) {
-  return String(v == null ? "" : v).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
-}
-
-// Pesan error login yang ramah
-function friendlyAuthError(err) {
-  const m = {
-    "auth/invalid-credential": "Email atau password salah.",
-    "auth/wrong-password": "Email atau password salah.",
-    "auth/user-not-found": "Akun tidak ditemukan. Hubungi SPV Area.",
-    "auth/invalid-email": "Format email tidak valid.",
-    "auth/too-many-requests": "Terlalu banyak percobaan. Coba lagi beberapa menit lagi.",
-    "auth/network-request-failed": "Koneksi internet bermasalah. Periksa jaringan Anda.",
-    "auth/user-disabled": "Akun dinonaktifkan. Hubungi SPV Area."
-  };
-  return m[err.code] || "Login gagal. Silakan coba lagi.";
+  const raw = localStorage.getItem("mds_session") || sessionStorage.getItem("mds_sosmed_user");
+  if (!raw) {
+    window.location.href = "index.html";
+    return null;
+  }
+  return JSON.parse(raw);
 }
 
 function logoutUser() {
   auth.signOut().finally(() => {
-    clearSession();
+    localStorage.removeItem("mds_session");
+    sessionStorage.removeItem("mds_sosmed_user");
     window.location.href = "index.html";
   });
 }

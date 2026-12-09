@@ -5,8 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Login — Matahari Sumatera 2 | Sosmed Command Hub</title>
     <link rel="icon" type="image/png" href="favicon.png">
-  <meta name="theme-color" content="#DC2626">
-  <meta name="robots" content="noindex, nofollow">
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -171,8 +169,7 @@
         <div class="absolute -top-10 -right-10 w-32 h-32 rounded-full bg-white/10 pointer-events-none"></div>
         <div class="absolute -bottom-12 -left-10 w-28 h-28 rounded-full bg-black/10 pointer-events-none"></div>
 
-        <img src="logo.png" alt="Logo Matahari" width="56" height="56" class="relative mx-auto mb-2 w-14 h-14 rounded-2xl bg-white p-1.5 shadow-lg">
-        <h1 class="relative font-display text-2xl sm:text-[26px] font-extrabold tracking-tight text-white leading-tight">
+        <h1 class="font-display text-2xl sm:text-[26px] font-extrabold tracking-tight text-white leading-tight">
           matahari
         </h1>
         <p class="mt-1 text-[11px] sm:text-xs font-semibold tracking-[0.14em] text-rose-100 uppercase">
@@ -271,11 +268,6 @@
               </button>
             </div>
           </div>
-
-          <label class="flex items-center gap-2 text-xs text-slate-600 select-none cursor-pointer">
-            <input type="checkbox" id="rememberMe" checked class="rounded border-slate-300 text-rose-600 focus:ring-rose-500">
-            Ingat saya di perangkat ini
-          </label>
 
           <!-- Tombol Submit: Masuk -->
           <div class="pt-2">
@@ -430,12 +422,11 @@
             : { uid: cred.user.uid, email, role: "admin", loc: "ALL", storeName: "Admin Sumatera 2" };
         }
 
+        localStorage.setItem("mds_session", JSON.stringify(sessionData));
         sessionStorage.setItem("mds_sosmed_user", JSON.stringify(sessionData));
-        if (document.getElementById("rememberMe").checked) localStorage.setItem("mds_session", JSON.stringify(sessionData));
-        else localStorage.removeItem("mds_session");
         window.location.href = sessionData.role === "admin" ? "dashboard.html" : "input.html";
       } catch (err) {
-        showAlert(friendlyAuthError(err));
+        showAlert("Login gagal: " + err.message);
         btnLogin.disabled = false;
         btnLogin.classList.remove("opacity-85", "cursor-not-allowed");
         submitBtnText.textContent = "Masuk";
@@ -464,25 +455,6 @@
     confirmModalBtn.addEventListener("click", closeModal);
     helpModal.addEventListener("click", (e) => {
       if (e.target === helpModal) closeModal();
-    });
-
-    // Jika sudah login, langsung arahkan ke halaman yang sesuai
-    auth.onAuthStateChanged(fb => {
-      if (!fb) return;
-      try {
-        const s = JSON.parse(sessionStorage.getItem("mds_sosmed_user") || localStorage.getItem("mds_session") || "null");
-        if (s) window.location.replace(s.role === "admin" ? "dashboard.html" : "input.html");
-      } catch (e) {}
-    });
-
-    // "Lupa password": kirim email reset bila email sudah diisi
-    forgotBtn.addEventListener("click", async () => {
-      const em = emailInput.value.trim().toLowerCase();
-      if (!em) return;
-      try {
-        await auth.sendPasswordResetEmail(em);
-        showAlert("Tautan reset password dikirim ke " + em + ". Cek inbox/spam.");
-      } catch (e) { /* modal bantuan tetap tampil */ }
     });
 
     loadDynamicEmails();

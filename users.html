@@ -156,8 +156,7 @@
   <script src="config.js"></script>
   <script>
     const user = getSessionUser();
-    if (user && user.role !== "admin") window.location.replace("input.html");
-    else if (user) verifySession(user);
+    if (user && user.role !== "admin") window.location.href = "input.html";
 
     const secondaryApp = firebase.initializeApp(firebaseConfig, "SecondaryApp");
     const secondaryAuth = secondaryApp.auth();
