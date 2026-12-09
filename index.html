@@ -76,23 +76,24 @@
       inp.type = inp.type === "password" ? "text" : "password";
     }
 
-    function renderDropdown(customMap = {}) {
-      quickSelect.innerHTML = `<option value="">-- Pilih Akun Admin / Cabang Toko --</option>`;
+        function renderDropdown(customMap = {}) {
+      quickSelect.innerHTML = `<option value="">-- Pilih Akun Admin / Toko --</option>`;
 
       const adminEmail = customMap["ALL"] || "admin@mds-sumatera2.id";
       const optAdmin = document.createElement("option");
       optAdmin.value = adminEmail;
-      optAdmin.textContent = `ADMIN (${adminEmail})`;
+      optAdmin.textContent = "ADMIN";
       quickSelect.appendChild(optAdmin);
 
       STORES_SUMATERA_2.forEach(s => {
         const email = customMap[s.loc] || `${s.loc}@mds-sumatera2.id`;
         const opt = document.createElement("option");
         opt.value = email;
-        opt.textContent = `${s.loc} — ${s.name} (${email})`;
+        opt.textContent = `${s.loc} — ${s.name}`;
         quickSelect.appendChild(opt);
       });
     }
+
 
     async function loadDynamicEmails() {
       renderDropdown();
