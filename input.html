@@ -134,7 +134,7 @@
             <h2 class="text-sm font-bold text-slate-900" id="tab1Title">Ringkasan KPI Utama &amp; Perbandingan Mingguan (Instagram)</h2>
             <p class="text-xs text-slate-500">Isi metrik minggu ini (TW) dan minggu lalu (LW) — pertumbuhan (%) dan Total Pengikut Kini (TW) terhitung otomatis.</p>
           </div>
-          <div class="flex items-center gap-2 text-xs">
+          <div id="targetErContainer" class="flex items-center gap-2 text-xs">
             <span class="font-semibold text-slate-600">Target ER (%):</span>
             <input type="number" step="0.1" id="targetER" value="3.5" class="w-20 border border-slate-300 rounded-lg px-2 py-1 text-right font-bold">
           </div>
@@ -170,7 +170,7 @@
           </div>
         </div>
 
-        <div class="border-t border-slate-100 pt-4">
+        <div id="sectionBContainer" class="border-t border-slate-100 pt-4">
           <h3 class="text-xs font-extrabold uppercase tracking-wider text-indigo-700 mb-3" id="secVisibilityTitle">B. Visibilitas, Jangkauan (Reach) &amp; Tayangan (Views)</h3>
           <div class="grid grid-cols-2 sm:grid-cols-6 gap-3.5 text-xs">
             <div>
@@ -214,7 +214,7 @@
           </div>
         </div>
 
-        <div class="border-t border-slate-100 pt-4">
+        <div id="sectionCContainer" class="border-t border-slate-100 pt-4">
           <h3 class="text-xs font-extrabold uppercase tracking-wider text-amber-700 mb-3" id="secEngagementTitle">C. Konversi Profil &amp; Interaksi Konten</h3>
           <div class="grid grid-cols-2 sm:grid-cols-6 gap-3.5 text-xs">
             <div>
@@ -250,7 +250,7 @@
             <div class="flex items-center gap-3 text-[11px]">
               <label class="flex items-center gap-1.5 font-semibold text-slate-600 cursor-pointer">
                 <input type="checkbox" id="autoExecSummary" checked onchange="generateExecutiveSummaryFromABC()">
-                <span>Otomatis terisi dari A, B &amp; C</span>
+                <span id="autoExecSummaryLabel">Otomatis terisi dari A, B &amp; C</span>
               </label>
               <button type="button" onclick="generateExecutiveSummaryFromABC(true)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">↻ Susun Ulang</button>
             </div>
@@ -811,6 +811,37 @@
       const challenges = [];
       const focus = [];
 
+      if (plat === "WA") {
+        if (net > 0 || fWoW > 0) {
+          wins.push(`• Pertumbuhan kontak WA positif: bertambah bersih ${net >= 0 ? "+" : ""}${net} (${gained} kontak baru vs ${lost} opt-out/blokir) menjadi ${fNow.toLocaleString("id-ID")} kontak aktif (${fWoW >= 0 ? "+" : ""}${fWoW.toFixed(1)}% vs LW).`);
+        } else if (fNow > 0 && lost === 0) {
+          wins.push(`• Retensi database kontak WA terjaga stabil di angka ${fNow.toLocaleString("id-ID")} kontak aktif tanpa opt-out/blokir (${lost} keluar).`);
+        } else if (net < 0 || fWoW < 0) {
+          challenges.push(`• Pertumbuhan kontak WA melambat/turun: net ${net} (${gained} kontak baru vs ${lost} opt-out/blokir), perubahan ${fWoW.toFixed(1)}% dibanding minggu lalu (LW).`);
+        } else {
+          challenges.push(`• Belum ada penambahan kontak baru pada database WhatsApp Business minggu ini (${gained} kontak baru).`);
+        }
+
+        if (lost > 0) {
+          challenges.push(`• Tercatat ${lost.toLocaleString("id-ID")} kontak opt-out / blokir minggu ini, perlu evaluasi frekuensi dan relevansi pesan broadcast.`);
+        }
+
+        if (gained > 0 && lost === 0) {
+          wins.push(`• Akuisisi ${gained.toLocaleString("id-ID")} kontak pelanggan baru berjalan efektif dengan tingkat retensi 100%.`);
+        }
+
+        if (net > 0) {
+          focus.push(`• Pertahankan akuisisi kontak member baru melalui kasir/QR promo di toko dan segmentasikan broadcast agar tingkat opt-out tetap rendah.`);
+        } else {
+          focus.push(`• Tingkatkan penambahan kontak baru lewat QR code katalog/promo di area kasir & fitting room, serta atur jadwal kirim pesan agar tidak memicu blokir.`);
+        }
+
+        document.getElementById("keyWins").value = wins.join("\n");
+        document.getElementById("challenges").value = challenges.join("\n");
+        document.getElementById("actionPlanSummary").value = focus.join("\n");
+        return;
+      }
+
       if (net > 0 || fWoW > 0) {
         wins.push(`• Pertumbuhan ${audLabel} positif: bertambah bersih ${net >= 0 ? "+" : ""}${net} (${gained} baru vs ${lost} keluar) menjadi ${fNow.toLocaleString("id-ID")} (${fWoW >= 0 ? "+" : ""}${fWoW.toFixed(1)}% vs LW).`);
       } else if (fNow > 0 && lost === 0) {
@@ -888,6 +919,22 @@
       const tabBtn3 = document.getElementById("tabBtn3");
       if (tabBtn2) tabBtn2.classList.toggle("hidden", isWA);
       if (tabBtn3) tabBtn3.classList.toggle("hidden", isWA);
+
+      const secB = document.getElementById("sectionBContainer");
+      const secC = document.getElementById("sectionCContainer");
+      const targetErCont = document.getElementById("targetErContainer");
+      const autoExecLabel = document.getElementById("autoExecSummaryLabel");
+      if (secB) secB.classList.toggle("hidden", isWA);
+      if (secC) secC.classList.toggle("hidden", isWA);
+      if (targetErCont) targetErCont.classList.toggle("hidden", isWA);
+      if (autoExecLabel) {
+        autoExecLabel.textContent = isWA ? "Otomatis terisi dari bagian A" : "Otomatis terisi dari A, B & C";
+      }
+
+      ["reach", "views", "engagement"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.required = !isWA;
+      });
 
       if (isWA) {
         showTab(1);
@@ -1145,27 +1192,27 @@
         week,
         picName: document.getElementById("picName").value,
         kpi: {
-          targetER: Number(document.getElementById("targetER").value || 3.5),
+          targetER: platform === "WA" ? 0 : Number(document.getElementById("targetER").value || 3.5),
           followersPrev: fPrev,
           followers: fNow,
           followersWoW: calcWoW(fNow, fPrev),
           gainedFollowers: Number(document.getElementById("gainedFollowers").value || 0),
           lostFollowers: Number(document.getElementById("lostFollowers").value || 0),
           netGrowth: Number(document.getElementById("netGrowth").value),
-          reachPrev: rPrev,
-          reach: rNow,
-          reachWoW: calcWoW(rNow, rPrev),
-          viewsPrev: vPrev,
-          views: vNow,
-          viewsWoW: calcWoW(vNow, vPrev),
-          followerViews: Number(document.getElementById("followerViews").value || 0),
-          nonFollowerViews: Number(document.getElementById("nonFollowerViews").value || 0),
-          profileVisits: Number(document.getElementById("profileVisits").value || 0),
-          linkClicks: Number(document.getElementById("linkClicks").value || 0),
-          engagement: Number(document.getElementById("engagement").value),
-          saves: Number(document.getElementById("saves").value || 0),
-          shares: Number(document.getElementById("shares").value || 0),
-          er: Number(document.getElementById("er").value),
+          reachPrev: platform === "WA" ? 0 : rPrev,
+          reach: platform === "WA" ? 0 : rNow,
+          reachWoW: platform === "WA" ? 0 : calcWoW(rNow, rPrev),
+          viewsPrev: platform === "WA" ? 0 : vPrev,
+          views: platform === "WA" ? 0 : vNow,
+          viewsWoW: platform === "WA" ? 0 : calcWoW(vNow, vPrev),
+          followerViews: platform === "WA" ? 0 : Number(document.getElementById("followerViews").value || 0),
+          nonFollowerViews: platform === "WA" ? 0 : Number(document.getElementById("nonFollowerViews").value || 0),
+          profileVisits: platform === "WA" ? 0 : Number(document.getElementById("profileVisits").value || 0),
+          linkClicks: platform === "WA" ? 0 : Number(document.getElementById("linkClicks").value || 0),
+          engagement: platform === "WA" ? 0 : Number(document.getElementById("engagement").value || 0),
+          saves: platform === "WA" ? 0 : Number(document.getElementById("saves").value || 0),
+          shares: platform === "WA" ? 0 : Number(document.getElementById("shares").value || 0),
+          er: platform === "WA" ? 0 : Number(document.getElementById("er").value || 0),
         },
         traffic: {
           peakTraffic: document.getElementById("peakTraffic").value,
