@@ -1,81 +1,372 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Login — SosmedPulse MDS Sumatera 2 Command Hub</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login — Matahari Sumatera 2 | Sosmed Command Hub</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23dc2626'/%3E%3Cpath d='M16 44V20h7l9 14 9-14h7v24h-6.5V30.5L32 43l-9.5-12.5V44H16z' fill='%23ffffff'/%3E%3C/svg%3E">
+
+  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Firebase SDK -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            matahari: {
+              red: '#E11D48',
+              crimson: '#C8102E',
+              dark: '#9F1239',
+              navy: '#0F172A',
+            }
+          },
+          animation: {
+            'float-slow': 'float 7s ease-in-out infinite',
+            'float-delayed': 'float 8s ease-in-out 2.5s infinite',
+            'float-reverse': 'floatReverse 9s ease-in-out 1s infinite',
+            'pulse-soft': 'pulseSoft 6s ease-in-out infinite',
+          },
+          keyframes: {
+            float: {
+              '0%, 100%': { transform: 'translateY(0px) rotate(0deg)' },
+              '50%': { transform: 'translateY(-14px) rotate(2deg)' },
+            },
+            floatReverse: {
+              '0%, 100%': { transform: 'translateY(0px) rotate(0deg)' },
+              '50%': { transform: 'translateY(12px) rotate(-2deg)' },
+            },
+            pulseSoft: {
+              '0%, 100%': { opacity: '0.55', transform: 'scale(1)' },
+              '50%': { opacity: '0.8', transform: 'scale(1.05)' },
+            }
+          }
+        }
+      }
+    }
+  </script>
+
   <style>
-    html, body {
-      height: 100%;
-      overflow-x: hidden;
-      touch-action: pan-y;
+    .bg-command-mesh {
+      background-color: #eef2f6;
+      background-image:
+        radial-gradient(at 12% 18%, rgba(232, 195, 224, 0.75) 0px, transparent 50%),
+        radial-gradient(at 88% 15%, rgba(196, 218, 245, 0.8) 0px, transparent 52%),
+        radial-gradient(at 85% 82%, rgba(153, 213, 201, 0.7) 0px, transparent 55%),
+        radial-gradient(at 15% 85%, rgba(213, 205, 238, 0.75) 0px, transparent 50%),
+        linear-gradient(135deg, #e5dce8 0%, #dce6f0 50%, #cde0dc 100%);
     }
-    body {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      background-color: #dcebf2;
-      background-image: url('bg-login.jpg');
-      background-size: cover;
-      background-position: center bottom;
+
+    .poly-overlay {
+      background-image: linear-gradient(120deg, rgba(255,255,255,0.28) 0%, rgba(255,255,255,0.02) 45%, rgba(15,23,42,0.03) 100%);
+    }
+
+    select.custom-select {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23475569' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");
       background-repeat: no-repeat;
-      background-attachment: fixed;
+      background-position: right 0.95rem center;
+      background-size: 1.1rem;
     }
-    .login-card {
-      background: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      box-shadow: 0 24px 48px -12px rgba(15, 23, 42, 0.28);
+
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
     }
   </style>
 </head>
-<body class="min-h-screen flex items-center justify-center px-3 py-5 sm:p-6 text-slate-800">
-  <div class="login-card rounded-3xl w-full max-w-[800px] sm:max-w-md min-h-[74vh] sm:min-h-0 flex flex-col justify-between overflow-hidden border border-white/80">
-    <div class="bg-gradient-to-r from-red-700 via-red-600 to-rose-600 px-6 py-5 sm:py-6 text-center text-white">
-      <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">MATAHARI</h1>
-      <p class="text-xs font-semibold text-amber-100 tracking-wider uppercase mt-1">SUMATERA 2 — SOSMED COMMAND HUB</p>
+<body class="bg-command-mesh min-h-screen flex flex-col justify-between relative overflow-x-hidden selection:bg-rose-600 selection:text-white">
+
+  <!-- Dekorasi Latar Belakang: Geometris & Elemen Kreator Sosmed -->
+  <div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
+    <div class="absolute inset-0 poly-overlay"></div>
+
+    <div class="absolute -top-24 -left-24 w-96 h-96 bg-pink-300/30 rounded-full blur-3xl animate-pulse-soft"></div>
+    <div class="absolute top-1/4 -right-24 w-96 h-96 bg-teal-300/30 rounded-full blur-3xl animate-pulse-soft"></div>
+    <div class="absolute -bottom-24 left-1/3 w-96 h-96 bg-indigo-300/25 rounded-full blur-3xl"></div>
+
+    <!-- Floating Badge: Instagram -->
+    <div class="hidden sm:flex items-center justify-center absolute top-[10%] left-[7%] lg:left-[12%] animate-float-slow opacity-90">
+      <div class="w-20 h-20 lg:w-24 lg:h-24 rounded-[26px] bg-gradient-to-tr from-amber-400 via-pink-500 to-purple-600 p-1 shadow-xl shadow-pink-500/20 -rotate-12">
+        <div class="w-full h-full rounded-[22px] bg-white/15 backdrop-blur-sm flex items-center justify-center border border-white/40">
+          <svg class="w-11 h-11 lg:w-12 lg:h-12 text-white drop-shadow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect width="20" height="20" x="2" y="2" rx="5" ry="5"></rect>
+            <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+            <line x1="17.5" x2="17.51" y1="6.5" y2="6.5"></line>
+          </svg>
+        </div>
+      </div>
     </div>
 
-    <div class="p-6 sm:p-8 flex-1 flex flex-col justify-center space-y-5">
-      <div class="space-y-1.5">
-        <label class="block text-xs font-bold text-slate-700">Pilih Cabang Toko</label>
-        <select id="quickSelect" onchange="fillStoreEmail(this.value)" class="w-full border border-slate-300 rounded-xl px-3.5 py-3 text-base sm:text-sm bg-white font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-red-500/30 focus:border-red-600">
-          <option value="">-- Pilih Akun Admin / Cabang Toko --</option>
-        </select>
+    <!-- Floating Badge: TikTok -->
+    <div class="hidden sm:flex items-center justify-center absolute top-[11%] right-[7%] lg:right-[12%] animate-float-delayed opacity-90">
+      <div class="w-20 h-20 lg:w-24 lg:h-24 rounded-[26px] bg-slate-900 shadow-xl shadow-slate-900/20 rotate-12 relative flex items-center justify-center border border-white/20">
+        <svg class="w-11 h-11 lg:w-12 lg:h-12 text-cyan-400 absolute translate-x-[2px] -translate-y-[1px] opacity-80" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/>
+        </svg>
+        <svg class="w-11 h-11 lg:w-12 lg:h-12 text-rose-500 absolute -translate-x-[2px] translate-y-[1px] opacity-80" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/>
+        </svg>
+        <svg class="w-11 h-11 lg:w-12 lg:h-12 text-white relative z-10" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/>
+        </svg>
       </div>
+    </div>
 
-      <form id="loginForm" class="space-y-4">
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1.5">Email</label>
-          <input type="email" id="email" required placeholder="spv.area.312@matahari.com" class="w-full border border-slate-300 rounded-xl px-4 py-3 text-base sm:text-sm bg-slate-50/70 focus:bg-white focus:outline-none focus:ring-2 focus:ring-red-500/30 focus:border-red-600">
+    <!-- Floating Badge: WhatsApp -->
+    <div class="hidden md:flex items-center justify-center absolute bottom-[18%] left-[8%] lg:left-[13%] animate-float-reverse opacity-90">
+      <div class="w-20 h-20 rounded-full bg-gradient-to-br from-emerald-400 to-green-600 p-1 shadow-xl shadow-emerald-600/20 -rotate-6">
+        <div class="w-full h-full rounded-full bg-white/15 backdrop-blur-sm flex items-center justify-center border border-white/40">
+          <svg class="w-10 h-10 text-white" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/>
+          </svg>
         </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1.5">Password</label>
-          <div class="relative">
-            <input type="password" id="password" required placeholder="••••••••" class="w-full border border-slate-300 rounded-xl px-4 py-3 pr-14 text-base sm:text-sm bg-slate-50/70 focus:bg-white focus:outline-none focus:ring-2 focus:ring-red-500/30 focus:border-red-600">
-            <button type="button" onclick="togglePass()" class="absolute inset-y-0 right-0 px-3.5 text-slate-500 hover:text-slate-800 text-xs font-semibold">Lihat</button>
-          </div>
-        </div>
-        <div id="errorMsg" class="hidden text-xs text-red-700 bg-red-50 p-3 rounded-xl border border-red-200 font-medium"></div>
-        <button type="submit" id="btnLogin" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-3.5 rounded-xl text-base sm:text-sm shadow transition mt-1">
-          Masuk
-        </button>
-      </form>
-      <p class="text-center text-[11px] text-slate-400 pt-2">© 2026 Matahari Sumatera 2 • Sosmed Command Hub</p>
+      </div>
+    </div>
+
+    <!-- Floating Badge: Analytics -->
+    <div class="hidden md:flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-white/60 backdrop-blur-md border border-white/70 shadow-lg absolute bottom-[16%] right-[7%] lg:right-[11%] animate-float-slow">
+      <div class="w-9 h-9 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center">
+        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+        </svg>
+      </div>
+      <div>
+        <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Weekly Report</p>
+        <p class="text-xs font-bold text-slate-800">Sumatera 2 Hub</p>
+      </div>
     </div>
   </div>
+
+  <div class="h-4 sm:h-6"></div>
+
+  <!-- Kontainer Utama Centerpiece Card -->
+  <main class="relative z-10 w-full max-w-[440px] mx-auto px-4 my-auto">
+    <div class="bg-white/95 backdrop-blur-xl rounded-[26px] shadow-[0_24px_60px_-15px_rgba(15,23,42,0.18)] border border-white/80 overflow-hidden transition-all duration-300">
+
+      <!-- Header Merah Khas Matahari -->
+      <div class="bg-gradient-to-r from-[#B91C1C] via-[#DC2626] to-[#E11D48] px-6 py-7 text-center relative overflow-hidden">
+        <div class="absolute -top-10 -right-10 w-32 h-32 rounded-full bg-white/10 pointer-events-none"></div>
+        <div class="absolute -bottom-12 -left-10 w-28 h-28 rounded-full bg-black/10 pointer-events-none"></div>
+
+        <div class="inline-flex items-center justify-center w-11 h-11 rounded-2xl bg-white/15 backdrop-blur-sm border border-white/25 mb-2.5 shadow-inner">
+          <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2"></path>
+            <path d="M12 20v2"></path>
+            <path d="m4.93 4.93 1.41 1.41"></path>
+            <path d="m17.66 17.66 1.41 1.41"></path>
+            <path d="M2 12h2"></path>
+            <path d="M20 12h2"></path>
+            <path d="m6.34 17.66-1.41 1.41"></path>
+            <path d="m19.07 4.93-1.41 1.41"></path>
+          </svg>
+        </div>
+
+        <h1 class="font-display text-2xl sm:text-[26px] font-extrabold tracking-tight text-white leading-tight">
+          MATAHARI
+        </h1>
+        <p class="mt-1 text-[11px] sm:text-xs font-semibold tracking-[0.14em] text-rose-100 uppercase">
+          SUMATERA 2 — SOSMED COMMAND HUB
+        </p>
+      </div>
+
+      <!-- Body Form -->
+      <div class="p-6 sm:p-8">
+        <div id="formAlert" class="hidden mb-5 p-3.5 rounded-xl text-xs font-medium flex items-start gap-2.5 transition-all">
+          <svg id="formAlertIcon" class="w-4 h-4 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span id="formAlertText">Silakan lengkapi data akun terlebih dahulu.</span>
+        </div>
+
+        <form id="loginForm" class="space-y-4">
+          <!-- Field 1: Pilih Cabang Toko -->
+          <div>
+            <label for="quickSelect" class="block text-xs font-semibold text-slate-700 mb-1.5">
+              Pilih Cabang Toko
+            </label>
+            <div class="relative">
+              <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                </svg>
+              </div>
+              <select
+                id="quickSelect"
+                onchange="fillStoreEmail(this.value)"
+                class="custom-select w-full pl-10 pr-9 py-2.5 text-base sm:text-sm text-slate-800 bg-slate-50/90 hover:bg-slate-50 border border-slate-200/90 rounded-xl focus:outline-none focus:bg-white focus:border-rose-500 focus:ring-4 focus:ring-rose-500/10 transition-all cursor-pointer"
+              >
+                <option value="">-- Pilih Akun Admin / Cabang Toko --</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Field 2: Email -->
+          <div>
+            <label for="email" class="block text-xs font-semibold text-slate-700 mb-1.5">
+              Email
+            </label>
+            <div class="relative">
+              <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                </svg>
+              </div>
+              <input
+                type="email"
+                id="email"
+                name="email"
+                required
+                placeholder="spv.area.312@matahari.com"
+                class="w-full pl-10 pr-4 py-2.5 text-base sm:text-sm text-slate-800 bg-[#EEF4FF]/80 hover:bg-[#EEF4FF] border border-slate-200/90 rounded-xl focus:outline-none focus:bg-white focus:border-rose-500 focus:ring-4 focus:ring-rose-500/10 transition-all"
+              />
+            </div>
+          </div>
+
+          <!-- Field 3: Password -->
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label for="password" class="block text-xs font-semibold text-slate-700">
+                Password
+              </label>
+              <button
+                type="button"
+                id="forgotBtn"
+                class="text-[11px] font-medium text-slate-500 hover:text-rose-600 transition-colors"
+              >
+                Lupa password?
+              </button>
+            </div>
+            <div class="relative">
+              <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                </svg>
+              </div>
+              <input
+                type="password"
+                id="password"
+                name="password"
+                required
+                placeholder="Masukkan kata sandi"
+                class="w-full pl-10 pr-16 py-2.5 text-base sm:text-sm text-slate-800 bg-[#EEF4FF]/80 hover:bg-[#EEF4FF] border border-slate-200/90 rounded-xl focus:outline-none focus:bg-white focus:border-rose-500 focus:ring-4 focus:ring-rose-500/10 transition-all"
+              />
+              <button
+                type="button"
+                onclick="togglePass()"
+                id="togglePasswordBtn"
+                class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-xs font-semibold text-slate-500 hover:text-slate-800 transition-colors select-none"
+              >
+                Lihat
+              </button>
+            </div>
+          </div>
+
+          <!-- Tombol Submit: Masuk -->
+          <div class="pt-2">
+            <button
+              type="submit"
+              id="btnLogin"
+              class="w-full py-3 px-4 rounded-xl bg-[#0F172A] hover:bg-[#1E293B] active:scale-[0.99] text-white font-display font-bold text-sm tracking-wide shadow-lg shadow-slate-900/20 hover:shadow-xl hover:shadow-slate-900/25 transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <span id="submitBtnText">Masuk</span>
+              <svg id="submitBtnArrow" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+              </svg>
+              <svg id="submitSpinner" class="hidden animate-spin h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+              </svg>
+            </button>
+          </div>
+        </form>
+
+        <div class="mt-6 pt-4 border-t border-slate-100 text-center">
+          <p class="text-[11px] font-medium text-slate-400">
+            © 2026 Matahari Sumatera 2 • Sosmed Command Hub
+          </p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Modal Bantuan Lupa Password -->
+  <div id="helpModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm transition-opacity">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-100">
+      <div class="flex items-center justify-between mb-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <h3 class="font-display font-bold text-slate-800 text-base">Bantuan Akses Akun</h3>
+        </div>
+        <button type="button" id="closeModalBtn" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <p class="text-xs text-slate-600 leading-relaxed mb-4">
+        Untuk reset password akun cabang toko atau pendaftaran admin PIC Sosmed baru, silakan hubungi <strong>SPV Area Sumatera 2</strong> melalui grup koordinasi internal.
+      </p>
+      <button type="button" id="confirmModalBtn" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition-colors">
+        Mengerti
+      </button>
+    </div>
+  </div>
+
+  <div class="h-4 sm:h-6"></div>
 
   <script src="config.js"></script>
   <script>
     const quickSelect = document.getElementById("quickSelect");
+    const emailInput = document.getElementById("email");
+    const passwordInput = document.getElementById("password");
+    const togglePasswordBtn = document.getElementById("togglePasswordBtn");
+    const formAlert = document.getElementById("formAlert");
+    const formAlertText = document.getElementById("formAlertText");
+    const btnLogin = document.getElementById("btnLogin");
+    const submitBtnText = document.getElementById("submitBtnText");
+    const submitBtnArrow = document.getElementById("submitBtnArrow");
+    const submitSpinner = document.getElementById("submitSpinner");
 
     function togglePass() {
-      const inp = document.getElementById("password");
-      inp.type = inp.type === "password" ? "text" : "password";
+      const isPass = passwordInput.type === "password";
+      passwordInput.type = isPass ? "text" : "password";
+      togglePasswordBtn.textContent = isPass ? "Sembunyikan" : "Lihat";
+    }
+
+    function showAlert(message) {
+      formAlertText.textContent = message;
+      formAlert.classList.remove("hidden");
+      formAlert.classList.add("bg-rose-50", "text-rose-700", "border", "border-rose-200");
+    }
+
+    function hideAlert() {
+      formAlert.classList.add("hidden");
     }
 
     function renderDropdown(customMap = {}) {
@@ -112,19 +403,22 @@
     }
 
     function fillStoreEmail(email) {
-      if (email) document.getElementById("email").value = email;
+      if (email) emailInput.value = email;
+      hideAlert();
     }
 
     document.getElementById("loginForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const email = document.getElementById("email").value.trim().toLowerCase();
-      const password = document.getElementById("password").value;
-      const errBox = document.getElementById("errorMsg");
-      const btn = document.getElementById("btnLogin");
+      hideAlert();
 
-      errBox.classList.add("hidden");
-      btn.disabled = true;
-      btn.textContent = "Memverifikasi...";
+      const email = emailInput.value.trim().toLowerCase();
+      const password = passwordInput.value;
+
+      btnLogin.disabled = true;
+      btnLogin.classList.add("opacity-85", "cursor-not-allowed");
+      submitBtnText.textContent = "Memverifikasi...";
+      submitBtnArrow.classList.add("hidden");
+      submitSpinner.classList.remove("hidden");
 
       try {
         const cred = await auth.signInWithEmailAndPassword(email, password);
@@ -146,11 +440,35 @@
         sessionStorage.setItem("mds_sosmed_user", JSON.stringify(sessionData));
         window.location.href = sessionData.role === "admin" ? "dashboard.html" : "input.html";
       } catch (err) {
-        errBox.textContent = "Login gagal: " + err.message;
-        errBox.classList.remove("hidden");
-        btn.disabled = false;
-        btn.textContent = "Masuk";
+        showAlert("Login gagal: " + err.message);
+        btnLogin.disabled = false;
+        btnLogin.classList.remove("opacity-85", "cursor-not-allowed");
+        submitBtnText.textContent = "Masuk";
+        submitBtnArrow.classList.remove("hidden");
+        submitSpinner.classList.add("hidden");
       }
+    });
+
+    // Modal Bantuan
+    const forgotBtn = document.getElementById("forgotBtn");
+    const helpModal = document.getElementById("helpModal");
+    const closeModalBtn = document.getElementById("closeModalBtn");
+    const confirmModalBtn = document.getElementById("confirmModalBtn");
+
+    function openModal() {
+      helpModal.classList.remove("hidden");
+      helpModal.classList.add("flex");
+    }
+    function closeModal() {
+      helpModal.classList.add("hidden");
+      helpModal.classList.remove("flex");
+    }
+
+    forgotBtn.addEventListener("click", openModal);
+    closeModalBtn.addEventListener("click", closeModal);
+    confirmModalBtn.addEventListener("click", closeModal);
+    helpModal.addEventListener("click", (e) => {
+      if (e.target === helpModal) closeModal();
     });
 
     loadDynamicEmails();
