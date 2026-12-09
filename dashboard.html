@@ -293,25 +293,25 @@
           <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><span class="text-slate-500 block">Reels / Katalog</span><strong id="detDistReels" class="text-base text-slate-900">0</strong></div>
           <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><span class="text-slate-500 block">Live / WA Group</span><strong id="detDistLive" class="text-base text-slate-900">0</strong></div>
         </div>
-        <div class="overflow-x-auto rounded-xl border border-slate-200">
-          <table class="w-full text-xs text-left">
-            <thead class="bg-slate-100 text-slate-700 font-bold uppercase">
-              <tr>
-                <th class="p-2.5">Toko & Kanal</th>
-                <th class="p-2.5">Tanggal</th>
-                <th class="p-2.5">Judul / Topik Konten</th>
-                <th class="p-2.5">Format</th>
-                <th class="p-2.5">Pilar</th>
-                <th class="p-2.5 text-right">Reach/Views</th>
-                <th class="p-2.5 text-right">Like/Baca</th>
-                <th class="p-2.5 text-right">Komen/Balas</th>
-                <th class="p-2.5 text-right">Share/Fwd</th>
-                <th class="p-2.5 text-right">Saves</th>
-                <th class="p-2.5 text-right">ER %</th>
-              </tr>
-            </thead>
-            <tbody id="detContentTable" class="divide-y divide-slate-200"></tbody>
-          </table>
+
+        <div class="rounded-2xl border border-slate-200 bg-gradient-to-br from-slate-50 via-white to-rose-50/40 p-5 shadow-sm">
+          <div class="flex flex-wrap justify-between items-center gap-2 mb-4">
+            <div>
+              <h3 class="text-sm font-extrabold text-slate-900 tracking-tight">Diagram Pie 3D Distribusi Jenis Konten</h3>
+              <p class="text-[11px] text-slate-500">Otomatis dari Postingan / Broadcast, Stories / Status, Reels / Katalog, dan Live / WA Group</p>
+            </div>
+            <span id="contentPieTotalBadge" class="px-3 py-1 rounded-full bg-rose-100 text-rose-800 font-extrabold text-[11px]">Total: 0</span>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+            <div class="lg:col-span-4 flex items-center justify-center">
+              <div class="relative w-full max-w-[330px]" style="perspective: 900px;">
+                <svg id="content3DPieSvg" viewBox="0 0 360 250" class="w-full h-auto overflow-visible" style="filter: drop-shadow(0 18px 20px rgba(15, 23, 42, 0.22));"></svg>
+              </div>
+            </div>
+            <div class="lg:col-span-4 flex flex-col justify-center space-y-2.5" id="content3DPieLegend"></div>
+            <div class="lg:col-span-4 flex flex-col justify-between rounded-2xl border border-indigo-200/80 bg-gradient-to-br from-indigo-50/90 via-white to-purple-50/70 p-4 shadow-sm" id="content3DAiInsight"></div>
+          </div>
         </div>
       </div>
 
@@ -857,31 +857,230 @@
         ? (rangkumanHeader + (planItems.join("\n\n") || "Belum ada catatan fokus minggu depan."))
         : "Belum ada data rencana aksi untuk filter ini.";
 
-      // Tab 2 Content Distribution & Top Content
-      const sumDist = (k) => rows.reduce((a, b) => a + Number(b.contentDistribution?.[k] || 0), 0);
-      document.getElementById("detDistFeed").textContent = sumDist("feed").toLocaleString("id-ID");
-      document.getElementById("detDistStory").textContent = sumDist("story").toLocaleString("id-ID");
-      document.getElementById("detDistReels").textContent = sumDist("reels").toLocaleString("id-ID");
-      document.getElementById("detDistLive").textContent = sumDist("live").toLocaleString("id-ID");
+      // Tab 2 Content Distribution 3D Pie Chart
+      const vFeed = rows.reduce((a, b) => a + Number(b.contentDistribution?.feed || 0), 0);
+      const vStory = rows.reduce((a, b) => a + Number(b.contentDistribution?.story || 0), 0);
+      const vReels = rows.reduce((a, b) => a + Number(b.contentDistribution?.reels || 0), 0);
+      const vLive = rows.reduce((a, b) => a + Number(b.contentDistribution?.live || 0), 0);
 
-      const contentRows = rows.flatMap(r => (r.contents || []).map(c => ({ ...c, store: `${r.loc} (${r.platform})` })));
-      document.getElementById("detContentTable").innerHTML = contentRows.length
-        ? contentRows.map(c => `
-          <tr class="hover:bg-slate-50">
-            <td class="p-2.5 font-bold">${c.store}</td>
-            <td class="p-2.5">${c.date || "-"}</td>
-            <td class="p-2.5 font-semibold text-slate-800">${c.title}</td>
-            <td class="p-2.5">${c.format || "-"}</td>
-            <td class="p-2.5">${c.pillar || "-"}</td>
-            <td class="p-2.5 text-right">${Number(c.reach||0).toLocaleString("id-ID")}</td>
-            <td class="p-2.5 text-right">${Number(c.likes||0)}</td>
-            <td class="p-2.5 text-right">${Number(c.comments||0)}</td>
-            <td class="p-2.5 text-right">${Number(c.shares||0)}</td>
-            <td class="p-2.5 text-right">${Number(c.saves||0)}</td>
-            <td class="p-2.5 text-right font-bold text-indigo-700">${Number(c.er||0).toFixed(2)}%</td>
-          </tr>
-        `).join("")
-        : `<tr><td colspan="11" class="p-4 text-center text-slate-400">Belum ada rekap unggahan konten pada filter ini.</td></tr>`;
+      document.getElementById("detDistFeed").textContent = vFeed.toLocaleString("id-ID");
+      document.getElementById("detDistStory").textContent = vStory.toLocaleString("id-ID");
+      document.getElementById("detDistReels").textContent = vReels.toLocaleString("id-ID");
+      document.getElementById("detDistLive").textContent = vLive.toLocaleString("id-ID");
+
+      const pieItems = [
+        { label: "Postingan / Broadcast", value: vFeed, top: "#F43F5E", side: "#9F1239", badge: "bg-rose-50 border-rose-200 text-rose-700", dot: "#F43F5E" },
+        { label: "Stories / Status", value: vStory, top: "#6366F1", side: "#3730A3", badge: "bg-indigo-50 border-indigo-200 text-indigo-700", dot: "#6366F1" },
+        { label: "Reels / Katalog", value: vReels, top: "#10B981", side: "#065F46", badge: "bg-emerald-50 border-emerald-200 text-emerald-700", dot: "#10B981" },
+        { label: "Live / WA Group", value: vLive, top: "#F59E0B", side: "#92400E", badge: "bg-amber-50 border-amber-200 text-amber-700", dot: "#F59E0B" }
+      ];
+
+      const totalPie = pieItems.reduce((acc, it) => acc + it.value, 0);
+      const totalBadgeEl = document.getElementById("contentPieTotalBadge");
+      if (totalBadgeEl) totalBadgeEl.textContent = `Total: ${totalPie.toLocaleString("id-ID")}`;
+
+      const svgEl = document.getElementById("content3DPieSvg");
+      const legendEl = document.getElementById("content3DPieLegend");
+
+      if (svgEl) {
+        const cx = 180, cy = 112, rx = 122, ry = 68, depth = 24;
+        const polar = (angRad, rX, rY, offsetY = 0) => ({
+          x: cx + rX * Math.cos(angRad),
+          y: cy + offsetY + rY * Math.sin(angRad)
+        });
+
+        let defsHtml = `
+          <defs>
+            <radialGradient id="pie3DGloss" cx="35%" cy="28%" r="70%">
+              <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.45"/>
+              <stop offset="60%" stop-color="#FFFFFF" stop-opacity="0.08"/>
+              <stop offset="100%" stop-color="#0F172A" stop-opacity="0.16"/>
+            </radialGradient>
+            <ellipse id="pie3DShadowBase" cx="${cx}" cy="${cy + depth + 10}" rx="${rx * 0.96}" ry="${ry * 0.95}" fill="rgba(15,23,42,0.16)"/>
+          </defs>
+          <use href="#pie3DShadowBase"/>
+        `;
+
+        if (totalPie <= 0) {
+          defsHtml += `
+            <ellipse cx="${cx}" cy="${cy + depth}" rx="${rx}" ry="${ry}" fill="#CBD5E1"/>
+            <ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#E2E8F0" stroke="#FFFFFF" stroke-width="2"/>
+            <text x="${cx}" y="${cy + 4}" text-anchor="middle" fill="#64748B" font-size="12" font-weight="700">Belum Ada Data Konten</text>
+          `;
+          svgEl.innerHTML = defsHtml;
+        } else {
+          const activeSlices = [];
+          let curAngle = -Math.PI / 2;
+          pieItems.forEach((item, idx) => {
+            if (item.value > 0) {
+              const sweep = (item.value / totalPie) * Math.PI * 2;
+              activeSlices.push({
+                ...item,
+                idx,
+                start: curAngle,
+                end: curAngle + sweep,
+                pct: (item.value / totalPie) * 100
+              });
+              curAngle += sweep;
+            }
+          });
+
+          const sidePaths = [];
+          const topPaths = [];
+          const labelNodes = [];
+
+          activeSlices.forEach((sl) => {
+            const p1Top = polar(sl.start, rx, ry, 0);
+            const p2Top = polar(sl.end, rx, ry, 0);
+            const p1Bot = polar(sl.start, rx, ry, depth);
+            const p2Bot = polar(sl.end, rx, ry, depth);
+            const largeArc = (sl.end - sl.start) > Math.PI ? 1 : 0;
+
+            const sStart = Math.max(sl.start, 0);
+            const sEnd = Math.min(sl.end, Math.PI);
+            if (sEnd > sStart) {
+              const sp1Top = polar(sStart, rx, ry, 0);
+              const sp2Top = polar(sEnd, rx, ry, 0);
+              const sp1Bot = polar(sStart, rx, ry, depth);
+              const sp2Bot = polar(sEnd, rx, ry, depth);
+              const sLarge = (sEnd - sStart) > Math.PI ? 1 : 0;
+              sidePaths.push(`
+                <path d="M ${sp1Top.x.toFixed(2)} ${sp1Top.y.toFixed(2)}
+                         A ${rx} ${ry} 0 ${sLarge} 1 ${sp2Top.x.toFixed(2)} ${sp2Top.y.toFixed(2)}
+                         L ${sp2Bot.x.toFixed(2)} ${sp2Bot.y.toFixed(2)}
+                         A ${rx} ${ry} 0 ${sLarge} 0 ${sp1Bot.x.toFixed(2)} ${sp1Bot.y.toFixed(2)} Z"
+                      fill="${sl.side}" stroke="${sl.side}" stroke-width="0.6"/>
+              `);
+            }
+
+            if (activeSlices.length === 1) {
+              topPaths.push(`
+                <ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${sl.top}" stroke="#FFFFFF" stroke-width="2.5"/>
+                <ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="url(#pie3DGloss)" pointer-events="none"/>
+              `);
+            } else {
+              topPaths.push(`
+                <path d="M ${cx} ${cy}
+                         L ${p1Top.x.toFixed(2)} ${p1Top.y.toFixed(2)}
+                         A ${rx} ${ry} 0 ${largeArc} 1 ${p2Top.x.toFixed(2)} ${p2Top.y.toFixed(2)} Z"
+                      fill="${sl.top}" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="round"/>
+                <path d="M ${cx} ${cy}
+                         L ${p1Top.x.toFixed(2)} ${p1Top.y.toFixed(2)}
+                         A ${rx} ${ry} 0 ${largeArc} 1 ${p2Top.x.toFixed(2)} ${p2Top.y.toFixed(2)} Z"
+                      fill="url(#pie3DGloss)" pointer-events="none"/>
+              `);
+            }
+
+            const midAng = (sl.start + sl.end) / 2;
+            const lx = cx + (rx * 0.62) * Math.cos(midAng);
+            const ly = cy + (ry * 0.62) * Math.sin(midAng);
+            if (sl.pct >= 6) {
+              labelNodes.push(`
+                <g>
+                  <rect x="${(lx - 22).toFixed(1)}" y="${(ly - 10).toFixed(1)}" width="44" height="20" rx="8" fill="rgba(15,23,42,0.72)"/>
+                  <text x="${lx.toFixed(1)}" y="${(ly + 3.5).toFixed(1)}" text-anchor="middle" fill="#FFFFFF" font-size="10.5" font-weight="800">${sl.pct.toFixed(1)}%</text>
+                </g>
+              `);
+            }
+          });
+
+          svgEl.innerHTML = defsHtml + sidePaths.join("") + topPaths.join("") + labelNodes.join("");
+        }
+      }
+
+      if (legendEl) {
+        legendEl.innerHTML = pieItems.map(it => {
+          const pct = totalPie > 0 ? ((it.value / totalPie) * 100).toFixed(1) : "0.0";
+          const barW = totalPie > 0 ? Math.max(4, Math.round((it.value / totalPie) * 100)) : 0;
+          return `
+            <div class="p-3 rounded-xl border bg-white ${it.badge.split(" ").slice(1).join(" ")} shadow-2xs">
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <div class="flex items-center gap-2">
+                  <span class="w-3.5 h-3.5 rounded-sm inline-block shadow-xs" style="background:${it.top}; box-shadow: 0 2px 0 ${it.side};"></span>
+                  <span class="font-extrabold text-slate-800">${it.label}</span>
+                </div>
+                <span class="font-extrabold text-slate-900">${it.value.toLocaleString("id-ID")} <span class="text-slate-500 font-bold">(${pct}%)</span></span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+                <div class="h-full rounded-full transition-all duration-300" style="width:${barW}%; background:${it.top};"></div>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      const aiBoxEl = document.getElementById("content3DAiInsight");
+      if (aiBoxEl) {
+        if (totalPie <= 0) {
+          aiBoxEl.innerHTML = `
+            <div class="space-y-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded-md bg-indigo-600 text-white text-[10px] font-extrabold tracking-wider uppercase">✨ AI Insight</span>
+                <span class="text-xs font-extrabold text-slate-800">Analisis Format Konten</span>
+              </div>
+              <p class="text-[11px] text-slate-500 leading-relaxed">Belum ada data konten pada filter aktif untuk dianalisis. Silakan pilih periode minggu lain atau input laporan konten baru.</p>
+            </div>
+          `;
+        } else {
+          const sortedFormats = [...pieItems].sort((a, b) => b.value - a.value);
+          const topFmt = sortedFormats[0];
+          const secondFmt = sortedFormats[1];
+          const zeroFormats = pieItems.filter(it => it.value === 0).map(it => it.label);
+          const topPct = ((topFmt.value / totalPie) * 100).toFixed(1);
+          const secondPct = ((secondFmt.value / totalPie) * 100).toFixed(1);
+
+          let imbalanceNote = "";
+          if (Number(topPct) >= 65) {
+            imbalanceNote = `Distribusi sangat terkonsentrasi pada <strong>${topFmt.label} (${topPct}%)</strong>. Perlu diversifikasi agar jangkauan non-pengikut tidak stagnan.`;
+          } else {
+            imbalanceNote = `Komposisi dipimpin oleh <strong>${topFmt.label} (${topPct}%)</strong> diikuti <strong>${secondFmt.label} (${secondPct}%)</strong> dengan sebaran cukup sehat.`;
+          }
+
+          const actionTips = [];
+          if (vReels === 0 || (vReels / totalPie) < 0.25) {
+            actionTips.push("Tingkatkan porsi <strong>Reels / Katalog</strong> minimal 25–30% untuk menjaring audiens baru (non-followers) di sekitar area toko.");
+          }
+          if (vLive === 0) {
+            actionTips.push("Jadwalkan sesi <strong>Live / WA Group</strong> (1x/minggu) saat jam promo weekend untuk mendorong konversi langsung.");
+          }
+          if (vFeed === 0 || (vFeed / totalPie) < 0.15) {
+            actionTips.push("Tambahkan <strong>Postingan / Broadcast</strong> katalog harga & promo utama agar informasi tersimpan rapi di profil/chat.");
+          }
+          if (!actionTips.length) {
+            actionTips.push("Pertahankan ritme 4 format aktif dan uji CTA interaktif di Stories/Status untuk menaikkan rasio simpan & bagikan.");
+          }
+
+          aiBoxEl.innerHTML = `
+            <div class="space-y-3">
+              <div class="flex items-center justify-between gap-2 border-b border-indigo-100 pb-2">
+                <div class="flex items-center gap-1.5">
+                  <span class="px-2 py-0.5 rounded-md bg-gradient-to-r from-indigo-600 to-purple-600 text-white text-[10px] font-extrabold tracking-wider uppercase shadow-2xs">✨ AI Insight</span>
+                  <span class="text-xs font-extrabold text-slate-900">Rekomendasi Strategi</span>
+                </div>
+                <span class="text-[10px] font-bold text-indigo-700 bg-indigo-100/80 px-2 py-0.5 rounded-full">Otomatis</span>
+              </div>
+
+              <div class="p-2.5 rounded-xl bg-white/90 border border-indigo-100 text-[11px] text-slate-700 leading-relaxed">
+                <span class="font-extrabold text-indigo-900 block mb-0.5">📊 Pola Dominan:</span>
+                ${imbalanceNote}
+              </div>
+
+              ${zeroFormats.length ? `
+              <div class="p-2.5 rounded-xl bg-amber-50/90 border border-amber-200/80 text-[11px] text-amber-900 leading-relaxed">
+                <span class="font-extrabold block mb-0.5">⚠️ Kanal Kosong (0 Konten):</span>
+                ${zeroFormats.join(", ")} belum dimanfaatkan pada periode ini.
+              </div>` : ""}
+
+              <div class="space-y-1.5 text-[11px] text-slate-700">
+                <span class="font-extrabold text-slate-900 block">🎯 Saran Aksi Berikutnya:</span>
+                <ul class="space-y-1 pl-3.5 list-disc marker:text-indigo-600 leading-relaxed">
+                  ${actionTips.map(t => `<li>${t}</li>`).join("")}
+                </ul>
+              </div>
+            </div>
+          `;
+        }
+      }
 
       // Tab 3 Community Issues
       const issueRows = rows.flatMap(r => (r.community?.issues || []).map(i => ({ ...i, store: `${r.loc} (${r.platform})` })));
