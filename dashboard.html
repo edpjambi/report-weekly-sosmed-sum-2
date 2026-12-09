@@ -474,7 +474,7 @@
           <input type="password" id="geminiApiKeyInput" placeholder="AIzaSy..." class="w-full border border-slate-300 rounded-xl pl-3 pr-16 py-2 text-xs font-mono focus:outline-none focus:border-purple-500">
           <button type="button" onclick="toggleAiKeyVisibility()" id="btnToggleAiKey" class="absolute right-2 px-2 py-1 text-[10px] font-bold text-slate-500 hover:text-slate-800 bg-slate-100 rounded-md">Lihat</button>
         </div>
-        <p class="text-[11px] text-slate-400 mt-1.5">Klik <strong>Generate API Key</strong> di atas untuk membuat key gratis di Google AI Studio, lalu tempel di kolom ini. Key disimpan di browser ini (<code>localStorage</code>) atau otomatis memakai <code>GEMINI_API_KEY</code> dari <code>config.js</code> jika tersedia.</p>
+        <p class="text-[11px] text-slate-400 mt-1.5">Klik <strong>Generate API Key</strong> di atas untuk membuat key gratis di Google AI Studio, lalu tempel di kolom ini. Key otomatis tersinkronisasi ke <strong>Cloud Firestore</strong> sehingga langsung terisi di HP & browser lain tanpa input ulang.</p>
       </div>
       <div class="flex items-center justify-between gap-2 pt-1">
         <button type="button" onclick="testGeminiApiKey()" id="btnTestAiKey" class="px-3 py-2 text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl hover:bg-emerald-100">⚡ Tes Koneksi</button>
@@ -1646,9 +1646,14 @@
       window.print();
     }
 
+    let cloudGeminiApiKey = "";
+
     function getGeminiApiKey() {
       if (typeof GEMINI_API_KEY !== "undefined" && GEMINI_API_KEY && String(GEMINI_API_KEY).trim() !== "") {
         return String(GEMINI_API_KEY).trim();
+      }
+      if (cloudGeminiApiKey && String(cloudGeminiApiKey).trim() !== "") {
+        return String(cloudGeminiApiKey).trim();
       }
       return (localStorage.getItem("mds_gemini_api_key") || "").trim();
     }
@@ -1657,10 +1662,36 @@
       const btn = document.getElementById("btnAiKey");
       if (!btn) return;
       const hasKey = Boolean(getGeminiApiKey());
-      btn.textContent = hasKey ? "🔑 API AI Aktif" : "🔑 Set API AI";
+      btn.textContent = hasKey ? "🔑 API AI Aktif (Cloud)" : "🔑 Set API AI";
       btn.className = hasKey
         ? "px-3 py-2 text-xs font-bold bg-purple-100 text-purple-800 border border-purple-300 rounded-xl hover:bg-purple-200"
         : "px-3 py-2 text-xs font-bold bg-amber-50 text-amber-800 border border-amber-300 rounded-xl hover:bg-amber-100";
+    }
+
+    async function syncAiKeyFromCloud() {
+      try {
+        if (typeof db === "undefined") return;
+        const docSnap = await db.collection("settings").doc("ai_config").get();
+        if (docSnap.exists && docSnap.data()?.geminiApiKey) {
+          cloudGeminiApiKey = String(docSnap.data().geminiApiKey).trim();
+          localStorage.setItem("mds_gemini_api_key", cloudGeminiApiKey);
+          updateAiKeyBadge();
+        } else {
+          // Jika di cloud belum ada tapi di localStorage/config.js ada, otomatis unggah ke cloud
+          const localOrCfg = getGeminiApiKey();
+          if (localOrCfg) {
+            cloudGeminiApiKey = localOrCfg;
+            await db.collection("settings").doc("ai_config").set({
+              geminiApiKey: localOrCfg,
+              updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+              updatedBy: user?.email || "system"
+            }, { merge: true });
+            updateAiKeyBadge();
+          }
+        }
+      } catch (err) {
+        console.warn("Sinkronisasi API Key Cloud dilewati:", err);
+      }
     }
 
     function toggleAiKeyVisibility() {
@@ -1723,7 +1754,7 @@
       const statusEl = document.getElementById("aiKeyStatusMsg");
       if (inp) {
         inp.type = "password";
-        inp.value = localStorage.getItem("mds_gemini_api_key") || "";
+        inp.value = getGeminiApiKey() || "";
       }
       if (btnToggle) btnToggle.textContent = "Lihat";
       if (statusEl) statusEl.className = "hidden text-[11px] font-semibold px-3 py-2 rounded-xl";
@@ -1734,15 +1765,35 @@
       document.getElementById("aiKeyModal").classList.add("hidden");
     }
 
-    function saveAiKey() {
+    async function saveAiKey() {
       const val = document.getElementById("geminiApiKeyInput").value.trim();
-      if (val) localStorage.setItem("mds_gemini_api_key", val);
-      else localStorage.removeItem("mds_gemini_api_key");
+      if (val) {
+        localStorage.setItem("mds_gemini_api_key", val);
+        cloudGeminiApiKey = val;
+        try {
+          await db.collection("settings").doc("ai_config").set({
+            geminiApiKey: val,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+            updatedBy: user?.email || "system"
+          }, { merge: true });
+        } catch (err) {
+          console.warn("Gagal menyimpan API Key ke Cloud Firestore:", err);
+        }
+      } else {
+        localStorage.removeItem("mds_gemini_api_key");
+        cloudGeminiApiKey = "";
+        try {
+          await db.collection("settings").doc("ai_config").delete();
+        } catch (err) {
+          console.warn("Gagal menghapus API Key dari Cloud Firestore:", err);
+        }
+      }
       updateAiKeyBadge();
       closeAiKeyModal();
     }
 
     updateAiKeyBadge();
+    syncAiKeyFromCloud();
 
     function buildDynamicRuleFallback(metrics) {
       const {
