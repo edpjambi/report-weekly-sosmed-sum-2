@@ -366,7 +366,7 @@
             <button type="button" onclick="setDemoPlatform('ALL')" id="demoBtnALL" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-red-600 text-white">Semua Akun</button>
             <button type="button" onclick="setDemoPlatform('IG')" id="demoBtnIG" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">IG</button>
             <button type="button" onclick="setDemoPlatform('TIKTOK')" id="demoBtnTIKTOK" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">TikTok</button>
-            <button type="button" onclick="setDemoPlatform('WA')" id="demoBtnWA" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">WA</button>
+            <button type="button" onclick="setDemoPlatform('WA')" id="demoBtnWA" class="hidden px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">WA</button>
           </div>
         </div>
 
@@ -529,7 +529,26 @@
       renderDashboard(currentData);
     }
 
+    function isWaSelected() {
+      const pVal = document.getElementById("filterPlatform")?.value || "";
+      return pVal === "WA";
+    }
+
+    function syncWaDetailTabs() {
+      const waMode = isWaSelected();
+      const t2 = document.getElementById("dTab2");
+      const t3 = document.getElementById("dTab3");
+      if (t2) t2.classList.toggle("hidden", waMode);
+      if (t3) t3.classList.toggle("hidden", waMode);
+      if (waMode) {
+        showDetailTab(1);
+      }
+    }
+
     function showDetailTab(num) {
+      if (isWaSelected() && num !== 1) {
+        num = 1;
+      }
       // num: 1 -> Ringkasan & Metrik (detailSec1), 2 -> Distribusi Tayangan Berdasarkan Jenis Konten (detailSec2), 3 -> Demografi & Jam Aktif (detailSec5)
       const secMap = { 1: "detailSec1", 2: "detailSec2", 3: "detailSec5" };
       ["detailSec1", "detailSec2", "detailSec3", "detailSec4", "detailSec5"].forEach(id => {
@@ -637,6 +656,7 @@
       renderLeaderboard(currentData);
       renderDashboard(currentData, trendRows, allowedTrendWeeks);
       renderDetailTabs(currentData);
+      syncWaDetailTabs();
     }
 
     function renderHeatmap(targetWeek, scopedRows = allReports) {
