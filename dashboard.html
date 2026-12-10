@@ -102,9 +102,9 @@
       </div>
     </div>
 
-    <!-- 4 COMMAND HUB QUADRANTS (Inspired by Command Hub Layout in Light Mode) -->
+    <!-- 4 COMMAND HUB QUADRANTS -->
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      <!-- QUADRANT 2: STORE OPERATIONS & COMPLIANCE MAP (11 TOKO HEATMAP) -->
+      <!-- QUADRANT 1: STORE OPERATIONS & COMPLIANCE MAP (11 TOKO HEATMAP) -->
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
         <div class="bg-gradient-to-r from-red-700 to-rose-600 px-5 py-3 flex justify-between items-center text-white">
           <h2 class="text-xs font-extrabold uppercase tracking-wider">1. Media Sosial</h2>
@@ -126,7 +126,7 @@
         </div>
       </div>
 
-      <!-- QUADRANT 1: PERFORMA TAYANGAN & JANGKAUAN (HERO KPI + GRAFIK PER MEDIA SOSIAL) -->
+      <!-- QUADRANT 2: PERFORMA TAYANGAN & JANGKAUAN -->
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
         <div class="bg-gradient-to-r from-red-700 to-rose-600 px-5 py-3 flex flex-wrap justify-between items-center gap-2 text-white">
           <h2 class="text-xs font-extrabold uppercase tracking-wider" id="q1HeaderTitle">2. Performa Tayangan & Jangkauan (Reach)</h2>
@@ -234,7 +234,7 @@
       </div>
     </div>
 
-    <!-- DETAIL LAPORAN TERSTRUKTUR (6 SHEET EXCEL DALAM 1 PANEL RAPI BERTAB) -->
+    <!-- DETAIL LAPORAN TERSTRUKTUR -->
     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
       <div class="bg-slate-900 text-white px-5 py-3.5 flex flex-wrap justify-between items-center gap-3">
         <div>
@@ -248,7 +248,7 @@
         </div>
       </div>
 
-      <!-- Detail Tab 1: Ringkasan & Metrik + Perbandingan 11 Toko -->
+      <!-- Detail Tab 1: Ringkasan & Metrik -->
       <div id="detailSec1" class="p-5 space-y-6 text-xs">
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
           <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-200">
@@ -399,12 +399,12 @@
         </div>
       </div>
 
-            <!-- Detail Tab 5: Analytics Demografi & Jam Aktif (Otomatis per Akun Media Sosial IG & TikTok) -->
+      <!-- Detail Tab 5: Analytics Demografi & Jam Aktif -->
       <div id="detailSec5" class="hidden p-5 space-y-6 text-xs">
         <div class="flex flex-wrap justify-between items-center gap-2 border-b border-slate-100 pb-3">
           <div>
             <h3 class="text-sm font-extrabold text-slate-900">Analytics Demografi & Jam Aktif</h3>
-            <p id="demoAutoSourceInfo" class="text-[11px] text-slate-500">Menampilkan data demografi & jam aktif sesuai akun/toko yang tersimpan (kosongkan atau isi manual di menu Input).</p>
+            <p id="demoAutoSourceInfo" class="text-[11px] text-slate-500">Menampilkan data demografi & jam aktif sesuai akun/toko yang tersimpan.</p>
           </div>
           <div class="flex items-center gap-1.5" id="demoPlatformFilter">
             <button type="button" onclick="setDemoPlatform('ALL')" id="demoBtnALL" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-red-600 text-white">Semua Akun</button>
@@ -438,7 +438,7 @@
           </div>
         </div>
 
-        <!-- Tabel Rekap Otomatis per Akun Media Sosial (IG & TikTok) - Infinite Scroll -->
+        <!-- Tabel Rekap Otomatis per Akun Media Sosial -->
         <div id="demoAccountScrollBox" onscroll="handleDemoAccountScroll()" class="overflow-x-auto overflow-y-auto max-h-[300px] rounded-xl border border-slate-200 relative">
           <table class="w-full text-xs text-left">
             <thead class="bg-slate-100 text-slate-700 font-bold uppercase sticky top-0 z-10">
@@ -464,7 +464,7 @@
     </div>
   </main>
 
-    <!-- Modal Pengaturan Gemini API Key -->
+  <!-- Modal Pengaturan Gemini API Key -->
   <div id="aiKeyModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 no-print">
     <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-slate-200 space-y-4">
       <div class="flex justify-between items-center border-b border-slate-100 pb-2.5">
@@ -500,6 +500,13 @@
 
   <script src="config.js"></script>
   <script>
+    // Mitigasi QUIC protocol error pada Firestore jika belum diatur di config.js
+    try {
+      if (typeof db !== "undefined" && db && typeof db.settings === "function") {
+        db.settings({ experimentalAutoDetectLongPolling: true, merge: true });
+      }
+    } catch (e) {}
+
     const user = getSessionUser();
 
     document.getElementById("userBadge").textContent = `${user.storeName} (${user.email})`;
@@ -531,7 +538,7 @@
 
     let allReports = [];
     let currentData = [];
-    // Plugin Chart.js 3D Isometric Extrusion & Depth Shadow
+
     const chart3DDepthPlugin = {
       id: "chart3DDepth",
       beforeDatasetsDraw(chart) {
@@ -631,7 +638,6 @@
       if (isWaSelected() && num !== 1) {
         num = 1;
       }
-      // num: 1 -> Ringkasan & Metrik (detailSec1), 2 -> Distribusi Tayangan Berdasarkan Jenis Konten (detailSec2), 3 -> Demografi & Jam Aktif (detailSec5)
       const secMap = { 1: "detailSec1", 2: "detailSec2", 3: "detailSec5" };
       ["detailSec1", "detailSec2", "detailSec3", "detailSec4", "detailSec5"].forEach(id => {
         const el = document.getElementById(id);
@@ -644,6 +650,16 @@
           ? "px-3 py-1.5 text-xs font-bold rounded-lg bg-red-600 text-white"
           : "px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700";
       });
+
+      if (num === 3) {
+        requestAnimationFrame(() => {
+          ["demoGender", "demoAge", "demoHours"].forEach(k => {
+            if (charts[k] && typeof charts[k].resize === "function") {
+              charts[k].resize();
+            }
+          });
+        });
+      }
     }
 
     function resetFilters() {
@@ -890,6 +906,19 @@
       }
     }
 
+    // Helper global agar bisa diakses oleh renderDetailTabs & renderDemoAccountRows
+    function pickDemoNum(rowObj, key) {
+      const raw = rowObj?.demographics?.[key];
+      if (raw === undefined || raw === null || raw === "") return 0;
+      const num = Number(raw);
+      return !isNaN(num) ? num : 0;
+    }
+
+    function pickActiveStr(rowObj, key) {
+      const direct = rowObj?.activeTime?.[key];
+      return (direct && String(direct).trim() !== "") ? String(direct).trim() : "";
+    }
+
     const DEMO_PAGE_SIZE = 5;
     let demoVisibleLimit = DEMO_PAGE_SIZE;
     let lastDemoAccountRows = [];
@@ -1005,8 +1034,6 @@
       const n = auditedRows.length || 1;
       const avgReachWoW = q1CardRows.length ? (sumReachWoW / nQ1).toFixed(1) : "0.0";
       const avgER = auditedRows.length ? (sumER / n).toFixed(2) : "0.00";
-      const avgSLA = auditedRows.length ? Math.round(sumSLA / n) : 0;
-      const avgHealth = auditedRows.length ? Math.round(sumHealth / auditedRows.length) : null;
 
       document.getElementById("kpiViewsMain").textContent = sumViews.toLocaleString("id-ID");
       document.getElementById("kpiViewsSplit").textContent = `F: ${sumFViews.toLocaleString("id-ID")} | NF: ${sumNFViews.toLocaleString("id-ID")}`;
@@ -1054,7 +1081,6 @@
     }
 
     function renderDetailTabs(rows) {
-      // Tab 1 Executive Summary
       const selStoreCode = filterStore.value;
       const isAllStores = selStoreCode === "ALL";
       const storeMeta = STORES_SUMATERA_2.find(s => s.loc === selStoreCode);
@@ -1435,7 +1461,7 @@
           }).join("")
         : `<tr><td colspan="7" class="p-4 text-center text-slate-400">Belum ada data kesehatan akun.</td></tr>`;
 
-      // Tab 5 Analytics Demografi & Jam Aktif (Terisi otomatis dari akun media sosial tersimpan seperti IG & TikTok)
+      // Tab 5 Analytics Demografi & Jam Aktif
       const demoRows = demoPlatform === "ALL"
         ? rows
         : rows.filter(r => r.platform === demoPlatform);
@@ -1446,20 +1472,7 @@
         srcInfoEl.textContent = `Otomatis dari ${demoRows.length} data tersimpan pada ${platLabel} (${scopeLabel}).`;
       }
 
-      // Ambil murni dari data yang memang tersimpan pada baris/toko/kanal terkait (tidak mengambil dari toko lain)
       const sourceForDemo = demoRows;
-
-      const pickDemoNum = (rowObj, key) => {
-        const raw = rowObj?.demographics?.[key];
-        if (raw === undefined || raw === null || raw === "") return 0;
-        const num = Number(raw);
-        return !isNaN(num) ? num : 0;
-      };
-
-      const pickActiveStr = (rowObj, key) => {
-        const direct = rowObj?.activeTime?.[key];
-        return (direct && String(direct).trim() !== "") ? String(direct).trim() : "";
-      };
 
       const avgPickedDemo = (key) => {
         if (!sourceForDemo.length) return 0;
@@ -1523,7 +1536,6 @@
       const parseHourToMinutes = (rawStr) => {
         const s = String(rawStr || "").toLowerCase().trim();
         if (!s) return null;
-        // Cocokkan format jam seperti 18.00, 18:00, 06-09 PM, 18, 00:00
         const ampmMatch = s.match(/(\d{1,2})(?:[:.](\d{2}))?\s*(am|pm)/);
         if (ampmMatch) {
           let h = parseInt(ampmMatch[1], 10);
@@ -1616,14 +1628,17 @@
       renderDemoAccountTable(demoRows);
 
       // Grafik Analytics Demografi & Jam Aktif
+      const hasGenderData = (fPct > 0 || mPct > 0);
       destroyChart("demoGender");
       charts.demoGender = new Chart(document.getElementById("demoGenderChart"), {
         type: "doughnut",
         data: {
-          labels: [`Wanita (${fPct}%)`, `Laki-laki (${mPct}%)`],
+          labels: hasGenderData
+            ? [`Wanita (${fPct}%)`, `Laki-laki (${mPct}%)`]
+            : ["Wanita (0%)", "Laki-laki (0%)", "Belum Ada Data"],
           datasets: [{
-            data: [fPct, mPct],
-            backgroundColor: ["#EC4899", "#3B82F6"],
+            data: hasGenderData ? [fPct, mPct] : [0, 0, 100],
+            backgroundColor: hasGenderData ? ["#EC4899", "#3B82F6"] : ["#FBCFE8", "#BFDBFE", "#E2E8F0"],
             borderWidth: 2,
             borderColor: "#ffffff"
           }]
@@ -1656,7 +1671,6 @@
         }
       });
 
-      // Grafik Perbandingan Jam Aktif / Aktivitas Audiens per Akun Media Sosial (IG, TikTok, WA)
       const countActiveSlots = (platCode) => {
         const pList = rows.filter(r => r.platform === platCode);
         if (!pList.length) return 0;
@@ -1705,45 +1719,11 @@
       });
     }
 
-    function renderHealthAudit(auditedRows) {
-      const container = document.getElementById("healthAlerts");
-      if (!container) return;
-      container.innerHTML = "";
-
-      if (auditedRows.length === 0) {
-        container.innerHTML = `<div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-600 text-xs font-medium">ℹ Belum ada data laporan untuk diaudit pada filter ini.</div>`;
-        return;
-      }
-
-      const flagged = auditedRows.filter(r => r.audit.score < 85);
-      if (flagged.length === 0) {
-        container.innerHTML = `<div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold">✓ Seluruh ${auditedRows.length} akun teraudit berada dalam kondisi sehat (Skor ≥ 85/100).</div>`;
-        return;
-      }
-
-      flagged.forEach(r => {
-        const isRed = r.audit.score < 60;
-        const div = document.createElement("div");
-        div.className = `p-3 rounded-xl border text-xs ${isRed ? "bg-rose-50 border-rose-200 text-rose-900" : "bg-amber-50 border-amber-200 text-amber-900"}`;
-        div.innerHTML = `
-          <div class="flex justify-between font-bold">
-            <span>${r.loc} — ${r.storeName} [${r.platform}]</span>
-            <span>Skor: ${r.audit.score}/100</span>
-          </div>
-          <p class="mt-0.5 opacity-90">${r.audit.reasons}</p>
-        `;
-        container.appendChild(div);
-      });
-    }
-
     function destroyChart(key) {
       if (charts[key]) { charts[key].destroy(); delete charts[key]; }
     }
 
     function renderCharts(rows, platCounts, trendRows = rows, allowedTrendWeeks = null) {
-      const lastActiveWeek = Array.isArray(allowedTrendWeeks) && allowedTrendWeeks.length
-        ? allowedTrendWeeks[allowedTrendWeeks.length - 1]
-        : (document.getElementById("filterWeek")?.value || getCurrentISOWeek());
       const storeLabels = STORES_SUMATERA_2.map(s => s.loc);
       const igData = storeLabels.map(loc => rows.filter(r => r.loc === loc && r.platform === "IG").reduce((a, b) => a + Number(b.kpi?.reach || 0), 0));
       const ttData = storeLabels.map(loc => rows.filter(r => r.loc === loc && r.platform === "TIKTOK").reduce((a, b) => a + Number(b.kpi?.reach || 0), 0));
@@ -2020,7 +2000,6 @@
           localStorage.setItem("mds_gemini_api_key", cloudGeminiApiKey);
           updateAiKeyBadge();
         } else {
-          // Jika di cloud belum ada tapi di localStorage/config.js ada, otomatis unggah ke cloud
           const localOrCfg = getGeminiApiKey();
           if (localOrCfg) {
             cloudGeminiApiKey = localOrCfg;
@@ -2277,7 +2256,6 @@ Balas HANYA JSON valid (tanpa markdown) dengan key persis seperti berikut:
       }
 
       try {
-        // Helper styling (SheetJS + xlsx-js-style)
         const borderThin = {
           top: { style: "thin", color: { rgb: "D1D5DB" } },
           bottom: { style: "thin", color: { rgb: "D1D5DB" } },
@@ -2387,7 +2365,6 @@ Balas HANYA JSON valid (tanpa markdown) dengan key persis seperti berikut:
             }
           };
 
-          // Aggregate metrics from rowsSubset
           const sumK = (key) => rowsSubset.reduce((a, b) => a + Number(b.kpi?.[key] || 0), 0);
           const avgK = (key) => rowsSubset.length ? rowsSubset.reduce((a, b) => a + Number(b.kpi?.[key] || 0), 0) / rowsSubset.length : 0;
 
@@ -2443,7 +2420,6 @@ Balas HANYA JSON valid (tanpa markdown) dengan key persis seperti berikut:
           const peakHours = pickStr(r => r.activeTime?.peakHours);
           const bestPostTime = pickStr(r => r.activeTime?.bestPostTime);
 
-          // Generate narasi AI langsung berdasarkan angka teragregasi
           const aiNarratives = await generateAiReportNarratives(
             {
               views, viewsWoW, reach, reachWoW, followers, followersWoW,
@@ -2459,13 +2435,11 @@ Balas HANYA JSON valid (tanpa markdown) dengan key persis seperti berikut:
             periodText
           );
 
-          // ROW 0-1: Main Title & Subtitle
           setMergedBox(0, 0, 0, 8, `LAPORAN KINERJA MEDIA SOSIAL MINGGUAN — ${titleScope}`, stTitle);
           rowHeights[0] = 26;
           setMergedBox(1, 0, 1, 8, `Akun: ${handleText}  |  Platform: ${platText}  |  Periode: ${periodText}`, stSubTitle);
           rowHeights[1] = 18;
 
-          // ROW 3-5: 4 KPI HERO CARDS
           rowHeights[2] = 8;
           rowHeights[3] = 18;
           rowHeights[4] = 28;
@@ -2489,7 +2463,6 @@ Balas HANYA JSON valid (tanpa markdown) dengan key persis seperti berikut:
 
           rowHeights[6] = 10;
 
-          // SECTION 1: RINGKASAN KINERJA & TRAFIK HARIAN
           rowHeights[7] = 22;
           setMergedBox(7, 0, 7, 4, "RINGKASAN KINERJA (PERFORMANCE OVERVIEW)", stSecHeader);
           setMergedBox(7, 5, 7, 8, "TRAFIK HARIAN & DINAMIKA AUDIENS", stSecHeader);
@@ -2536,7 +2509,6 @@ Balas HANYA JSON valid (tanpa markdown) dengan key persis seperti berikut:
 
           rowHeights[15] = 10;
 
-          // SECTION 2: DISTRIBUSI TAYANGAN & INSIGHT FORMAT KONTEN (AI)
           rowHeights[16] = 22;
           setMergedBox(16, 0, 16, 4, "DISTRIBUSI TAYANGAN BERDASARKAN JENIS KONTEN", stSecHeader);
           setMergedBox(16, 5, 16, 8, "INSIGHT FORMAT KONTEN (AI)", stSecHeader);
@@ -2581,7 +2553,6 @@ Balas HANYA JSON valid (tanpa markdown) dengan key persis seperti berikut:
 
           rowHeights[23] = 10;
 
-          // SECTION 3: DEMOGRAFI AUDIENS & WAKTU PALING AKTIF PENGIKUT
           rowHeights[24] = 22;
           setMergedBox(24, 0, 24, 4, `DEMOGRAFI AUDIENS (${handleText})`, stSecHeader);
           setMergedBox(24, 5, 24, 8, "WAKTU PALING AKTIF PENGIKUT", stSecHeader);
@@ -2633,7 +2604,6 @@ Balas HANYA JSON valid (tanpa markdown) dengan key persis seperti berikut:
 
           rowHeights[35] = 10;
 
-          // SECTION 4: EVALUASI KINERJA & REKOMENDASI STRATEGIS MINGGU DEPAN (AI)
           rowHeights[36] = 22;
           setMergedBox(36, 0, 36, 8, "EVALUASI KINERJA & REKOMENDASI STRATEGIS MINGGU DEPAN (AI GENERATED)", stSecHeader);
 
@@ -2653,7 +2623,6 @@ Balas HANYA JSON valid (tanpa markdown) dengan key persis seperti berikut:
             curR++;
           });
 
-          // Footer note
           rowHeights[curR] = 18;
           setMergedBox(curR, 0, curR, 8, `Laporan Mingguan Kinerja Media Sosial • ${titleScope} (${handleText}) • Periode: ${periodText} • Sosmed Command Hub MDS Sumatera 2`, {
             font: { name: "Calibri", sz: 8.5, italic: true, color: { rgb: "6B7280" } },
@@ -2664,15 +2633,15 @@ Balas HANYA JSON valid (tanpa markdown) dengan key persis seperti berikut:
           ws["!ref"] = XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: curR, c: 8 } });
           ws["!merges"] = merges;
           ws["!cols"] = [
-            { wch: 27 }, // A
-            { wch: 18 }, // B
-            { wch: 13 }, // C
-            { wch: 24 }, // D
-            { wch: 14 }, // E
-            { wch: 15 }, // F
-            { wch: 16 }, // G
-            { wch: 22 }, // H
-            { wch: 24 }  // I
+            { wch: 27 },
+            { wch: 18 },
+            { wch: 13 },
+            { wch: 24 },
+            { wch: 14 },
+            { wch: 15 },
+            { wch: 16 },
+            { wch: 22 },
+            { wch: 24 }
           ];
           const maxRowIdx = curR;
           const rowsMeta = [];
