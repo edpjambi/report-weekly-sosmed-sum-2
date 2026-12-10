@@ -1559,7 +1559,7 @@
         if (list.length === 1) return list[0];
         const minsList = [];
         list.forEach(item => {
-          const tokens = String(item).split(/•|\n|,/).map(t => t.trim()).filter(Boolean);
+          const tokens = String(item).split(/[•\n,]/).map(t => t.trim()).filter(Boolean);
           tokens.forEach(tok => {
             const rangeParts = tok.split(/\s*(?:-|–|—|s\/d|sampai)\s*/i);
             const startMin = parseHourToMinutes(rangeParts[0]);
@@ -1587,7 +1587,7 @@
         const minsList = [];
         const focusCounts = {};
         list.forEach(item => {
-          const chunks = String(item).split(/•|\n/).map(t => t.trim()).filter(Boolean);
+          const chunks = String(item).split(/[•\n]/).map(t => t.trim()).filter(Boolean);
           chunks.forEach(ch => {
             const m = parseHourToMinutes(ch);
             if (m !== null) minsList.push(m);
