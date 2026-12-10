@@ -438,23 +438,27 @@
           </div>
         </div>
 
-        <!-- Tabel Rekap Otomatis per Akun Media Sosial (IG & TikTok) -->
-        <div class="overflow-x-auto rounded-xl border border-slate-200">
+        <!-- Tabel Rekap Otomatis per Akun Media Sosial (IG & TikTok) - Infinite Scroll -->
+        <div id="demoAccountScrollBox" onscroll="handleDemoAccountScroll()" class="overflow-x-auto overflow-y-auto max-h-[300px] rounded-xl border border-slate-200 relative">
           <table class="w-full text-xs text-left">
-            <thead class="bg-slate-100 text-slate-700 font-bold uppercase">
+            <thead class="bg-slate-100 text-slate-700 font-bold uppercase sticky top-0 z-10">
               <tr>
-                <th class="p-2.5">Toko</th>
-                <th class="p-2.5">Kanal</th>
-                <th class="p-2.5">Akun / Handle</th>
-                <th class="p-2.5 text-right">Wanita / Pria</th>
-                <th class="p-2.5 text-right">Usia 25–34 / 35–44</th>
-                <th class="p-2.5">Hari Aktif</th>
-                <th class="p-2.5">Jam Puncak</th>
-                <th class="p-2.5">Rekomendasi Jam</th>
+                <th class="p-2.5 bg-slate-100">Toko</th>
+                <th class="p-2.5 bg-slate-100">Kanal</th>
+                <th class="p-2.5 bg-slate-100">Akun / Handle</th>
+                <th class="p-2.5 bg-slate-100 text-right">Wanita / Pria</th>
+                <th class="p-2.5 bg-slate-100 text-right">Usia 25–34 / 35–44</th>
+                <th class="p-2.5 bg-slate-100">Hari Aktif</th>
+                <th class="p-2.5 bg-slate-100">Jam Puncak</th>
+                <th class="p-2.5 bg-slate-100">Rekomendasi Jam</th>
               </tr>
             </thead>
             <tbody id="detDemoAccountTable" class="divide-y divide-slate-200"></tbody>
           </table>
+          <div id="demoAccountScrollStatus" class="px-3 py-2 bg-slate-50 border-t border-slate-200 text-[11px] text-slate-500 font-semibold flex items-center justify-between sticky bottom-0">
+            <span id="demoAccountShownInfo">Menampilkan 0 baris</span>
+            <button type="button" id="btnLoadMoreDemoRows" onclick="loadMoreDemoRows()" class="hidden px-2.5 py-1 rounded-lg bg-red-50 text-red-700 border border-red-200 font-bold hover:bg-red-100">Muat 5 baris lagi</button>
+          </div>
         </div>
       </div>
     </div>
@@ -883,6 +887,84 @@
       const nearBottom = box.scrollTop + box.clientHeight >= box.scrollHeight - 24;
       if (nearBottom && reportVisibleLimit < lastAuditedReportRows.length) {
         loadMoreReportRows();
+      }
+    }
+
+    const DEMO_PAGE_SIZE = 5;
+    let demoVisibleLimit = DEMO_PAGE_SIZE;
+    let lastDemoAccountRows = [];
+
+    function renderDemoAccountRows(rowsList, limitCount) {
+      const accBody = document.getElementById("detDemoAccountTable");
+      if (!accBody) return;
+      accBody.innerHTML = "";
+
+      if (!rowsList.length) {
+        accBody.innerHTML = `<tr><td colspan="8" class="p-3 text-center text-slate-400">Belum ada data akun media sosial tersimpan untuk filter ini.</td></tr>`;
+      } else {
+        const sliceRows = rowsList.slice(0, limitCount);
+        accBody.innerHTML = sliceRows.map(r => {
+          const wVal = pickDemoNum(r, "female");
+          const pVal = pickDemoNum(r, "male");
+          const u25Val = pickDemoNum(r, "age25_34");
+          const u35Val = pickDemoNum(r, "age35_44");
+          const hAktif = pickActiveStr(r, "activeDays") || "-";
+          const jPuncak = pickActiveStr(r, "peakHours") || "-";
+          const jRek = pickActiveStr(r, "bestPostTime") || "-";
+          return `
+            <tr class="hover:bg-slate-50">
+              <td class="p-2.5 font-bold text-slate-800">${r.loc} — ${r.storeName || ""}</td>
+              <td class="p-2.5"><span class="px-2 py-0.5 rounded bg-slate-100 font-bold">${r.platform}</span></td>
+              <td class="p-2.5 text-slate-600">${r.accountHandle || "-"}</td>
+              <td class="p-2.5 text-right font-semibold">${(wVal || pVal) ? `${wVal}% / ${pVal}%` : "-"}</td>
+              <td class="p-2.5 text-right font-semibold">${(u25Val || u35Val) ? `${u25Val}% / ${u35Val}%` : "-"}</td>
+              <td class="p-2.5">${hAktif}</td>
+              <td class="p-2.5 font-semibold text-emerald-700">${jPuncak}</td>
+              <td class="p-2.5 text-indigo-700 font-semibold">${jRek}</td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      const infoEl = document.getElementById("demoAccountShownInfo");
+      const moreBtn = document.getElementById("btnLoadMoreDemoRows");
+      const totalRows = rowsList.length;
+      const shownCount = Math.min(totalRows, limitCount);
+      if (infoEl) {
+        infoEl.textContent = totalRows > 0
+          ? `Menampilkan ${shownCount} dari ${totalRows} baris (scroll ke bawah untuk memuat otomatis)`
+          : "Belum ada baris data";
+      }
+      if (moreBtn) {
+        if (shownCount < totalRows) {
+          moreBtn.classList.remove("hidden");
+          moreBtn.textContent = `Muat ${Math.min(DEMO_PAGE_SIZE, totalRows - shownCount)} baris lagi`;
+        } else {
+          moreBtn.classList.add("hidden");
+        }
+      }
+    }
+
+    function renderDemoAccountTable(rowsList) {
+      lastDemoAccountRows = rowsList || [];
+      demoVisibleLimit = DEMO_PAGE_SIZE;
+      const box = document.getElementById("demoAccountScrollBox");
+      if (box) box.scrollTop = 0;
+      renderDemoAccountRows(lastDemoAccountRows, demoVisibleLimit);
+    }
+
+    function loadMoreDemoRows() {
+      if (demoVisibleLimit >= lastDemoAccountRows.length) return;
+      demoVisibleLimit = Math.min(lastDemoAccountRows.length, demoVisibleLimit + DEMO_PAGE_SIZE);
+      renderDemoAccountRows(lastDemoAccountRows, demoVisibleLimit);
+    }
+
+    function handleDemoAccountScroll() {
+      const box = document.getElementById("demoAccountScrollBox");
+      if (!box) return;
+      const nearBottom = box.scrollTop + box.clientHeight >= box.scrollHeight - 24;
+      if (nearBottom && demoVisibleLimit < lastDemoAccountRows.length) {
+        loadMoreDemoRows();
       }
     }
 
@@ -1397,42 +1479,141 @@
       document.getElementById("detDemoGender").textContent = (fPct > 0 || mPct > 0) ? `${fPct}% / ${mPct}%` : "-";
       document.getElementById("detDemoAge").textContent = (a25 > 0 || a35 > 0) ? `${a25}% / ${a35}%` : "-";
 
-      const joinPickedActive = (key) => {
-        const list = [...new Set(sourceForDemo.map(r => pickActiveStr(r, key)).filter(Boolean))];
-        return list.join(" • ") || "-";
+      const normalizeDayToken = (tok) => {
+        const clean = tok.replace(/[^a-zA-Z]/g, "").toLowerCase();
+        const map = {
+          senin: "Senin",
+          selasa: "Selasa",
+          selas: "Selasa",
+          rabu: "Rabu",
+          kamis: "Kamis",
+          jumat: "Jumat",
+          jum: "Jumat",
+          at: "Jumat",
+          sabtu: "Sabtu",
+          minggu: "Minggu"
+        };
+        return map[clean] || null;
       };
-      document.getElementById("detActiveDays").textContent = joinPickedActive("activeDays");
-      document.getElementById("detPeakHours").textContent = joinPickedActive("peakHours");
-      document.getElementById("detBestTime").textContent = joinPickedActive("bestPostTime");
 
-      const accBody = document.getElementById("detDemoAccountTable");
-      if (accBody) {
-        if (!demoRows.length) {
-          accBody.innerHTML = `<tr><td colspan="8" class="p-3 text-center text-slate-400">Belum ada data akun media sosial tersimpan untuk filter ini.</td></tr>`;
-        } else {
-          accBody.innerHTML = demoRows.map(r => {
-            const wVal = pickDemoNum(r, "female");
-            const pVal = pickDemoNum(r, "male");
-            const u25Val = pickDemoNum(r, "age25_34");
-            const u35Val = pickDemoNum(r, "age35_44");
-            const hAktif = pickActiveStr(r, "activeDays") || "-";
-            const jPuncak = pickActiveStr(r, "peakHours") || "-";
-            const jRek = pickActiveStr(r, "bestPostTime") || "-";
-            return `
-              <tr class="hover:bg-slate-50">
-                <td class="p-2.5 font-bold text-slate-800">${r.loc} — ${r.storeName || ""}</td>
-                <td class="p-2.5"><span class="px-2 py-0.5 rounded bg-slate-100 font-bold">${r.platform}</span></td>
-                <td class="p-2.5 text-slate-600">${r.accountHandle || "-"}</td>
-                <td class="p-2.5 text-right font-semibold">${(wVal || pVal) ? `${wVal}% / ${pVal}%` : "-"}</td>
-                <td class="p-2.5 text-right font-semibold">${(u25Val || u35Val) ? `${u25Val}% / ${u35Val}%` : "-"}</td>
-                <td class="p-2.5">${hAktif}</td>
-                <td class="p-2.5 font-semibold text-emerald-700">${jPuncak}</td>
-                <td class="p-2.5 text-indigo-700 font-semibold">${jRek}</td>
-              </tr>
-            `;
-          }).join("");
+      const summarizeActiveDays = (list) => {
+        if (!list.length) return "-";
+        if (list.length === 1) return list[0];
+        const dayCounts = {};
+        list.forEach(item => {
+          const parts = String(item).split(/[,&•/\n-]+/);
+          const seenInRow = new Set();
+          parts.forEach(p => {
+            const norm = normalizeDayToken(p);
+            if (norm && !seenInRow.has(norm)) {
+              seenInRow.add(norm);
+              dayCounts[norm] = (dayCounts[norm] || 0) + 1;
+            }
+          });
+        });
+        const sortedDays = Object.entries(dayCounts).sort((a, b) => b[1] - a[1]);
+        if (!sortedDays.length) {
+          return list.slice(0, 2).join(" • ") + (list.length > 2 ? ` (+${list.length - 2} lainnya)` : "");
         }
-      }
+        const topSummary = sortedDays.slice(0, 3).map(([d, c]) => `${d} (${c}x)`).join(", ");
+        const extraCount = Math.max(0, sortedDays.length - 3);
+        return `Rata-rata dominan: ${topSummary}${extraCount > 0 ? ` • +${extraCount} hari lain` : ""}`;
+      };
+
+      const parseHourToMinutes = (rawStr) => {
+        const s = String(rawStr || "").toLowerCase().trim();
+        if (!s) return null;
+        // Cocokkan format jam seperti 18.00, 18:00, 06-09 PM, 18, 00:00
+        const ampmMatch = s.match(/(\d{1,2})(?:[:.](\d{2}))?\s*(am|pm)/);
+        if (ampmMatch) {
+          let h = parseInt(ampmMatch[1], 10);
+          const m = parseInt(ampmMatch[2] || "0", 10);
+          const mer = ampmMatch[3];
+          if (mer === "pm" && h < 12) h += 12;
+          if (mer === "am" && h === 12) h = 0;
+          return h * 60 + m;
+        }
+        const hmMatch = s.match(/(\d{1,2})[:.](\d{2})/);
+        if (hmMatch) {
+          const h = parseInt(hmMatch[1], 10);
+          const m = parseInt(hmMatch[2], 10);
+          if (h >= 0 && h <= 23 && m >= 0 && m <= 59) return h * 60 + m;
+        }
+        const numMatch = s.match(/\b(\d{1,2})\b/);
+        if (numMatch) {
+          const h = parseInt(numMatch[1], 10);
+          if (h >= 0 && h <= 23) return h * 60;
+        }
+        return null;
+      };
+
+      const formatMinutesToHHMM = (mins) => {
+        const norm = ((Math.round(mins) % 1440) + 1440) % 1440;
+        const hh = String(Math.floor(norm / 60)).padStart(2, "0");
+        const mm = String(norm % 60).padStart(2, "0");
+        return `${hh}.${mm}`;
+      };
+
+      const summarizePeakHours = (list) => {
+        if (!list.length) return "-";
+        if (list.length === 1) return list[0];
+        const minsList = [];
+        list.forEach(item => {
+          const tokens = String(item).split(/•|\n|,/).map(t => t.trim()).filter(Boolean);
+          tokens.forEach(tok => {
+            const rangeParts = tok.split(/\s*(?:-|–|—|s\/d|sampai)\s*/i);
+            const startMin = parseHourToMinutes(rangeParts[0]);
+            if (startMin !== null) {
+              const endMin = rangeParts[1] ? parseHourToMinutes(rangeParts[1]) : null;
+              minsList.push({ start: startMin, end: endMin });
+            }
+          });
+        });
+        if (!minsList.length) {
+          return list.slice(0, 2).join(" • ") + (list.length > 2 ? ` (+${list.length - 2} lainnya)` : "");
+        }
+        const avgStart = minsList.reduce((a, b) => a + b.start, 0) / minsList.length;
+        const withEnd = minsList.filter(x => x.end !== null);
+        if (withEnd.length > 0) {
+          const avgEnd = withEnd.reduce((a, b) => a + b.end, 0) / withEnd.length;
+          return `Rata-rata: ${formatMinutesToHHMM(avgStart)}–${formatMinutesToHHMM(avgEnd)} WIB (${minsList.length} data)`;
+        }
+        return `Rata-rata puncak: ${formatMinutesToHHMM(avgStart)} WIB (${minsList.length} data)`;
+      };
+
+      const summarizeBestTime = (list) => {
+        if (!list.length) return "-";
+        if (list.length === 1) return list[0];
+        const minsList = [];
+        const focusCounts = {};
+        list.forEach(item => {
+          const chunks = String(item).split(/•|\n/).map(t => t.trim()).filter(Boolean);
+          chunks.forEach(ch => {
+            const m = parseHourToMinutes(ch);
+            if (m !== null) minsList.push(m);
+            const afterDash = ch.split(/—|-/).slice(1).join("-").replace(/\([^)]*\)/g, "").trim();
+            if (afterDash) {
+              focusCounts[afterDash] = (focusCounts[afterDash] || 0) + 1;
+            }
+          });
+        });
+        const topFocus = Object.entries(focusCounts).sort((a, b) => b[1] - a[1])[0]?.[0] || "Feed & Story Prime Time";
+        if (!minsList.length) {
+          return list.slice(0, 2).join(" • ") + (list.length > 2 ? ` (+${list.length - 2} lainnya)` : "");
+        }
+        const avgMin = minsList.reduce((a, b) => a + b, 0) / minsList.length;
+        return `Rata-rata Pukul ${formatMinutesToHHMM(avgMin)} WIB — ${topFocus} (${minsList.length} data)`;
+      };
+
+      const activeDaysList = [...new Set(sourceForDemo.map(r => pickActiveStr(r, "activeDays")).filter(Boolean))];
+      const peakHoursList = [...new Set(sourceForDemo.map(r => pickActiveStr(r, "peakHours")).filter(Boolean))];
+      const bestTimeList = [...new Set(sourceForDemo.map(r => pickActiveStr(r, "bestPostTime")).filter(Boolean))];
+
+      document.getElementById("detActiveDays").textContent = summarizeActiveDays(activeDaysList);
+      document.getElementById("detPeakHours").textContent = summarizePeakHours(peakHoursList);
+      document.getElementById("detBestTime").textContent = summarizeBestTime(bestTimeList);
+
+      renderDemoAccountTable(demoRows);
 
       // Grafik Analytics Demografi & Jam Aktif
       destroyChart("demoGender");
