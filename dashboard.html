@@ -934,19 +934,63 @@
         ? `[${scopeLabel}]\n• Total Views: ${totViews.toLocaleString("id-ID")} | Reach: ${totReach.toLocaleString("id-ID")} | Followers/Kontak: ${totFollowers.toLocaleString("id-ID")} (Net: ${totNet >= 0 ? "+" : ""}${totNet}) | Interaksi: ${totEng.toLocaleString("id-ID")} (Avg ER: ${avgErVal}%)\n\n`
         : "";
 
-      const winsItems = rows.map(r => r.summary?.keyWins ? `[${r.loc} - ${r.platform}] ${r.summary.keyWins}` : "").filter(Boolean);
-      const chalItems = rows.map(r => r.summary?.challenges ? `[${r.loc} - ${r.platform}] ${r.summary.challenges}` : "").filter(Boolean);
-      const planItems = rows.map(r => r.summary?.actionPlan ? `[${r.loc} - ${r.platform}] ${r.summary.actionPlan}` : "").filter(Boolean);
+      const buildSummaryBoxText = (fieldKey, emptyMsg) => {
+        if (!rows.length) return emptyMsg;
+        if (!isAllStores) {
+          const fullItems = rows
+            .map(r => r.summary?.[fieldKey] ? `[${r.loc} - ${r.platform}] ${String(r.summary[fieldKey]).trim()}` : "")
+            .filter(Boolean);
+          return rangkumanHeader + (fullItems.join("\n\n") || emptyMsg);
+        }
 
-      document.getElementById("detKeyWins").textContent = rows.length
-        ? (rangkumanHeader + (winsItems.join("\n\n") || "Belum ada catatan pencapaian utama."))
-        : "Belum ada data ringkasan untuk filter ini.";
-      document.getElementById("detChallenges").textContent = rows.length
-        ? (rangkumanHeader + (chalItems.join("\n\n") || "Belum ada catatan tantangan & evaluasi."))
-        : "Belum ada data tantangan untuk filter ini.";
-      document.getElementById("detActionPlan").textContent = rows.length
-        ? (rangkumanHeader + (planItems.join("\n\n") || "Belum ada catatan fokus minggu depan."))
-        : "Belum ada data rencana aksi untuk filter ini.";
+        const reachByLoc = {};
+        rows.forEach(r => {
+          const locKey = r.loc || "-";
+          reachByLoc[locKey] = (reachByLoc[locKey] || 0) + Number(r.kpi?.reach || 0);
+        });
+
+        const groupedByLoc = {};
+        rows.forEach(r => {
+          const val = String(r.summary?.[fieldKey] || "").trim();
+          if (!val) return;
+          const locKey = r.loc || "-";
+          if (!groupedByLoc[locKey]) groupedByLoc[locKey] = [];
+          const platTag = r.platform ? `${r.platform}: ` : "";
+          const compactVal = val.replace(/\s+/g, " ");
+          groupedByLoc[locKey].push(`${platTag}${compactVal}`);
+        });
+
+        const rankedLocs = Object.keys(groupedByLoc).sort(
+          (a, b) => (reachByLoc[b] || 0) - (reachByLoc[a] || 0)
+        );
+        const topLocs = rankedLocs.slice(0, 5);
+        const otherLocs = rankedLocs.slice(5);
+
+        const compactLines = topLocs.map(locKey => {
+          const combined = groupedByLoc[locKey].join(" | ");
+          const shortText = combined.length > 140 ? combined.slice(0, 137).trimEnd() + "..." : combined;
+          return `• [${locKey}] ${shortText}`;
+        });
+
+        if (otherLocs.length > 0) {
+          compactLines.push(`• +${otherLocs.length} toko lainnya (${otherLocs.join(", ")}) terakumulasi pada ringkasan regional di atas.`);
+        }
+
+        return rangkumanHeader + (compactLines.join("\n") || emptyMsg);
+      };
+
+      document.getElementById("detKeyWins").textContent = buildSummaryBoxText(
+        "keyWins",
+        "Belum ada catatan pencapaian utama."
+      );
+      document.getElementById("detChallenges").textContent = buildSummaryBoxText(
+        "challenges",
+        "Belum ada catatan tantangan & evaluasi."
+      );
+      document.getElementById("detActionPlan").textContent = buildSummaryBoxText(
+        "actionPlan",
+        "Belum ada catatan fokus minggu depan."
+      );
 
       // Tab 2 Content Distribution 3D Pie Chart & Sub-Kanal
       const sumSub = (plat, subKey, fallbackKey) => rows
