@@ -894,9 +894,12 @@
       if (scrollBox) scrollBox.scrollTop = 0;
       renderReportTableRows(lastAuditedReportRows, reportVisibleLimit);
 
-      let sumFollowers = 0, sumNet = 0, sumReach = 0, sumReachWoW = 0, sumViews = 0, sumFViews = 0, sumNFViews = 0, sumEng = 0, sumER = 0, sumSLA = 0, sumHealth = 0;
+      const q1CardRows = q1Platform === "ALL"
+        ? auditedRows
+        : auditedRows.filter(r => r.platform === q1Platform);
 
-      auditedRows.forEach(r => {
+      let sumFollowers = 0, sumNet = 0, sumReach = 0, sumReachWoW = 0, sumViews = 0, sumFViews = 0, sumNFViews = 0;
+      q1CardRows.forEach(r => {
         const k = r.kpi || {};
         sumFollowers += Number(k.followers || 0);
         sumNet += Number(k.netGrowth || 0);
@@ -905,14 +908,20 @@
         sumViews += Number(k.views || 0);
         sumFViews += Number(k.followerViews || 0);
         sumNFViews += Number(k.nonFollowerViews || 0);
+      });
+
+      let sumEng = 0, sumER = 0, sumSLA = 0, sumHealth = 0;
+      auditedRows.forEach(r => {
+        const k = r.kpi || {};
         sumEng += Number(k.engagement || 0);
         sumER += Number(k.er || 0);
         sumSLA += Number(k.slaMinutes || 0);
         sumHealth += r.audit.score;
       });
 
+      const nQ1 = q1CardRows.length || 1;
       const n = auditedRows.length || 1;
-      const avgReachWoW = auditedRows.length ? (sumReachWoW / n).toFixed(1) : "0.0";
+      const avgReachWoW = q1CardRows.length ? (sumReachWoW / nQ1).toFixed(1) : "0.0";
       const avgER = auditedRows.length ? (sumER / n).toFixed(2) : "0.00";
       const avgSLA = auditedRows.length ? Math.round(sumSLA / n) : 0;
       const avgHealth = auditedRows.length ? Math.round(sumHealth / auditedRows.length) : null;
