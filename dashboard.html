@@ -265,27 +265,31 @@
           </div>
         </div>
 
-        <div class="overflow-x-auto rounded-xl border border-slate-200">
+        <div id="reportTableScrollBox" onscroll="handleReportTableScroll()" class="overflow-x-auto overflow-y-auto max-h-[295px] rounded-xl border border-slate-200 relative">
           <table class="w-full text-xs text-left">
-            <thead class="bg-slate-100 text-slate-700 font-bold uppercase">
+            <thead class="bg-slate-100 text-slate-700 font-bold uppercase sticky top-0 z-10 shadow-2xs">
               <tr>
-                <th class="p-3">Toko</th>
-                <th class="p-3">Kanal</th>
-                <th class="p-3">Akun</th>
-                <th class="p-3">Minggu</th>
-                <th class="p-3 text-right">Followers</th>
-                <th class="p-3 text-right">Net</th>
-                <th class="p-3 text-right">Reach</th>
-                <th class="p-3 text-right">Views</th>
-                <th class="p-3 text-right">Interaksi</th>
-                <th class="p-3 text-right">ER %</th>
-                <th class="p-3 text-right">SLA</th>
-                <th class="p-3 text-center">Kesehatan</th>
-                <th class="p-3 text-center no-print">Aksi</th>
+                <th class="p-3 bg-slate-100">Toko</th>
+                <th class="p-3 bg-slate-100">Kanal</th>
+                <th class="p-3 bg-slate-100">Akun</th>
+                <th class="p-3 bg-slate-100">Minggu</th>
+                <th class="p-3 bg-slate-100 text-right">Followers</th>
+                <th class="p-3 bg-slate-100 text-right">Net</th>
+                <th class="p-3 bg-slate-100 text-right">Reach</th>
+                <th class="p-3 bg-slate-100 text-right">Views</th>
+                <th class="p-3 bg-slate-100 text-right">Interaksi</th>
+                <th class="p-3 bg-slate-100 text-right">ER %</th>
+                <th class="p-3 bg-slate-100 text-right">SLA</th>
+                <th class="p-3 bg-slate-100 text-center">Kesehatan</th>
+                <th class="p-3 bg-slate-100 text-center no-print">Aksi</th>
               </tr>
             </thead>
             <tbody id="reportTable" class="divide-y divide-slate-200"></tbody>
           </table>
+          <div id="reportTableScrollStatus" class="px-3 py-2 bg-slate-50 border-t border-slate-200 text-[11px] text-slate-500 font-semibold flex items-center justify-between sticky bottom-0">
+            <span id="reportTableShownInfo">Menampilkan 0 baris</span>
+            <button type="button" id="btnLoadMoreReportRows" onclick="loadMoreReportRows()" class="hidden px-2.5 py-1 rounded-lg bg-red-50 text-red-700 border border-red-200 font-bold hover:bg-red-100">Muat 5 baris lagi</button>
+          </div>
         </div>
       </div>
 
@@ -808,27 +812,18 @@
       });
     }
 
-    function renderDashboard(auditedRows, trendRows = auditedRows, allowedTrendWeeks = null) {
-      document.getElementById("rowCount").textContent = `${auditedRows.length} laporan terdata`;
+    const REPORT_PAGE_SIZE = 5;
+    let reportVisibleLimit = REPORT_PAGE_SIZE;
+    let lastAuditedReportRows = [];
+
+    function renderReportTableRows(rowsList, limitCount) {
       const tbody = document.getElementById("reportTable");
+      if (!tbody) return;
       tbody.innerHTML = "";
 
-      let sumFollowers = 0, sumNet = 0, sumReach = 0, sumReachWoW = 0, sumViews = 0, sumFViews = 0, sumNFViews = 0, sumEng = 0, sumER = 0, sumSLA = 0, sumHealth = 0;
-
-      auditedRows.forEach(r => {
+      const sliceRows = rowsList.slice(0, limitCount);
+      sliceRows.forEach(r => {
         const k = r.kpi || {};
-        sumFollowers += Number(k.followers || 0);
-        sumNet += Number(k.netGrowth || 0);
-        sumReach += Number(k.reach || 0);
-        sumReachWoW += Number(k.reachWoW || 0);
-        sumViews += Number(k.views || 0);
-        sumFViews += Number(k.followerViews || 0);
-        sumNFViews += Number(k.nonFollowerViews || 0);
-        sumEng += Number(k.engagement || 0);
-        sumER += Number(k.er || 0);
-        sumSLA += Number(k.slaMinutes || 0);
-        sumHealth += r.audit.score;
-
         const badgeClass = r.audit.score >= 85
           ? "bg-emerald-100 text-emerald-800"
           : r.audit.score >= 60
@@ -855,6 +850,65 @@
           </td>
         `;
         tbody.appendChild(tr);
+      });
+
+      const infoEl = document.getElementById("reportTableShownInfo");
+      const moreBtn = document.getElementById("btnLoadMoreReportRows");
+      const totalRows = rowsList.length;
+      const shownCount = sliceRows.length;
+      if (infoEl) {
+        infoEl.textContent = totalRows > 0
+          ? `Menampilkan ${shownCount} dari ${totalRows} baris (scroll ke bawah untuk memuat otomatis)`
+          : "Belum ada baris data";
+      }
+      if (moreBtn) {
+        if (shownCount < totalRows) {
+          moreBtn.classList.remove("hidden");
+          moreBtn.textContent = `Muat ${Math.min(REPORT_PAGE_SIZE, totalRows - shownCount)} baris lagi`;
+        } else {
+          moreBtn.classList.add("hidden");
+        }
+      }
+    }
+
+    function loadMoreReportRows() {
+      if (reportVisibleLimit >= lastAuditedReportRows.length) return;
+      reportVisibleLimit = Math.min(lastAuditedReportRows.length, reportVisibleLimit + REPORT_PAGE_SIZE);
+      renderReportTableRows(lastAuditedReportRows, reportVisibleLimit);
+    }
+
+    function handleReportTableScroll() {
+      const box = document.getElementById("reportTableScrollBox");
+      if (!box) return;
+      const nearBottom = box.scrollTop + box.clientHeight >= box.scrollHeight - 24;
+      if (nearBottom && reportVisibleLimit < lastAuditedReportRows.length) {
+        loadMoreReportRows();
+      }
+    }
+
+    function renderDashboard(auditedRows, trendRows = auditedRows, allowedTrendWeeks = null) {
+      document.getElementById("rowCount").textContent = `${auditedRows.length} laporan terdata`;
+      lastAuditedReportRows = auditedRows;
+      reportVisibleLimit = REPORT_PAGE_SIZE;
+      const scrollBox = document.getElementById("reportTableScrollBox");
+      if (scrollBox) scrollBox.scrollTop = 0;
+      renderReportTableRows(lastAuditedReportRows, reportVisibleLimit);
+
+      let sumFollowers = 0, sumNet = 0, sumReach = 0, sumReachWoW = 0, sumViews = 0, sumFViews = 0, sumNFViews = 0, sumEng = 0, sumER = 0, sumSLA = 0, sumHealth = 0;
+
+      auditedRows.forEach(r => {
+        const k = r.kpi || {};
+        sumFollowers += Number(k.followers || 0);
+        sumNet += Number(k.netGrowth || 0);
+        sumReach += Number(k.reach || 0);
+        sumReachWoW += Number(k.reachWoW || 0);
+        sumViews += Number(k.views || 0);
+        sumFViews += Number(k.followerViews || 0);
+        sumNFViews += Number(k.nonFollowerViews || 0);
+        sumEng += Number(k.engagement || 0);
+        sumER += Number(k.er || 0);
+        sumSLA += Number(k.slaMinutes || 0);
+        sumHealth += r.audit.score;
       });
 
       const n = auditedRows.length || 1;
