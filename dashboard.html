@@ -163,17 +163,20 @@
               <canvas id="trendLineChart" height="90"></canvas>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2 border-t border-slate-100">
-              <div class="p-2 rounded-xl bg-pink-50/50 border border-pink-100">
+              <div class="p-2 rounded-xl bg-pink-50/50 border border-pink-100 flex flex-col justify-between">
                 <p class="text-[10px] font-extrabold text-pink-700 text-center mb-1">Instagram (IG)</p>
-                <canvas id="chartIG" height="105"></canvas>
+                <canvas id="chartIG" height="100"></canvas>
+                <div id="summaryIG" class="mt-1.5 pt-1.5 border-t border-pink-200/70 text-[10px] text-slate-700 space-y-0.5"></div>
               </div>
-              <div class="p-2 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="p-2 rounded-xl bg-slate-50 border border-slate-200 flex flex-col justify-between">
                 <p class="text-[10px] font-extrabold text-slate-800 text-center mb-1">TikTok</p>
-                <canvas id="chartTT" height="105"></canvas>
+                <canvas id="chartTT" height="100"></canvas>
+                <div id="summaryTT" class="mt-1.5 pt-1.5 border-t border-slate-200/80 text-[10px] text-slate-700 space-y-0.5"></div>
               </div>
-              <div class="p-2 rounded-xl bg-emerald-50/50 border border-emerald-100">
+              <div class="p-2 rounded-xl bg-emerald-50/50 border border-emerald-100 flex flex-col justify-between">
                 <p class="text-[10px] font-extrabold text-emerald-700 text-center mb-1">WA Business</p>
-                <canvas id="chartWA" height="105"></canvas>
+                <canvas id="chartWA" height="100"></canvas>
+                <div id="summaryWA" class="mt-1.5 pt-1.5 border-t border-emerald-200/70 text-[10px] text-slate-700 space-y-0.5"></div>
               </div>
             </div>
           </div>
@@ -1563,7 +1566,7 @@
         }
       });
 
-      const buildSinglePlatformChart = (platCode, chartKey, canvasId, barColor) => {
+      const buildSinglePlatformChart = (platCode, chartKey, canvasId, summaryId, barColor, accentTextClass) => {
         const pRows = trendRows.filter(r => r.platform === platCode);
         const wMap = {};
         if (Array.isArray(allowedTrendWeeks) && allowedTrendWeeks.length) {
@@ -1599,11 +1602,63 @@
             }
           }
         });
+
+        const sumEl = document.getElementById(summaryId);
+        if (sumEl) {
+          if (!wks.length) {
+            sumEl.innerHTML = `<div class="text-center text-slate-400">Belum ada data</div>`;
+            return;
+          }
+          const fmtNum = (n) => Number(n || 0).toLocaleString("id-ID");
+          const calcChange = (curr, prev) => {
+            if (prev === 0 && curr === 0) return { label: "0%", cls: "text-slate-500" };
+            if (prev === 0) return { label: "+100%", cls: "text-emerald-700" };
+            const pct = ((curr - prev) / prev) * 100;
+            const sign = pct > 0 ? "+" : "";
+            const cls = pct > 0 ? "text-emerald-700" : (pct < 0 ? "text-rose-600" : "text-slate-500");
+            return { label: `${sign}${pct.toFixed(1)}%`, cls };
+          };
+
+          const lastWk = wks[wks.length - 1];
+          const prevWk = wks.length >= 2 ? wks[wks.length - 2] : null;
+          const lastV = wMap[lastWk]?.views || 0;
+          const lastR = wMap[lastWk]?.reach || 0;
+          const prevV = prevWk ? (wMap[prevWk]?.views || 0) : 0;
+          const prevR = prevWk ? (wMap[prevWk]?.reach || 0) : 0;
+
+          const vChg = prevWk ? calcChange(lastV, prevV) : null;
+          const rChg = prevWk ? calcChange(lastR, prevR) : null;
+
+          const perWeekRows = wks.map(w => {
+            const v = wMap[w]?.views || 0;
+            const r = wMap[w]?.reach || 0;
+            return `<div class="flex items-center justify-between gap-1 text-[9.5px] leading-tight">
+              <span class="font-bold text-slate-600">${w}</span>
+              <span class="font-semibold ${accentTextClass}">V:${fmtNum(v)} <span class="text-slate-500 font-normal">R:${fmtNum(r)}</span></span>
+            </div>`;
+          }).join("");
+
+          const deltaLine = prevWk
+            ? `<div class="flex items-center justify-between gap-1 text-[9.5px] font-bold pt-0.5 border-t border-slate-200/60">
+                <span class="text-slate-500">vs ${prevWk}</span>
+                <span>
+                  <span class="${vChg.cls}">V ${vChg.label}</span>
+                  <span class="text-slate-300 mx-0.5">|</span>
+                  <span class="${rChg.cls}">R ${rChg.label}</span>
+                </span>
+              </div>`
+            : `<div class="flex items-center justify-between gap-1 text-[9.5px] font-bold pt-0.5 border-t border-slate-200/60">
+                <span class="text-slate-500">Total ${lastWk}</span>
+                <span class="${accentTextClass}">V:${fmtNum(lastV)} • R:${fmtNum(lastR)}</span>
+              </div>`;
+
+          sumEl.innerHTML = perWeekRows + deltaLine;
+        }
       };
 
-      buildSinglePlatformChart("IG", "platIG", "chartIG", "#E11D48");
-      buildSinglePlatformChart("TIKTOK", "platTT", "chartTT", "#1E293B");
-      buildSinglePlatformChart("WA", "platWA", "chartWA", "#10B981");
+      buildSinglePlatformChart("IG", "platIG", "chartIG", "summaryIG", "#E11D48", "text-pink-700");
+      buildSinglePlatformChart("TIKTOK", "platTT", "chartTT", "summaryTT", "#1E293B", "text-slate-800");
+      buildSinglePlatformChart("WA", "platWA", "chartWA", "summaryWA", "#10B981", "text-emerald-700");
 
       const pCounts = platCounts || { igCount: 0, ttCount: 0, waCount: 0 };
       const sumReports = pCounts.igCount + pCounts.ttCount + pCounts.waCount;
