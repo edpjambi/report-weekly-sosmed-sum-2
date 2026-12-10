@@ -27,6 +27,10 @@ const firebaseConfig = {
 firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
 const db = firebase.firestore();
+db.settings({
+  experimentalAutoDetectLongPolling: true,
+  merge: true
+});
 
 // Konfigurasi Gemini API Key (opsional: isi langsung di sini atau atur lewat modal di dashboard)
 const GEMINI_API_KEY = "";
