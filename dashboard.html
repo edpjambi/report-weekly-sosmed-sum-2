@@ -202,7 +202,7 @@
       <!-- QUADRANT 4: DIAGRAM MEDIA SOSIAL PALING SERING DIPAKAI REGIONAL SUMATERA 2 -->
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
         <div class="bg-gradient-to-r from-red-700 to-rose-600 px-5 py-3 flex justify-between items-center text-white">
-          <h2 class="text-xs font-extrabold uppercase tracking-wider" id="q4HeaderTitle">4. Media Sosial Paling Sering Dipakai (Regional Sum 2)</h2>
+          <h2 class="text-xs font-extrabold uppercase tracking-wider" id="q4HeaderTitle">4. Kontribusi Performa per Platform (Regional Sum 2)</h2>
           <span id="topPlatformBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white/20">Teratas: -</span>
         </div>
         <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
@@ -226,10 +226,12 @@
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center flex-1">
             <div>
-              <canvas id="topSocialDoughnutChart" height="150"></canvas>
+              <p class="text-[10px] font-bold text-slate-500 uppercase tracking-wider text-center mb-1">Porsi Interaksi (Engagement)</p>
+              <canvas id="topSocialDoughnutChart" height="145"></canvas>
             </div>
             <div>
-              <canvas id="topSocialBarChart" height="150"></canvas>
+              <p class="text-[10px] font-bold text-slate-500 uppercase tracking-wider text-center mb-1">Rata-rata ER (%) per Platform</p>
+              <canvas id="topSocialBarChart" height="145"></canvas>
             </div>
           </div>
         </div>
@@ -1049,15 +1051,34 @@
       const igCount = auditedRows.filter(r => r.platform === "IG").length;
       const ttCount = auditedRows.filter(r => r.platform === "TIKTOK").length;
       const waCount = auditedRows.filter(r => r.platform === "WA").length;
-      const totalPlat = igCount + ttCount + waCount;
-      const pctStr = (cnt) => totalPlat > 0 ? `${((cnt / totalPlat) * 100).toFixed(1)}% laporan` : "0% laporan";
+      const igRowsQ4 = auditedRows.filter(r => r.platform === "IG");
+      const ttRowsQ4 = auditedRows.filter(r => r.platform === "TIKTOK");
+      const waRowsQ4 = auditedRows.filter(r => r.platform === "WA");
 
-      document.getElementById("statPlatformIG").textContent = `${igCount} lap`;
-      document.getElementById("statPlatformTT").textContent = `${ttCount} lap`;
-      document.getElementById("statPlatformWA").textContent = `${waCount} lap`;
-      document.getElementById("pctPlatformIG").textContent = pctStr(igCount);
-      document.getElementById("pctPlatformTT").textContent = pctStr(ttCount);
-      document.getElementById("pctPlatformWA").textContent = pctStr(waCount);
+      const sumField = (arr, fn) => arr.reduce((a, b) => a + Number(fn(b) || 0), 0);
+      const avgEROf = (arr) => arr.length ? sumField(arr, r => r.kpi?.er) / arr.length : 0;
+
+      const igV = sumField(igRowsQ4, r => r.kpi?.views);
+      const ttV = sumField(ttRowsQ4, r => r.kpi?.views);
+      const waV = sumField(waRowsQ4, r => r.kpi?.views);
+      const totVAll = igV + ttV + waV;
+      const waContacts = sumField(waRowsQ4, r => r.kpi?.followers);
+
+      const igER = avgEROf(igRowsQ4);
+      const ttER = avgEROf(ttRowsQ4);
+      const waER = avgEROf(waRowsQ4);
+
+      const pctViewStr = (v) => totVAll > 0 ? `${((v / totVAll) * 100).toFixed(1)}% views` : "0% views";
+      const fmtCompact = (n) => Number(n || 0).toLocaleString("id-ID");
+
+      document.getElementById("statPlatformIG").textContent = fmtCompact(igV);
+      document.getElementById("statPlatformTT").textContent = fmtCompact(ttV);
+      document.getElementById("statPlatformWA").textContent = waV > 0 ? fmtCompact(waV) : fmtCompact(waContacts);
+      document.getElementById("pctPlatformIG").textContent = `${pctViewStr(igV)} • ER ${igER.toFixed(1)}%`;
+      document.getElementById("pctPlatformTT").textContent = `${pctViewStr(ttV)} • ER ${ttER.toFixed(1)}%`;
+      document.getElementById("pctPlatformWA").textContent = waV > 0
+        ? `${pctViewStr(waV)} • ER ${waER.toFixed(1)}%`
+        : `kontak aktif • ER ${waER.toFixed(1)}%`;
 
       const selStoreCode = filterStore.value;
       const storeObj = STORES_SUMATERA_2.find(s => s.loc === selStoreCode);
@@ -1067,17 +1088,17 @@
       if (q1Hdr) q1Hdr.textContent = `2. Performa Tayangan & Jangkauan (${scopeShort})`;
 
       const q4Hdr = document.getElementById("q4HeaderTitle");
-      if (q4Hdr) q4Hdr.textContent = `4. Media Sosial Paling Sering Dipakai (${scopeShort})`;
+      if (q4Hdr) q4Hdr.textContent = `4. Kontribusi Performa per Platform (${scopeShort})`;
 
-      const ranking = [
-        { name: "Instagram", count: igCount },
-        { name: "TikTok", count: ttCount },
-        { name: "WA Business", count: waCount }
-      ].sort((a, b) => b.count - a.count);
+      const erRanking = [
+        { name: "Instagram", er: igER, count: igCount },
+        { name: "TikTok", er: ttER, count: ttCount },
+        { name: "WA Business", er: waER, count: waCount }
+      ].filter(x => x.count > 0).sort((a, b) => b.er - a.er);
 
-      document.getElementById("topPlatformBadge").textContent = totalPlat > 0
-        ? `Teratas: ${ranking[0].name} (${ranking[0].count})`
-        : "Teratas: -";
+      document.getElementById("topPlatformBadge").textContent = erRanking.length > 0
+        ? `ER Tertinggi: ${erRanking[0].name} (${erRanking[0].er.toFixed(1)}%)`
+        : "ER Tertinggi: -";
 
       renderCharts(auditedRows, { igCount, ttCount, waCount }, trendRows, allowedTrendWeeks);
     }
@@ -1886,21 +1907,28 @@
       buildSinglePlatformChart("TIKTOK", "platTT", "chartTT", "summaryTT", "#1E293B", "text-slate-800");
       buildSinglePlatformChart("WA", "platWA", "chartWA", "summaryWA", "#10B981", "text-emerald-700");
 
-      const pCounts = platCounts || { igCount: 0, ttCount: 0, waCount: 0 };
-      const sumReports = pCounts.igCount + pCounts.ttCount + pCounts.waCount;
       const pctOf = (val, tot) => tot > 0 ? ((val / tot) * 100).toFixed(1) : "0.0";
+      const igRows = rows.filter(r => r.platform === "IG");
+      const ttRows = rows.filter(r => r.platform === "TIKTOK");
+      const waRows = rows.filter(r => r.platform === "WA");
 
-      const igPct = pctOf(pCounts.igCount, sumReports);
-      const ttPct = pctOf(pCounts.ttCount, sumReports);
-      const waPct = pctOf(pCounts.waCount, sumReports);
+      const sumEng = (arr) => arr.reduce((a, b) => a + Number(b.kpi?.engagement || 0), 0);
+      const igEng = sumEng(igRows);
+      const ttEng = sumEng(ttRows);
+      const waEng = sumEng(waRows);
+      const totEng = igEng + ttEng + waEng;
+
+      const igEngPct = pctOf(igEng, totEng);
+      const ttEngPct = pctOf(ttEng, totEng);
+      const waEngPct = pctOf(waEng, totEng);
 
       destroyChart("socialDoughnut");
       charts.socialDoughnut = new Chart(document.getElementById("topSocialDoughnutChart"), {
         type: "doughnut",
         data: {
-          labels: [`IG (${igPct}%)`, `TikTok (${ttPct}%)`, `WA (${waPct}%)`],
+          labels: [`IG (${igEngPct}%)`, `TikTok (${ttEngPct}%)`, `WA (${waEngPct}%)`],
           datasets: [{
-            data: [pCounts.igCount, pCounts.ttCount, pCounts.waCount],
+            data: [igEng, ttEng, waEng],
             backgroundColor: ["#E11D48", "#1E293B", "#10B981"],
             borderWidth: 2,
             borderColor: "#ffffff"
@@ -1908,38 +1936,37 @@
         },
         options: {
           responsive: true,
+          cutout: "58%",
           plugins: {
             legend: { position: "bottom", labels: { boxWidth: 10, font: { size: 10, weight: "bold" } } },
             tooltip: {
               callbacks: {
-                label: (ctx) => `${ctx.label}: ${ctx.raw} laporan (${pctOf(ctx.raw, sumReports)}%)`
+                label: (ctx) => `${ctx.label}: ${Number(ctx.raw || 0).toLocaleString("id-ID")} interaksi`
               }
             }
           }
         }
       });
 
-      const igViews = rows.filter(r => r.platform === "IG").reduce((a, b) => a + Number(b.kpi?.views || 0), 0);
-      const ttViews = rows.filter(r => r.platform === "TIKTOK").reduce((a, b) => a + Number(b.kpi?.views || 0), 0);
-      const waViews = rows.filter(r => r.platform === "WA").reduce((a, b) => a + Number(b.kpi?.views || 0), 0);
-      const totAllViews = igViews + ttViews + waViews;
+      const avgER = (arr) => arr.length ? arr.reduce((a, b) => a + Number(b.kpi?.er || 0), 0) / arr.length : 0;
+      const igERVal = Number(avgER(igRows).toFixed(2));
+      const ttERVal = Number(avgER(ttRows).toFixed(2));
+      const waERVal = Number(avgER(waRows).toFixed(2));
+      const maxER = Math.max(5, igERVal, ttERVal, waERVal);
+      const yMaxER = Math.ceil((maxER * 1.2) / 5) * 5;
 
       destroyChart("socialBar");
       charts.socialBar = new Chart(document.getElementById("topSocialBarChart"), {
         type: "bar",
         data: {
           labels: [
-            `IG (${pctOf(igViews, totAllViews)}%)`,
-            `TikTok (${pctOf(ttViews, totAllViews)}%)`,
-            `WA (${pctOf(waViews, totAllViews)}%)`
+            `IG (${igERVal.toFixed(1)}%)`,
+            `TikTok (${ttERVal.toFixed(1)}%)`,
+            `WA (${waERVal.toFixed(1)}%)`
           ],
           datasets: [{
-            label: "Porsi Views (%)",
-            data: [
-              Number(pctOf(igViews, totAllViews)),
-              Number(pctOf(ttViews, totAllViews)),
-              Number(pctOf(waViews, totAllViews))
-            ],
+            label: "Rata-rata ER (%)",
+            data: [igERVal, ttERVal, waERVal],
             backgroundColor: ["#E11D48", "#1E293B", "#10B981"],
             borderRadius: 6
           }]
@@ -1950,13 +1977,13 @@
             legend: { display: false },
             tooltip: {
               callbacks: {
-                label: (ctx) => `${ctx.raw}% dari total views`
+                label: (ctx) => `Rata-rata ER: ${ctx.raw}%`
               }
             }
           },
           scales: {
             x: { grid: { display: false }, ticks: { font: { size: 10, weight: "bold" } } },
-            y: { beginAtZero: true, max: 100, ticks: { callback: (v) => v + "%" } }
+            y: { beginAtZero: true, max: yMaxER, ticks: { callback: (v) => v + "%" } }
           }
         }
       });
@@ -2850,11 +2877,11 @@ Balas HANYA JSON valid (tanpa markdown) dengan key persis seperti berikut:
           sOver.addImage({ data: imgChannel, x: 6.8, y: 2.74, w: 6.1, h: 1.92, sizing: { type: "contain", w: 6.1, h: 1.92 } });
         }
         if (imgDoughnut) {
-          sOver.addText("Proporsi Penggunaan Platform", { x: 0.45, y: 4.78, w: 3.0, h: 0.24, fontSize: 10, bold: true, color: DARK });
+          sOver.addText("Porsi Interaksi per Platform", { x: 0.45, y: 4.78, w: 3.0, h: 0.24, fontSize: 10, bold: true, color: DARK });
           sOver.addImage({ data: imgDoughnut, x: 0.45, y: 5.04, w: 2.95, h: 2.05, sizing: { type: "contain", w: 2.95, h: 2.05 } });
         }
         if (imgSocialBar) {
-          sOver.addText("Porsi Views per Platform (%)", { x: 3.6, y: 4.78, w: 3.0, h: 0.24, fontSize: 10, bold: true, color: DARK });
+          sOver.addText("Rata-rata ER (%) per Platform", { x: 3.6, y: 4.78, w: 3.0, h: 0.24, fontSize: 10, bold: true, color: DARK });
           sOver.addImage({ data: imgSocialBar, x: 3.6, y: 5.04, w: 2.95, h: 2.05, sizing: { type: "contain", w: 2.95, h: 2.05 } });
         }
 
@@ -2949,20 +2976,52 @@ Balas HANYA JSON valid (tanpa markdown) dengan key persis seperti berikut:
             s2.addText(`${d.sub1}\n${d.sub2}`, { x: x + 0.15, y: 2.08, w: 2.65, h: 0.45, fontSize: 9, color: SLATE });
           });
 
+          // Subheader & Badge Total (menyamakan tampilan dengan dashboard)
+          const parseIdNum = (txt) => Number(String(txt || "0").replace(/[^\d]/g, "")) || 0;
+          const distNumVals = distCards.map(d => parseIdNum(d.total));
+          const distGrandTotal = distNumVals.reduce((a, b) => a + b, 0);
+
+          s2.addText("Diagram Pie 3D Distribusi Jenis Konten", { x: 0.45, y: 2.86, w: 7.5, h: 0.3, fontSize: 12, bold: true, color: DARK });
+          s2.addShape(pptx.ShapeType.roundRect, { x: 10.75, y: 2.82, w: 2.1, h: 0.34, fill: { color: "FFF1F2" }, line: { color: "FECDD3", width: 1 } });
+          s2.addText(`Total: ${distGrandTotal.toLocaleString("id-ID")}`, { x: 10.75, y: 2.82, w: 2.1, h: 0.34, fontSize: 10, bold: true, color: "BE123C", align: "center", valign: "middle" });
+
+          // Kolom 1: Pie 3D
           const imgPie3D = await svgToPngDataUrl("content3DPieSvg", 720, 500);
           if (imgPie3D) {
-            s2.addImage({ data: imgPie3D, x: 0.6, y: 2.95, w: 6.1, h: 4.1 });
+            s2.addImage({ data: imgPie3D, x: 0.35, y: 3.3, w: 4.15, h: 3.45, sizing: { type: "contain", w: 4.15, h: 3.45 } });
           }
+
+          // Kolom 2: Progress Bar Legend per Jenis Konten
+          distCards.forEach((d, i) => {
+            const val = distNumVals[i];
+            const pct = distGrandTotal > 0 ? (val / distGrandTotal) * 100 : 0;
+            const y = 3.35 + i * 0.88;
+            s2.addShape(pptx.ShapeType.roundRect, { x: 4.65, y, w: 3.85, h: 0.72, fill: { color: LIGHT_BG }, line: { color: BORDER, width: 0.8 } });
+            s2.addShape(pptx.ShapeType.rect, { x: 4.82, y: y + 0.14, w: 0.16, h: 0.16, fill: { color: d.color } });
+            s2.addText(d.title, { x: 5.06, y: y + 0.08, w: 1.9, h: 0.28, fontSize: 9, bold: true, color: DARK, valign: "middle" });
+            s2.addText(`${d.total} (${pct.toFixed(1)}%)`, { x: 6.85, y: y + 0.08, w: 1.5, h: 0.28, fontSize: 9, bold: true, color: DARK, align: "right", valign: "middle" });
+            // Bar track & fill
+            const barMaxW = 3.5;
+            s2.addShape(pptx.ShapeType.roundRect, { x: 4.82, y: y + 0.44, w: barMaxW, h: 0.13, fill: { color: "E2E8F0" }, line: { type: "none" } });
+            if (pct > 0) {
+              s2.addShape(pptx.ShapeType.roundRect, { x: 4.82, y: y + 0.44, w: Math.max(0.08, (barMaxW * Math.min(pct, 100)) / 100), h: 0.13, fill: { color: d.color }, line: { type: "none" } });
+            }
+          });
+
+          // Kolom 3: AI Insight (bersihkan teks badge header agar rapi)
           const rawInsight = document.getElementById("content3DAiInsight")?.innerText || "Tidak ada catatan insight.";
-          const insightText = rawInsight
+          const cleanedLines = rawInsight
             .replace(/\r/g, "")
             .split("\n")
             .map(l => l.trim())
-            .filter(Boolean)
-            .join("\n\n");
-          s2.addShape(pptx.ShapeType.roundRect, { x: 7.0, y: 3.0, w: 5.85, h: 3.85, fill: { color: "EEF2FF" }, line: { color: "818CF8", width: 1.2 } });
-          s2.addText("INSIGHT & REKOMENDASI FORMAT KONTEN", { x: 7.25, y: 3.18, w: 5.35, h: 0.32, fontSize: 11.5, bold: true, color: "3730A3" });
-          s2.addText(insightText, { x: 7.25, y: 3.58, w: 5.35, h: 3.05, fontSize: 10, color: DARK, valign: "top", fit: "shrink", lineSpacingMultiple: 1.15 });
+            .filter(l => l && !/^(✦|✨)?\s*AI\s*INSIGHT$/i.test(l) && !/^Rekomendasi Strategi$/i.test(l) && !/^Otomatis$/i.test(l));
+          const insightText = cleanedLines.join("\n\n") || "Belum ada catatan rekomendasi.";
+
+          s2.addShape(pptx.ShapeType.roundRect, { x: 8.75, y: 3.35, w: 4.1, h: 3.36, fill: { color: "EEF2FF" }, line: { color: "C7D2FE", width: 1.2 } });
+          s2.addShape(pptx.ShapeType.roundRect, { x: 8.95, y: 3.55, w: 1.05, h: 0.28, fill: { color: "4F46E5" }, line: { type: "none" } });
+          s2.addText("AI INSIGHT", { x: 8.95, y: 3.55, w: 1.05, h: 0.28, fontSize: 8, bold: true, color: "FFFFFF", align: "center", valign: "middle" });
+          s2.addText("Rekomendasi Strategi", { x: 10.08, y: 3.55, w: 2.0, h: 0.28, fontSize: 10, bold: true, color: DARK, valign: "middle" });
+          s2.addText(insightText, { x: 8.95, y: 3.98, w: 3.7, h: 2.55, fontSize: 9.5, color: DARK, valign: "top", fit: "shrink", lineSpacingMultiple: 1.18 });
 
           // SLIDE 5: 3. DEMOGRAFI & JAM AKTIF
           const s3 = pptx.addSlide();
