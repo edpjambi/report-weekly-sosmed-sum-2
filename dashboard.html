@@ -91,9 +91,25 @@
             <option value="WA">WhatsApp Business (WA)</option>
           </select>
         </div>
-        <div>
-          <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Periode Minggu</label>
-          <input type="week" id="filterWeek" onchange="loadReports()" class="border border-slate-300 rounded-xl px-3.5 py-2 text-xs bg-slate-50 font-semibold">
+        <div class="relative" id="weekMultiWrapper">
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Periode Minggu (Bisa Pilih &gt;1)</label>
+          <input type="hidden" id="filterWeek" value="">
+          <button type="button" id="weekMultiBtn" onclick="toggleWeekDropdown(event)" class="min-w-[180px] max-w-[260px] flex items-center justify-between gap-2 border border-slate-300 rounded-xl px-3.5 py-2 text-xs bg-slate-50 hover:bg-slate-100 font-semibold text-slate-800">
+            <span id="weekMultiBtnLabel" class="truncate">Semua Minggu</span>
+            <svg class="w-3.5 h-3.5 text-slate-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+          </button>
+          <div id="weekMultiDropdown" class="hidden absolute left-0 mt-1.5 w-60 bg-white border border-slate-200 rounded-xl shadow-xl z-50 p-2.5 space-y-2">
+            <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-slate-100">
+              <button type="button" onclick="selectAllWeeks()" class="text-[11px] font-bold text-indigo-600 hover:underline">Pilih Semua</button>
+              <button type="button" onclick="clearSelectedWeeks()" class="text-[11px] font-bold text-rose-600 hover:underline">Reset (Semua)</button>
+            </div>
+            <div id="weekMultiList" class="max-h-52 overflow-y-auto space-y-1 text-xs">
+              <p class="text-[11px] text-slate-400 p-1">Memuat daftar minggu...</p>
+            </div>
+            <div class="pt-1.5 border-t border-slate-100 flex justify-end">
+              <button type="button" onclick="closeWeekDropdown()" class="px-3 py-1 rounded-lg bg-red-600 hover:bg-red-700 text-white text-[11px] font-bold">Terapkan</button>
+            </div>
+          </div>
         </div>
         <button type="button" onclick="resetFilters()" class="px-3.5 py-2 text-xs bg-slate-100 rounded-xl hover:bg-slate-200 font-bold text-slate-700">Semua Minggu</button>
         <button type="button" onclick="setCurrentWeek()" class="px-3.5 py-2 text-xs bg-red-50 text-red-700 border border-red-200 rounded-xl hover:bg-red-100 font-bold">Minggu Ini</button>
@@ -638,6 +654,99 @@
 
     let allReports = [];
     let currentData = [];
+    let selectedWeeks = [];
+
+    function getSelectedWeeks() {
+      return [...new Set((selectedWeeks || []).filter(Boolean))].sort();
+    }
+
+    function getWeekFilterLabel() {
+      const sel = getSelectedWeeks();
+      if (!sel.length) return "Semua Periode Minggu";
+      if (sel.length === 1) return sel[0];
+      return sel.join(", ");
+    }
+
+    function updateWeekDropdownLabel() {
+      const lbl = document.getElementById("weekMultiBtnLabel");
+      const hidden = document.getElementById("filterWeek");
+      const sel = getSelectedWeeks();
+      if (hidden) hidden.value = sel.length === 1 ? sel[0] : sel.join(",");
+      if (!lbl) return;
+      if (!sel.length) {
+        lbl.textContent = "Semua Minggu";
+      } else if (sel.length <= 2) {
+        lbl.textContent = sel.join(", ");
+      } else {
+        const shortList = sel.map(w => w.replace(/^\d{4}-/, ""));
+        lbl.textContent = `${sel.length} Minggu (${shortList.join(", ")})`;
+      }
+    }
+
+    function populateWeekCheckboxes() {
+      const listEl = document.getElementById("weekMultiList");
+      if (!listEl) return;
+      const available = [...new Set([
+        ...allReports.map(r => r.week).filter(Boolean),
+        ...selectedWeeks.filter(Boolean)
+      ])].sort();
+      if (!available.length) {
+        listEl.innerHTML = `<p class="text-[11px] text-slate-400 p-1">Belum ada data minggu.</p>`;
+        return;
+      }
+      listEl.innerHTML = available.map(wk => {
+        const checked = selectedWeeks.includes(wk) ? "checked" : "";
+        return `
+          <label class="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-slate-50 cursor-pointer select-none">
+            <input type="checkbox" value="${wk}" ${checked} onchange="onWeekCheckboxChange('${wk}', this.checked)" class="rounded border-slate-300 text-red-600 focus:ring-red-500">
+            <span class="font-semibold text-slate-700">${wk}</span>
+          </label>
+        `;
+      }).join("");
+      updateWeekDropdownLabel();
+    }
+
+    function toggleWeekDropdown(ev) {
+      if (ev) ev.stopPropagation();
+      const dd = document.getElementById("weekMultiDropdown");
+      if (!dd) return;
+      dd.classList.toggle("hidden");
+    }
+
+    function closeWeekDropdown() {
+      const dd = document.getElementById("weekMultiDropdown");
+      if (dd) dd.classList.add("hidden");
+    }
+
+    document.addEventListener("click", (ev) => {
+      const wrap = document.getElementById("weekMultiWrapper");
+      if (wrap && !wrap.contains(ev.target)) {
+        closeWeekDropdown();
+      }
+    });
+
+    function onWeekCheckboxChange(wk, isChecked) {
+      if (isChecked) {
+        if (!selectedWeeks.includes(wk)) selectedWeeks.push(wk);
+      } else {
+        selectedWeeks = selectedWeeks.filter(x => x !== wk);
+      }
+      selectedWeeks = getSelectedWeeks();
+      updateWeekDropdownLabel();
+      applyLocalFilters();
+    }
+
+    function selectAllWeeks() {
+      selectedWeeks = [...new Set(allReports.map(r => r.week).filter(Boolean))].sort();
+      populateWeekCheckboxes();
+      applyLocalFilters();
+    }
+
+    function clearSelectedWeeks() {
+      selectedWeeks = [];
+      populateWeekCheckboxes();
+      applyLocalFilters();
+    }
 
     const chart3DDepthPlugin = {
       id: "chart3DDepth",
@@ -765,12 +874,14 @@
     function resetFilters() {
       if (user && user.role === "admin") filterStore.value = "ALL";
       document.getElementById("filterPlatform").value = "ALL";
-      document.getElementById("filterWeek").value = "";
+      selectedWeeks = [];
+      populateWeekCheckboxes();
       loadReports();
     }
 
     function setCurrentWeek() {
-      document.getElementById("filterWeek").value = getCurrentISOWeek();
+      selectedWeeks = [getCurrentISOWeek()];
+      populateWeekCheckboxes();
       loadReports();
     }
 
@@ -829,9 +940,14 @@
         allReports = [];
       }
 
+      populateWeekCheckboxes();
+      applyLocalFilters();
+    }
+
+    function applyLocalFilters() {
       const sVal = filterStore.value;
       const pVal = document.getElementById("filterPlatform").value;
-      const wVal = document.getElementById("filterWeek").value;
+      const selWeeks = getSelectedWeeks();
 
       let baseRows = [...allReports];
       if (user && user.role !== "admin") baseRows = baseRows.filter(r => r.loc === user.loc);
@@ -841,16 +957,21 @@
 
       let trendRows = [...baseRows];
       let allowedTrendWeeks = null;
-      if (wVal) {
-        const prevW = getPreviousISOWeek(wVal);
-        allowedTrendWeeks = [prevW, wVal].filter(Boolean);
+      if (selWeeks.length === 1) {
+        const prevW = getPreviousISOWeek(selWeeks[0]);
+        allowedTrendWeeks = [prevW, selWeeks[0]].filter(Boolean);
+        trendRows = baseRows.filter(r => allowedTrendWeeks.includes(r.week));
+      } else if (selWeeks.length > 1) {
+        allowedTrendWeeks = [...selWeeks];
         trendRows = baseRows.filter(r => allowedTrendWeeks.includes(r.week));
       }
 
-      const rows = wVal ? baseRows.filter(r => r.week === wVal) : [...baseRows];
+      const rows = selWeeks.length
+        ? baseRows.filter(r => selWeeks.includes(r.week))
+        : [...baseRows];
 
       currentData = rows.map(r => ({ ...r, audit: auditAccountHealth(r) }));
-      renderHeatmap(wVal, baseRows);
+      renderHeatmap(selWeeks, baseRows);
       renderLeaderboard(currentData);
       renderDashboard(currentData, trendRows, allowedTrendWeeks);
       renderDetailTabs(currentData);
@@ -859,11 +980,14 @@
     }
 
     function renderHeatmap(targetWeek, scopedRows = allReports) {
-      const isAllWeeks = !targetWeek;
+      const targetWeeks = Array.isArray(targetWeek)
+        ? targetWeek.filter(Boolean)
+        : (targetWeek ? [targetWeek] : []);
+      const isAllWeeks = targetWeeks.length === 0;
       const weeksInScope = [...new Set(scopedRows.map(r => r.week).filter(Boolean))].sort();
       document.getElementById("heatmapWeekLabel").textContent = isAllWeeks
         ? (weeksInScope.length ? `Semua Minggu (${weeksInScope.join(", ")})` : "Semua Minggu")
-        : targetWeek;
+        : targetWeeks.join(", ");
 
       const tbody = document.getElementById("heatmapBody");
       tbody.innerHTML = "";
@@ -883,7 +1007,7 @@
       storesToShow.forEach(s => {
         const storeReports = isAllWeeks
           ? scopedRows.filter(r => r.loc === s.loc)
-          : scopedRows.filter(r => r.loc === s.loc && r.week === targetWeek);
+          : scopedRows.filter(r => r.loc === s.loc && targetWeeks.includes(r.week));
 
         const ig = storeReports.filter(r => r.platform === "IG");
         const tt = storeReports.filter(r => r.platform === "TIKTOK");
@@ -1343,15 +1467,16 @@
 
       // Hitung perbandingan vs LW (minggu sebelumnya) untuk 4 kartu & Total Jenis Konten
       const calcPrevDist = () => {
-        const wSel = document.getElementById("filterWeek")?.value || "";
+        const selWks = getSelectedWeeks();
         const sSel = document.getElementById("filterStore")?.value || "ALL";
         const pSel = document.getElementById("filterPlatform")?.value || "ALL";
+        if (selWks.length > 1) return { prevRows: [], prevWeek: "" };
         const scopedAll = (typeof allReports !== "undefined" ? allReports : []).filter(r =>
           (sSel === "ALL" || r.loc === sSel) &&
           (pSel === "ALL" || r.platform === pSel)
         );
         const weeksInCur = [...new Set(rows.map(r => r.week).filter(Boolean))].sort();
-        const targetCurWeek = wSel || (weeksInCur.length ? weeksInCur[weeksInCur.length - 1] : "");
+        const targetCurWeek = selWks.length === 1 ? selWks[0] : (weeksInCur.length ? weeksInCur[weeksInCur.length - 1] : "");
         if (!targetCurWeek) return { prevRows: [], prevWeek: "" };
         const isoPrev = getPreviousISOWeek(targetCurWeek);
         let prevRows = scopedAll.filter(r => r.week === isoPrev);
@@ -2155,7 +2280,7 @@
     function printExecutivePDF() {
       const storeLabel = filterStore.options[filterStore.selectedIndex].text;
       const platLabel = document.getElementById("filterPlatform").options[document.getElementById("filterPlatform").selectedIndex].text;
-      const weekLabel = document.getElementById("filterWeek").value || "Semua Periode Minggu";
+      const weekLabel = getWeekFilterLabel();
       document.getElementById("printSubtitle").textContent = `Cakupan: ${storeLabel} | Kanal: ${platLabel} | Periode: ${weekLabel}`;
       document.getElementById("printDate").textContent = `Dicetak: ${new Date().toLocaleDateString("id-ID", { day: "2-digit", month: "long", year: "numeric" })}`;
       window.print();
@@ -2943,7 +3068,7 @@ Balas HANYA JSON valid (tanpa markdown) dengan key persis seperti berikut:
           ? "Regional Sumatera 2 (11 Toko)"
           : `${selStoreCode} — ${storeObj ? storeObj.name : ""}`;
         const platLabel = document.getElementById("filterPlatform").options[document.getElementById("filterPlatform").selectedIndex].text;
-        const weekLabel = document.getElementById("filterWeek").value || "Semua Periode Minggu";
+        const weekLabel = getWeekFilterLabel();
         const printDate = new Date().toLocaleDateString("id-ID", { day: "2-digit", month: "long", year: "numeric" });
 
         const RED = "B91C1C";
@@ -3374,7 +3499,8 @@ Balas HANYA JSON valid (tanpa markdown) dengan key persis seperti berikut:
 
       const sSel = document.getElementById("filterStore")?.value || "ALL";
       const pSel = document.getElementById("filterPlatform")?.value || "ALL";
-      const wSel = document.getElementById("filterWeek")?.value || "";
+      const selWksCC = getSelectedWeeks();
+      const wSel = selWksCC.length === 1 ? selWksCC[0] : "";
       const sortMode = document.getElementById("ccSortMode")?.value || "total";
 
       const getFmt = (r) => {
@@ -3403,7 +3529,7 @@ Balas HANYA JSON valid (tanpa markdown) dengan key persis seperti berikut:
       const targetCurWeek = wSel || (weeksInCur.length ? weeksInCur[weeksInCur.length - 1] : "");
       let prevRows = [];
       let prevWeek = "";
-      if (targetCurWeek) {
+      if (selWksCC.length <= 1 && targetCurWeek) {
         const isoPrev = getPreviousISOWeek(targetCurWeek);
         prevRows = scopedNonWaAll.filter(r => r.week === isoPrev);
         prevWeek = isoPrev;
