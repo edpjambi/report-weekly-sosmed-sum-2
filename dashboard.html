@@ -269,7 +269,7 @@
                   <th class="p-2 text-center w-8">#</th>
                   <th class="p-2">Toko</th>
                   <th class="p-2 text-right" title="IG Post / TikTok Video">Post/Vid</th>
-                  <th class="p-2 text-right" title="IG Reels / TikTok Series">Reels/Ser</th>
+                  <th class="p-2 text-right" title="IG Reels (Khusus Instagram)">Reels</th>
                   <th class="p-2 text-right">Live</th>
                   <th class="p-2 text-right">Story</th>
                   <th class="p-2 text-right">Total</th>
@@ -383,7 +383,7 @@
             </div>
             <div class="mt-2 pt-2 border-t border-slate-200/80 space-y-1 text-[11px]">
               <div class="flex justify-between text-slate-600"><span>IG Reels</span><strong id="detSubIgReels" class="text-slate-800">0</strong></div>
-              <div class="flex justify-between text-slate-600"><span>TikTok Series / Promo</span><strong id="detSubTtSeries" class="text-slate-800">0</strong></div>
+
             </div>
           </div>
           <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-col justify-between">
@@ -1329,7 +1329,7 @@
       document.getElementById("detSubIgStory").textContent = subIgStory.toLocaleString("id-ID");
       document.getElementById("detSubTtStory").textContent = subTtStory.toLocaleString("id-ID");
       document.getElementById("detSubIgReels").textContent = subIgReels.toLocaleString("id-ID");
-      document.getElementById("detSubTtSeries").textContent = subTtSeries.toLocaleString("id-ID");
+      const elTtSer = document.getElementById("detSubTtSeries"); if (elTtSer) elTtSer.textContent = "0";
       document.getElementById("detSubSocialLive").textContent = subSocialLive.toLocaleString("id-ID");
       document.getElementById("detSubWaGroup").textContent = subWaGroup.toLocaleString("id-ID");
       if (typeof renderContentRankingTable === "function") renderContentRankingTable(rows);
@@ -3139,7 +3139,7 @@ Balas HANYA JSON valid (tanpa markdown) dengan key persis seperti berikut:
           const distCards = [
             { title: "Postingan / Broadcast", total: document.getElementById("detDistFeed")?.textContent || "0", sub1: `IG Post: ${document.getElementById("detSubIgPost")?.textContent || "0"}`, sub2: `TikTok Video: ${document.getElementById("detSubTtVideo")?.textContent || "0"}`, color: "F43F5E" },
             { title: "Stories / Status", total: document.getElementById("detDistStory")?.textContent || "0", sub1: `IG Stories: ${document.getElementById("detSubIgStory")?.textContent || "0"}`, sub2: `TikTok Stories: ${document.getElementById("detSubTtStory")?.textContent || "0"}`, color: "6366F1" },
-            { title: "Reels / Katalog", total: document.getElementById("detDistReels")?.textContent || "0", sub1: `IG Reels: ${document.getElementById("detSubIgReels")?.textContent || "0"}`, sub2: `TikTok Series: ${document.getElementById("detSubTtSeries")?.textContent || "0"}`, color: "10B981" },
+            { title: "Reels / Katalog", total: document.getElementById("detDistReels")?.textContent || "0", sub1: `IG Reels: ${document.getElementById("detSubIgReels")?.textContent || "0"}`, sub2: ``, color: "10B981" },
             { title: "Live / WA Group", total: document.getElementById("detDistLive")?.textContent || "0", sub1: `IG/TT Live: ${document.getElementById("detSubSocialLive")?.textContent || "0"}`, sub2: `WA Group: ${document.getElementById("detSubWaGroup")?.textContent || "0"}`, color: "F59E0B" }
           ];
           distCards.forEach((d, i) => {
@@ -3299,7 +3299,6 @@ Balas HANYA JSON valid (tanpa markdown) dengan key persis seperti berikut:
           formats = [
             { name: "TikTok Video", val: pickVal(cd, "ttVideo", "feed") },
             { name: "TikTok Stories", val: pickVal(cd, "ttStory", "story") },
-            { name: "TikTok Series", val: pickVal(cd, "ttSeries", "reels") },
             { name: "TikTok Live", val: pickVal(cd, "socialLive", "live") }
           ];
         } else {
@@ -3509,7 +3508,7 @@ Balas HANYA JSON valid (tanpa markdown) dengan key persis seperti berikut:
           labels: storeStats.map(s => `${s.loc}`),
           datasets: [
             { label: "Post / Video", data: storeStats.map(s => s.post), backgroundColor: "#F43F5E", borderRadius: 2 },
-            { label: "Reels / Series", data: storeStats.map(s => s.reels), backgroundColor: "#10B981", borderRadius: 2 },
+            { label: "Reels (IG)", data: storeStats.map(s => s.reels), backgroundColor: "#10B981", borderRadius: 2 },
             { label: "Live", data: storeStats.map(s => s.live), backgroundColor: "#6366F1", borderRadius: 2 },
             { label: "Story", data: storeStats.map(s => s.story), backgroundColor: "#F59E0B", borderRadius: 2 }
           ]

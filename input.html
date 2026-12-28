@@ -291,7 +291,7 @@
                 <label id="lblCntPost" for="cntPost" class="block font-semibold text-slate-700 mb-1">Post / Carousel</label>
                 <input type="number" id="cntPost" min="0" step="1" oninput="calcContentCountTotal()" class="w-full border border-indigo-200 bg-white rounded-xl px-3 py-2 text-right font-bold text-slate-800" placeholder="0">
               </div>
-              <div>
+              <div id="wrapCntReels">
                 <label id="lblCntReels" for="cntReels" class="block font-semibold text-slate-700 mb-1">Reels</label>
                 <input type="number" id="cntReels" min="0" step="1" oninput="calcContentCountTotal()" class="w-full border border-indigo-200 bg-white rounded-xl px-3 py-2 text-right font-bold text-slate-800" placeholder="0">
               </div>
@@ -1009,10 +1009,17 @@
         if (lblCC) lblCC.textContent = isTTPlat
           ? "Jumlah Konten TikTok yang Dipublikasikan (Minggu Ini)"
           : "Jumlah Konten Instagram yang Dipublikasikan (Minggu Ini)";
+        const wrapCR = document.getElementById("wrapCntReels");
+        if (wrapCR) wrapCR.classList.toggle("hidden", isTTPlat);
+        if (isTTPlat) {
+          const elCR = document.getElementById("cntReels");
+          if (elCR) elCR.value = "";
+        }
         if (lblCntPost) lblCntPost.textContent = isTTPlat ? "Video TikTok" : "Post / Carousel";
-        if (lblCntReels) lblCntReels.textContent = isTTPlat ? "Series / Promo" : "Reels";
+        if (lblCntReels) lblCntReels.textContent = "Reels";
         if (lblCntLive) lblCntLive.textContent = isTTPlat ? "TikTok Live" : "IG Live";
         if (lblCntStory) lblCntStory.textContent = isTTPlat ? "TikTok Story" : "IG Story";
+        if (typeof calcContentCountTotal === "function") calcContentCountTotal();
       } else {
         ["cntPost", "cntReels", "cntLive", "cntStory", "contentCount"].forEach(id => {
           const el = document.getElementById(id);
@@ -1463,13 +1470,13 @@
         },
         contentCount: platform === "WA" ? 0 : (
           Number(document.getElementById("cntPost")?.value || 0) +
-          Number(document.getElementById("cntReels")?.value || 0) +
+          (platform === "TIKTOK" ? 0 : Number(document.getElementById("cntReels")?.value || 0)) +
           Number(document.getElementById("cntLive")?.value || 0) +
           Number(document.getElementById("cntStory")?.value || 0)
         ),
         contentCounts: platform === "WA" ? { post: 0, reels: 0, live: 0, story: 0, main: 0, total: 0 } : (() => {
           const post = Number(document.getElementById("cntPost")?.value || 0);
-          const reels = Number(document.getElementById("cntReels")?.value || 0);
+          const reels = platform === "TIKTOK" ? 0 : Number(document.getElementById("cntReels")?.value || 0);
           const live = Number(document.getElementById("cntLive")?.value || 0);
           const story = Number(document.getElementById("cntStory")?.value || 0);
           const main = post + reels + live;
@@ -1491,7 +1498,7 @@
           igStory: platform === "IG" ? Number(document.getElementById("viewsStory").value || 0) : 0,
           ttStory: platform === "TIKTOK" ? Number(document.getElementById("viewsStory").value || 0) : 0,
           igReels: platform === "IG" ? Number(document.getElementById("viewsReels").value || 0) : 0,
-          ttSeries: platform === "TIKTOK" ? Number(document.getElementById("viewsReels").value || 0) : 0,
+          ttSeries: 0,
           socialLive: (platform === "IG" || platform === "TIKTOK") ? Number(document.getElementById("viewsLive").value || 0) : 0,
           waGroup: 0,
           total: Number(document.getElementById("totalContentViews").value || 0),
