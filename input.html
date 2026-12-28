@@ -278,13 +278,35 @@
 
       <section id="tab2" class="hidden bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-6">
         <div>
-          <div id="wrapContentCount" class="mb-5 p-4 rounded-2xl bg-indigo-50/70 border border-indigo-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <label for="contentCount" id="lblContentCount" class="block text-xs font-extrabold text-indigo-900">Jumlah Konten yang Dipublikasikan (Minggu Ini)</label>
-              <p class="text-[11px] text-indigo-700/80 mt-0.5">Total unggahan konten (Post / Reels / Video / Story).</p>
+          <div id="wrapContentCount" class="mb-5 p-4 rounded-2xl bg-indigo-50/70 border border-indigo-200 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 id="lblContentCount" class="text-xs font-extrabold text-indigo-900">Jumlah Konten yang Dipublikasikan (Minggu Ini)</h3>
+                <p class="text-[11px] text-indigo-700/80">Isi jumlah unggahan per format khusus Instagram &amp; TikTok (cross-post tetap dihitung di tiap platform).</p>
+              </div>
+              <span id="contentCountSummaryBadge" class="px-2.5 py-1 rounded-full bg-white border border-indigo-200 text-[11px] font-bold text-indigo-800">Utama: 0 | Story: 0</span>
             </div>
-            <div class="w-full sm:w-44 shrink-0">
-              <input type="number" id="contentCount" min="0" step="1" class="w-full border border-indigo-300 bg-white rounded-xl px-3.5 py-2 text-sm font-extrabold text-indigo-900 text-right focus:outline-none focus:ring-2 focus:ring-indigo-400" placeholder="0">
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 text-xs">
+              <div>
+                <label id="lblCntPost" for="cntPost" class="block font-semibold text-slate-700 mb-1">Post / Carousel</label>
+                <input type="number" id="cntPost" min="0" step="1" oninput="calcContentCountTotal()" class="w-full border border-indigo-200 bg-white rounded-xl px-3 py-2 text-right font-bold text-slate-800" placeholder="0">
+              </div>
+              <div>
+                <label id="lblCntReels" for="cntReels" class="block font-semibold text-slate-700 mb-1">Reels</label>
+                <input type="number" id="cntReels" min="0" step="1" oninput="calcContentCountTotal()" class="w-full border border-indigo-200 bg-white rounded-xl px-3 py-2 text-right font-bold text-slate-800" placeholder="0">
+              </div>
+              <div>
+                <label id="lblCntLive" for="cntLive" class="block font-semibold text-slate-700 mb-1">Live</label>
+                <input type="number" id="cntLive" min="0" step="1" oninput="calcContentCountTotal()" class="w-full border border-indigo-200 bg-white rounded-xl px-3 py-2 text-right font-bold text-slate-800" placeholder="0">
+              </div>
+              <div>
+                <label id="lblCntStory" for="cntStory" class="block font-semibold text-slate-700 mb-1">Story</label>
+                <input type="number" id="cntStory" min="0" step="1" oninput="calcContentCountTotal()" class="w-full border border-amber-300 bg-amber-50/40 rounded-xl px-3 py-2 text-right font-bold text-slate-800" placeholder="0">
+              </div>
+              <div class="col-span-2 sm:col-span-1">
+                <label for="contentCount" class="block font-bold text-indigo-900 mb-1">Total Konten</label>
+                <input type="number" id="contentCount" readonly class="w-full border border-indigo-300 bg-indigo-100/70 rounded-xl px-3 py-2 text-right font-extrabold text-indigo-950" value="0">
+              </div>
             </div>
           </div>
           <h2 class="text-sm font-bold text-slate-900 border-b border-slate-100 pb-2 mb-4" id="distSectionTitle">Distribusi Tayangan Berdasarkan Jenis Konten</h2>
@@ -667,6 +689,21 @@
       return Number((((curr - prev) / prev) * 100).toFixed(1));
     }
 
+    function calcContentCountTotal(legacyFallback) {
+      const post = Number(document.getElementById("cntPost")?.value || 0);
+      const reels = Number(document.getElementById("cntReels")?.value || 0);
+      const live = Number(document.getElementById("cntLive")?.value || 0);
+      const story = Number(document.getElementById("cntStory")?.value || 0);
+      const main = post + reels + live;
+      const sum = main + story;
+      const hasBreakdown = sum > 0 || ["cntPost","cntReels","cntLive","cntStory"].some(id => (document.getElementById(id)?.value || "") !== "");
+      const total = hasBreakdown ? sum : Number(legacyFallback || 0);
+      const totalEl = document.getElementById("contentCount");
+      if (totalEl) totalEl.value = total;
+      const badge = document.getElementById("contentCountSummaryBadge");
+      if (badge) badge.textContent = `Utama: ${main} | Story: ${story}`;
+    }
+
     function calcAll() {
       const fPrevEl = document.getElementById("followersPrev");
       const fNowEl = document.getElementById("followers");
@@ -963,14 +1000,25 @@
       const wrapCC = document.getElementById("wrapContentCount");
       if (wrapCC) wrapCC.classList.toggle("hidden", isWA);
       const lblCC = document.getElementById("lblContentCount");
-      if (lblCC && !isWA) {
-        lblCC.textContent = plat === "TIKTOK"
+      const lblCntPost = document.getElementById("lblCntPost");
+      const lblCntReels = document.getElementById("lblCntReels");
+      const lblCntLive = document.getElementById("lblCntLive");
+      const lblCntStory = document.getElementById("lblCntStory");
+      if (!isWA) {
+        const isTTPlat = plat === "TIKTOK";
+        if (lblCC) lblCC.textContent = isTTPlat
           ? "Jumlah Konten TikTok yang Dipublikasikan (Minggu Ini)"
           : "Jumlah Konten Instagram yang Dipublikasikan (Minggu Ini)";
-      }
-      if (isWA) {
-        const ccEl = document.getElementById("contentCount");
-        if (ccEl) ccEl.value = "";
+        if (lblCntPost) lblCntPost.textContent = isTTPlat ? "Video TikTok" : "Post / Carousel";
+        if (lblCntReels) lblCntReels.textContent = isTTPlat ? "Series / Promo" : "Reels";
+        if (lblCntLive) lblCntLive.textContent = isTTPlat ? "TikTok Live" : "IG Live";
+        if (lblCntStory) lblCntStory.textContent = isTTPlat ? "TikTok Story" : "IG Story";
+      } else {
+        ["cntPost", "cntReels", "cntLive", "cntStory", "contentCount"].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.value = id === "contentCount" ? "0" : "";
+        });
+        if (typeof calcContentCountTotal === "function") calcContentCountTotal();
       }
       const isTT = plat === "TIKTOK";
       const hideTTFields = (id) => {
@@ -1010,7 +1058,7 @@
         "periodLabel","picName","followersPrev","followers","gainedFollowers","lostFollowers",
         "reachPrev","reach","viewsPrev","views","followerViews","nonFollowerViews",
         "profileVisits","linkClicks","engagement","saves","shares",
-        "peakTraffic","contentCount","viewsFeed","viewsStory","viewsReels","viewsLive","waGroupCount",
+        "peakTraffic","cntPost","cntReels","cntLive","cntStory","contentCount","viewsFeed","viewsStory","viewsReels","viewsLive","waGroupCount",
         "topFormatNote","formatRecommendation","demoFemale","demoMale","demoId",
         "age18_24","age25_34","age35_44","age45_54","activeDays","peakHours",
         "bestPostTime","keyWins","challenges","actionPlanSummary"
@@ -1057,8 +1105,16 @@
 
         document.getElementById("peakTraffic").value = traf.peakTraffic || "";
 
-        const ccInput = document.getElementById("contentCount");
-        if (ccInput) ccInput.value = (d.contentCount ?? dist.contentCount ?? "");
+        const ccObj = d.contentCounts || {};
+        const elCP = document.getElementById("cntPost");
+        const elCR = document.getElementById("cntReels");
+        const elCL = document.getElementById("cntLive");
+        const elCS = document.getElementById("cntStory");
+        if (elCP) elCP.value = ccObj.post ?? "";
+        if (elCR) elCR.value = ccObj.reels ?? "";
+        if (elCL) elCL.value = ccObj.live ?? "";
+        if (elCS) elCS.value = ccObj.story ?? "";
+        if (typeof calcContentCountTotal === "function") calcContentCountTotal(d.contentCount ?? dist.contentCount ?? 0);
         document.getElementById("viewsFeed").value = dist.feed ?? "";
         document.getElementById("viewsStory").value = dist.story ?? "";
         document.getElementById("viewsReels").value = dist.reels ?? "";
@@ -1405,7 +1461,20 @@
         traffic: {
           peakTraffic: document.getElementById("peakTraffic").value,
         },
-        contentCount: platform === "WA" ? 0 : Number(document.getElementById("contentCount")?.value || 0),
+        contentCount: platform === "WA" ? 0 : (
+          Number(document.getElementById("cntPost")?.value || 0) +
+          Number(document.getElementById("cntReels")?.value || 0) +
+          Number(document.getElementById("cntLive")?.value || 0) +
+          Number(document.getElementById("cntStory")?.value || 0)
+        ),
+        contentCounts: platform === "WA" ? { post: 0, reels: 0, live: 0, story: 0, main: 0, total: 0 } : (() => {
+          const post = Number(document.getElementById("cntPost")?.value || 0);
+          const reels = Number(document.getElementById("cntReels")?.value || 0);
+          const live = Number(document.getElementById("cntLive")?.value || 0);
+          const story = Number(document.getElementById("cntStory")?.value || 0);
+          const main = post + reels + live;
+          return { post, reels, live, story, main, total: main + story };
+        })(),
         contentDistribution: platform === "WA" ? {
           feed: 0, story: 0, reels: 0, live: 0,
           igPost: 0, ttVideo: 0, igStory: 0, ttStory: 0, igReels: 0, ttSeries: 0, socialLive: 0,
