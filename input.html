@@ -193,11 +193,11 @@
               <label id="lblViews" class="block font-bold text-slate-800 mb-1">Total Tayangan / Views (TW) *</label>
               <input type="number" id="views" oninput="calcAll()" required class="w-full border border-slate-300 rounded-xl px-3 py-2" placeholder="18523">
             </div>
-            <div>
+            <div id="wrapFollowerViews">
               <label id="lblFollowerViews" class="block font-semibold text-slate-600 mb-1">Tayangan Pengikut</label>
               <input type="number" id="followerViews" oninput="calcAll()" class="w-full border border-slate-300 rounded-xl px-3 py-2" placeholder="13441">
             </div>
-            <div>
+            <div id="wrapNonFollowerViews">
               <label id="lblNonFollowerViews" class="block font-semibold text-slate-600 mb-1">Tayangan Non-Pengikut</label>
               <input type="number" id="nonFollowerViews" oninput="calcAll()" class="w-full border border-slate-300 rounded-xl px-3 py-2" placeholder="5082">
             </div>
@@ -211,7 +211,7 @@
               <span class="text-slate-500">Pertumbuhan Views:</span>
               <span id="viewsWoWBadge" class="font-extrabold text-slate-800">0.0%</span>
             </div>
-            <div class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 flex justify-between items-center sm:col-span-2">
+            <div id="wrapSplitRatio" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 flex justify-between items-center sm:col-span-2">
               <span class="text-slate-500" id="lblSplitRatio">Rasio Pengikut vs Non-Pengikut:</span>
               <span id="followerViewsRatio" class="font-extrabold text-slate-800">0% vs 0%</span>
             </div>
@@ -233,7 +233,7 @@
               <label id="lblEngagement" class="block font-bold text-slate-800 mb-1">Total Interaksi / Respon *</label>
               <input type="number" id="engagement" oninput="calcAll()" required class="w-full border border-slate-300 rounded-xl px-3 py-2" placeholder="83">
             </div>
-            <div>
+            <div id="wrapSaves">
               <label id="lblSaves" class="block font-semibold text-slate-600 mb-1">Total Simpanan (Saves)</label>
               <input type="number" id="saves" oninput="calcAll()" class="w-full border border-slate-300 rounded-xl px-3 py-2" placeholder="0">
             </div>
@@ -438,7 +438,7 @@
         ratio: "Rasio Followers vs FYP:",
         pVisits: "Profile Views TikTok",
         lClicks: "Klik Tautan / Keranjang",
-        eng: "Total Engagement (Like+Komen+Share+Fav) *",
+        eng: "Total Engagement (Like+Komen+Share) *",
         saves: "Favorites / Add to Fav",
         shares: "Total Shares",
         f1: "TikTok Video (15–60 dtk)",
@@ -881,7 +881,10 @@
       }
 
       if (eng > 0) {
-        wins.push(`• Tercatat ${eng.toLocaleString("id-ID")} total interaksi (${saves} saves, ${shares} shares) dengan ER ${er.toFixed(2)}%.`);
+        const detailText = plat === "TIKTOK"
+          ? `${shares} shares`
+          : `${saves} saves, ${shares} shares`;
+        wins.push(`• Tercatat ${eng.toLocaleString("id-ID")} total interaksi (${detailText}) dengan ER ${er.toFixed(2)}%.`);
       } else {
         challenges.push(`• Total interaksi masih 0 (ER ${er.toFixed(2)}% vs target ${targetEr.toFixed(1)}%), sehingga keterlibatan audiens perlu dipancing.`);
         focus.push(`• Tambahkan CTA ajakan komentar, simpan katalog, atau klik tautan promo di caption untuk menaikkan ER menuju target ${targetEr.toFixed(1)}%.`);
@@ -939,6 +942,21 @@
       if (waGrpWrap) waGrpWrap.classList.toggle("hidden", !isWA);
       if (secB) secB.classList.toggle("hidden", isWA);
       if (secC) secC.classList.toggle("hidden", isWA);
+      const isTT = plat === "TIKTOK";
+      const hideTTFields = (id) => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle("hidden", isTT);
+      };
+      hideTTFields("wrapFollowerViews");
+      hideTTFields("wrapNonFollowerViews");
+      hideTTFields("wrapSplitRatio");
+      hideTTFields("wrapSaves");
+      if (isTT) {
+        ["followerViews", "nonFollowerViews", "saves"].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.value = "";
+        });
+      }
       if (targetErCont) targetErCont.classList.toggle("hidden", isWA);
       if (autoExecLabel) {
         autoExecLabel.textContent = isWA ? "Otomatis terisi dari bagian A" : "Otomatis terisi dari A, B & C";

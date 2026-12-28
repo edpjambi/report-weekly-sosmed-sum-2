@@ -7,6 +7,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -52,6 +53,7 @@
         <a href="users.html" id="navUsers" class="hidden px-3.5 py-2 text-xs font-bold bg-slate-800 text-white rounded-xl hover:bg-slate-700">Kelola Akun 11 Toko</a>
         <button type="button" onclick="openAiKeyModal()" id="btnAiKey" class="px-3 py-2 text-xs font-bold bg-purple-50 text-purple-700 border border-purple-200 rounded-xl hover:bg-purple-100" title="Atur API Key Gemini untuk narasi AI otomatis">🔑 API AI</button>
         <button onclick="printExecutivePDF()" class="px-3.5 py-2 text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 rounded-xl hover:bg-indigo-100">Cetak / PDF</button>
+        <button onclick="exportToPPT()" id="btnExportPPT" class="px-3.5 py-2 text-xs font-bold bg-orange-50 text-orange-700 border border-orange-200 rounded-xl hover:bg-orange-100">📊 Export PPT</button>
         <button onclick="exportToExcel()" id="btnExportExcel" class="px-3.5 py-2 text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-xl hover:bg-emerald-100">✨ Export Excel (AI)</button>
         <button onclick="logoutUser()" class="px-3 py-2 text-xs font-semibold text-rose-600 border border-rose-200 rounded-xl hover:bg-rose-50">Keluar</button>
       </div>
@@ -2700,6 +2702,292 @@ Balas HANYA JSON valid (tanpa markdown) dengan key persis seperti berikut:
         if (btnExport) {
           btnExport.disabled = false;
           btnExport.textContent = origBtnText;
+        }
+      }
+    }
+
+
+    async function exportToPPT() {
+      if (!currentData.length) return alert("Tidak ada data untuk diexport ke PowerPoint.");
+      if (typeof PptxGenJS === "undefined") {
+        return alert("Library PptxGenJS belum termuat. Pastikan koneksi internet aktif lalu muat ulang halaman.");
+      }
+
+      const btn = document.getElementById("btnExportPPT");
+      const origText = btn ? btn.textContent : "📊 Export PPT";
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "⏳ Membuat PPT...";
+      }
+
+      try {
+        const pptx = new PptxGenJS();
+        pptx.layout = "LAYOUT_WIDE";
+        pptx.author = "MATAHARI Sosmed Command Hub";
+
+        const selStoreCode = filterStore.value;
+        const storeObj = STORES_SUMATERA_2.find(s => s.loc === selStoreCode);
+        const scopeTitle = selStoreCode === "ALL"
+          ? "Regional Sumatera 2 (11 Toko)"
+          : `${selStoreCode} — ${storeObj ? storeObj.name : ""}`;
+        const platLabel = document.getElementById("filterPlatform").options[document.getElementById("filterPlatform").selectedIndex].text;
+        const weekLabel = document.getElementById("filterWeek").value || "Semua Periode Minggu";
+        const printDate = new Date().toLocaleDateString("id-ID", { day: "2-digit", month: "long", year: "numeric" });
+
+        const RED = "B91C1C";
+        const DARK = "0F172A";
+        const SLATE = "475569";
+        const LIGHT_BG = "F8FAFC";
+        const BORDER = "CBD5E1";
+
+        const addHeader = (slide, title, subtitle) => {
+          slide.background = { color: "FFFFFF" };
+          slide.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: 13.33, h: 0.9, fill: { color: RED } });
+          slide.addText(title, { x: 0.45, y: 0.14, w: 10.5, h: 0.4, fontSize: 18, bold: true, color: "FFFFFF", fontFace: "Calibri" });
+          slide.addText(subtitle || `${scopeTitle} | ${platLabel} | ${weekLabel}`, { x: 0.45, y: 0.52, w: 11.5, h: 0.25, fontSize: 10, color: "FEE2E2", fontFace: "Calibri" });
+          slide.addText(`Dicetak: ${printDate}`, { x: 10.2, y: 0.22, w: 2.7, h: 0.3, fontSize: 9, color: "FEE2E2", align: "right", fontFace: "Calibri" });
+        };
+
+        const canvasToDataUrl = (id) => {
+          const el = document.getElementById(id);
+          if (!el) return null;
+          try { return el.toDataURL("image/png", 1.0); } catch (_) { return null; }
+        };
+
+        const svgToPngDataUrl = (svgId, width = 720, height = 500) => new Promise((resolve) => {
+          const svg = document.getElementById(svgId);
+          if (!svg) return resolve(null);
+          try {
+            const serializer = new XMLSerializer();
+            const svgStr = serializer.serializeToString(svg);
+            const blob = new Blob([svgStr], { type: "image/svg+xml;charset=utf-8" });
+            const url = URL.createObjectURL(blob);
+            const img = new Image();
+            img.onload = () => {
+              const c = document.createElement("canvas");
+              c.width = width;
+              c.height = height;
+              const ctx = c.getContext("2d");
+              ctx.fillStyle = "#FFFFFF";
+              ctx.fillRect(0, 0, width, height);
+              ctx.drawImage(img, 0, 0, width, height);
+              URL.revokeObjectURL(url);
+              resolve(c.toDataURL("image/png"));
+            };
+            img.onerror = () => { URL.revokeObjectURL(url); resolve(null); };
+            img.src = url;
+          } catch (_) { resolve(null); }
+        });
+
+        const prevTabSec = [1, 2, 3].find(i => !document.getElementById(i === 3 ? "detailSec5" : "detailSec" + i).classList.contains("hidden")) || 1;
+        if (!isWaSelected()) {
+          showDetailTab(3);
+          await new Promise(r => setTimeout(r, 250));
+          ["demoGender", "demoAge", "demoHours"].forEach(k => charts[k]?.update?.("none"));
+          await new Promise(r => setTimeout(r, 150));
+        }
+
+        // SLIDE 1: COVER
+        const sCover = pptx.addSlide();
+        sCover.background = { color: DARK };
+        sCover.addShape(pptx.ShapeType.rect, { x: 0, y: 0, w: 0.25, h: 7.5, fill: { color: RED } });
+        sCover.addText("PT MATAHARI DEPARTMENT STORE TBK", { x: 0.8, y: 1.5, w: 11, h: 0.4, fontSize: 13, bold: true, color: "FBBF24", fontFace: "Calibri" });
+        sCover.addText("LAPORAN MINGGUAN\nKINERJA MEDIA SOSIAL", { x: 0.8, y: 2.1, w: 11.5, h: 1.8, fontSize: 38, bold: true, color: "FFFFFF", fontFace: "Calibri" });
+        sCover.addText(`Cakupan: ${scopeTitle}\nKanal: ${platLabel}\nPeriode: ${weekLabel}`, { x: 0.8, y: 4.3, w: 10, h: 1.2, fontSize: 16, color: "CBD5E1", fontFace: "Calibri" });
+        sCover.addText(`Sosmed Command Hub • Regional Sumatera 2 • ${printDate}`, { x: 0.8, y: 6.4, w: 10, h: 0.4, fontSize: 11, color: "94A3B8", fontFace: "Calibri" });
+
+        // SLIDE 2: OVERVIEW & 4 KUADRAN
+        const sOver = pptx.addSlide();
+        addHeader(sOver, "1. Dashboard Overview — Kinerja Utama");
+
+        const kpiCards = [
+          { label: "TOTAL TAYANGAN (VIEWS)", val: document.getElementById("kpiViewsMain")?.textContent || "0", sub: document.getElementById("kpiViewsSplit")?.textContent || "", color: RED },
+          { label: "PEMIRSA TERJANGKAU (REACH)", val: document.getElementById("kpiReach")?.textContent || "0", sub: document.getElementById("kpiReachWoW")?.textContent || "", color: "4F46E5" },
+          { label: "TOTAL PENGIKUT / KONTAK", val: document.getElementById("kpiFollowers")?.textContent || "0", sub: document.getElementById("kpiNetGrowth")?.textContent || "", color: "059669" },
+          { label: "RATA-RATA ER", val: (document.getElementById("kpiERBadge")?.textContent || "Avg ER: 0.00%").replace("Avg ER: ", ""), sub: `${currentData.length} laporan terdata`, color: "D97706" }
+        ];
+        kpiCards.forEach((c, i) => {
+          const x = 0.45 + i * 3.16;
+          sOver.addShape(pptx.ShapeType.roundRect, { x, y: 1.15, w: 2.95, h: 1.25, fill: { color: LIGHT_BG }, line: { color: BORDER, width: 1 } });
+          sOver.addText(c.label, { x: x + 0.15, y: 1.25, w: 2.65, h: 0.25, fontSize: 9, bold: true, color: SLATE });
+          sOver.addText(c.val, { x: x + 0.15, y: 1.52, w: 2.65, h: 0.48, fontSize: 22, bold: true, color: c.color });
+          sOver.addText(c.sub, { x: x + 0.15, y: 2.02, w: 2.65, h: 0.25, fontSize: 9.5, color: SLATE });
+        });
+
+        const imgTrend = canvasToDataUrl("trendLineChart");
+        const imgChannel = canvasToDataUrl("channelBarChart");
+        const imgDoughnut = canvasToDataUrl("topSocialDoughnutChart");
+        const imgSocialBar = canvasToDataUrl("topSocialBarChart");
+
+        if (imgTrend) {
+          sOver.addText("Tren Views & Reach", { x: 0.45, y: 2.6, w: 6.1, h: 0.3, fontSize: 11, bold: true, color: DARK });
+          sOver.addImage({ data: imgTrend, x: 0.45, y: 2.9, w: 6.1, h: 2.15 });
+        }
+        if (imgChannel) {
+          sOver.addText("Ranking Jangkauan per Toko & Kanal", { x: 6.8, y: 2.6, w: 6.1, h: 0.3, fontSize: 11, bold: true, color: DARK });
+          sOver.addImage({ data: imgChannel, x: 6.8, y: 2.9, w: 6.1, h: 2.15 });
+        }
+        if (imgDoughnut) {
+          sOver.addText("Proporsi Penggunaan Platform", { x: 0.45, y: 5.15, w: 3.1, h: 0.25, fontSize: 10, bold: true, color: DARK });
+          sOver.addImage({ data: imgDoughnut, x: 0.45, y: 5.4, w: 2.9, h: 1.9 });
+        }
+        if (imgSocialBar) {
+          sOver.addText("Porsi Views per Platform (%)", { x: 3.65, y: 5.15, w: 3.1, h: 0.25, fontSize: 10, bold: true, color: DARK });
+          sOver.addImage({ data: imgSocialBar, x: 3.65, y: 5.4, w: 2.9, h: 1.9 });
+        }
+
+        const heatRows = [
+          [{ text: "LOC", options: { bold: true, fill: { color: "E2E8F0" } } },
+           { text: "Cabang Toko", options: { bold: true, fill: { color: "E2E8F0" } } },
+           { text: "IG", options: { bold: true, align: "center", fill: { color: "E2E8F0" } } },
+           { text: "TikTok", options: { bold: true, align: "center", fill: { color: "E2E8F0" } } },
+           { text: "WA", options: { bold: true, align: "center", fill: { color: "E2E8F0" } } }]
+        ];
+        const targetWk = document.getElementById("filterWeek").value;
+        STORES_SUMATERA_2.forEach(st => {
+          const sReps = targetWk
+            ? allReports.filter(r => r.loc === st.loc && r.week === targetWk)
+            : currentData.filter(r => r.loc === st.loc);
+          const mk = (p) => ({ text: sReps.some(r => r.platform === p) ? "✓" : "-", options: { align: "center", color: sReps.some(r => r.platform === p) ? "059669" : "94A3B8", bold: true } });
+          heatRows.push([st.loc, st.name, mk("IG"), mk("TIKTOK"), mk("WA")]);
+        });
+        sOver.addText("Status Input Media Sosial (11 Toko)", { x: 6.8, y: 5.15, w: 6.1, h: 0.25, fontSize: 10, bold: true, color: DARK });
+        sOver.addTable(heatRows, { x: 6.8, y: 5.4, w: 6.1, colW: [0.65, 3.05, 0.8, 0.8, 0.8], fontSize: 7.5, border: { pt: 0.5, color: BORDER }, rowH: 0.16 });
+
+        // SLIDE 3: 1. RINGKASAN & METRIK
+        const s1 = pptx.addSlide();
+        addHeader(s1, "1. Ringkasan & Metrik — Executive Summary");
+
+        const sumBoxes = [
+          { title: "PENCAPAIAN UTAMA", text: document.getElementById("detKeyWins")?.textContent || "-", bg: "ECFDF5", border: "10B981", headColor: "065F46" },
+          { title: "TANTANGAN & EVALUASI", text: document.getElementById("detChallenges")?.textContent || "-", bg: "FFFBEB", border: "F59E0B", headColor: "92400E" },
+          { title: "FOKUS & REKOMENDASI", text: document.getElementById("detActionPlan")?.textContent || "-", bg: "EEF2FF", border: "6366F1", headColor: "3730A3" }
+        ];
+        sumBoxes.forEach((b, i) => {
+          const x = 0.45 + i * 4.2;
+          s1.addShape(pptx.ShapeType.roundRect, { x, y: 1.15, w: 4.02, h: 2.35, fill: { color: b.bg }, line: { color: b.border, width: 1.2 } });
+          s1.addText(b.title, { x: x + 0.15, y: 1.25, w: 3.7, h: 0.28, fontSize: 10.5, bold: true, color: b.headColor });
+          s1.addText(b.text.slice(0, 750), { x: x + 0.15, y: 1.56, w: 3.72, h: 1.85, fontSize: 8.5, color: DARK, valign: "top" });
+        });
+
+        const tblHeader = ["Toko", "Kanal", "Minggu", "Followers", "Net", "Reach", "Views", "Interaksi", "ER %", "Skor"].map(h => ({
+          text: h, options: { bold: true, fill: { color: DARK }, color: "FFFFFF", align: "center" }
+        }));
+        const tblData = [tblHeader];
+        currentData.slice(0, 12).forEach(r => {
+          const k = r.kpi || {};
+          tblData.push([
+            `${r.loc} - ${r.storeName}`,
+            r.platform,
+            r.week || "-",
+            { text: Number(k.followers || 0).toLocaleString("id-ID"), options: { align: "right" } },
+            { text: `${Number(k.netGrowth || 0) >= 0 ? "+" : ""}${Number(k.netGrowth || 0)}`, options: { align: "right" } },
+            { text: Number(k.reach || 0).toLocaleString("id-ID"), options: { align: "right" } },
+            { text: Number(k.views || 0).toLocaleString("id-ID"), options: { align: "right" } },
+            { text: Number(k.engagement || 0).toLocaleString("id-ID"), options: { align: "right" } },
+            { text: `${Number(k.er || 0).toFixed(2)}%`, options: { align: "right" } },
+            { text: `${r.audit?.score || 100}/100`, options: { align: "center" } }
+          ]);
+        });
+        s1.addText(`Rekap Data Laporan (${currentData.length} baris${currentData.length > 12 ? ", menampilkan 12 teratas" : ""})`, { x: 0.45, y: 3.65, w: 12.4, h: 0.25, fontSize: 10.5, bold: true, color: DARK });
+        s1.addTable(tblData, {
+          x: 0.45, y: 3.95, w: 12.4,
+          colW: [3.1, 0.9, 1.15, 1.1, 0.85, 1.15, 1.15, 1.05, 0.95, 1.0],
+          fontSize: 8.5, border: { pt: 0.5, color: BORDER }, rowH: 0.26
+        });
+
+        // SLIDE 4: 2. DISTRIBUSI TAYANGAN BERDASARKAN JENIS KONTEN
+        if (!isWaSelected()) {
+          const s2 = pptx.addSlide();
+          addHeader(s2, "2. Distribusi Tayangan Berdasarkan Jenis Konten");
+
+          const distCards = [
+            { title: "Postingan / Broadcast", total: document.getElementById("detDistFeed")?.textContent || "0", sub1: `IG Post: ${document.getElementById("detSubIgPost")?.textContent || "0"}`, sub2: `TikTok Video: ${document.getElementById("detSubTtVideo")?.textContent || "0"}`, color: "F43F5E" },
+            { title: "Stories / Status", total: document.getElementById("detDistStory")?.textContent || "0", sub1: `IG Stories: ${document.getElementById("detSubIgStory")?.textContent || "0"}`, sub2: `TikTok Stories: ${document.getElementById("detSubTtStory")?.textContent || "0"}`, color: "6366F1" },
+            { title: "Reels / Katalog", total: document.getElementById("detDistReels")?.textContent || "0", sub1: `IG Reels: ${document.getElementById("detSubIgReels")?.textContent || "0"}`, sub2: `TikTok Series: ${document.getElementById("detSubTtSeries")?.textContent || "0"}`, color: "10B981" },
+            { title: "Live / WA Group", total: document.getElementById("detDistLive")?.textContent || "0", sub1: `IG/TT Live: ${document.getElementById("detSubSocialLive")?.textContent || "0"}`, sub2: `WA Group: ${document.getElementById("detSubWaGroup")?.textContent || "0"}`, color: "F59E0B" }
+          ];
+          distCards.forEach((d, i) => {
+            const x = 0.45 + i * 3.16;
+            s2.addShape(pptx.ShapeType.roundRect, { x, y: 1.2, w: 2.95, h: 1.45, fill: { color: LIGHT_BG }, line: { color: d.color, width: 1.5 } });
+            s2.addText(d.title, { x: x + 0.15, y: 1.3, w: 2.65, h: 0.25, fontSize: 10, bold: true, color: SLATE });
+            s2.addText(d.total, { x: x + 0.15, y: 1.58, w: 2.65, h: 0.45, fontSize: 22, bold: true, color: d.color });
+            s2.addText(`${d.sub1}\n${d.sub2}`, { x: x + 0.15, y: 2.08, w: 2.65, h: 0.45, fontSize: 9, color: SLATE });
+          });
+
+          const imgPie3D = await svgToPngDataUrl("content3DPieSvg", 720, 500);
+          if (imgPie3D) {
+            s2.addImage({ data: imgPie3D, x: 0.6, y: 2.95, w: 6.1, h: 4.1 });
+          }
+          const insightText = document.getElementById("content3DAiInsight")?.innerText || "Tidak ada catatan insight.";
+          s2.addShape(pptx.ShapeType.roundRect, { x: 7.0, y: 3.0, w: 5.85, h: 3.85, fill: { color: "EEF2FF" }, line: { color: "818CF8", width: 1.2 } });
+          s2.addText("INSIGHT & REKOMENDASI FORMAT KONTEN", { x: 7.25, y: 3.2, w: 5.35, h: 0.35, fontSize: 12, bold: true, color: "3730A3" });
+          s2.addText(insightText, { x: 7.25, y: 3.65, w: 5.35, h: 3.0, fontSize: 11, color: DARK, valign: "top" });
+
+          // SLIDE 5: 3. DEMOGRAFI & JAM AKTIF
+          const s3 = pptx.addSlide();
+          addHeader(s3, "3. Demografi Audiens & Jam Aktif");
+
+          const demoCards = [
+            { label: "Gender (Wanita / Pria)", val: document.getElementById("detDemoGender")?.textContent || "-" },
+            { label: "Usia Dominan (25–44)", val: document.getElementById("detDemoAge")?.textContent || "-" },
+            { label: "Hari Paling Aktif", val: document.getElementById("detActiveDays")?.textContent || "-" },
+            { label: "Jam Puncak (Peak)", val: document.getElementById("detPeakHours")?.textContent || "-" },
+            { label: "Rekomendasi Jam", val: document.getElementById("detBestTime")?.textContent || "-" }
+          ];
+          demoCards.forEach((c, i) => {
+            const x = 0.45 + i * 2.52;
+            s3.addShape(pptx.ShapeType.roundRect, { x, y: 1.15, w: 2.38, h: 0.95, fill: { color: LIGHT_BG }, line: { color: BORDER, width: 1 } });
+            s3.addText(c.label, { x: x + 0.1, y: 1.22, w: 2.18, h: 0.25, fontSize: 8.5, bold: true, color: SLATE });
+            s3.addText(c.val, { x: x + 0.1, y: 1.48, w: 2.18, h: 0.55, fontSize: 9.5, bold: true, color: DARK, valign: "middle" });
+          });
+
+          const imgGender = canvasToDataUrl("demoGenderChart");
+          const imgAge = canvasToDataUrl("demoAgeChart");
+          const imgHours = canvasToDataUrl("demoActiveHoursChart");
+          if (imgGender) s3.addImage({ data: imgGender, x: 0.45, y: 2.3, w: 3.9, h: 2.3 });
+          if (imgAge) s3.addImage({ data: imgAge, x: 4.7, y: 2.3, w: 3.9, h: 2.3 });
+          if (imgHours) s3.addImage({ data: imgHours, x: 8.95, y: 2.3, w: 3.9, h: 2.3 });
+
+          const demoTblRows = [
+            ["Toko", "Kanal", "Akun / Handle", "Wanita / Pria", "Usia 25–34 / 35–44", "Hari Aktif", "Jam Puncak", "Rekomendasi Jam"].map(h => ({
+              text: h, options: { bold: true, fill: { color: DARK }, color: "FFFFFF", align: "center" }
+            }))
+          ];
+          (lastDemoAccountRows || currentData).slice(0, 8).forEach(r => {
+            const wVal = pickDemoNum(r, "female"), pVal = pickDemoNum(r, "male");
+            const u25 = pickDemoNum(r, "age25_34"), u35 = pickDemoNum(r, "age35_44");
+            demoTblRows.push([
+              `${r.loc} - ${r.storeName || ""}`,
+              r.platform,
+              r.accountHandle || "-",
+              (wVal || pVal) ? `${wVal}% / ${pVal}%` : "-",
+              (u25 || u35) ? `${u25}% / ${u35}%` : "-",
+              pickActiveStr(r, "activeDays") || "-",
+              pickActiveStr(r, "peakHours") || "-",
+              pickActiveStr(r, "bestPostTime") || "-"
+            ]);
+          });
+          s3.addTable(demoTblRows, {
+            x: 0.45, y: 4.8, w: 12.4,
+            colW: [2.1, 0.8, 1.7, 1.25, 1.45, 1.5, 1.5, 2.1],
+            fontSize: 8, border: { pt: 0.5, color: BORDER }, rowH: 0.25
+          });
+
+          showDetailTab(prevTabSec);
+        }
+
+        const safeFileName = selStoreCode === "ALL"
+          ? `Laporan_Sosmed_Regional_Sumatera2_${weekLabel || "All"}.pptx`
+          : `Laporan_Sosmed_${selStoreCode}_${weekLabel || "All"}.pptx`;
+        await pptx.writeFile({ fileName: safeFileName });
+      } catch (err) {
+        console.error("Gagal export PPT:", err);
+        alert("Gagal membuat file PowerPoint: " + (err.message || err));
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = origText;
         }
       }
     }
