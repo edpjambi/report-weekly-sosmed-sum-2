@@ -278,6 +278,15 @@
 
       <section id="tab2" class="hidden bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-6">
         <div>
+          <div id="wrapContentCount" class="mb-5 p-4 rounded-2xl bg-indigo-50/70 border border-indigo-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <label for="contentCount" id="lblContentCount" class="block text-xs font-extrabold text-indigo-900">Jumlah Konten yang Dipublikasikan (Minggu Ini)</label>
+              <p class="text-[11px] text-indigo-700/80 mt-0.5">Total unggahan konten (Post / Reels / Video / Story) khusus untuk Instagram & TikTok (tidak berlaku untuk WA).</p>
+            </div>
+            <div class="w-full sm:w-44 shrink-0">
+              <input type="number" id="contentCount" min="0" step="1" class="w-full border border-indigo-300 bg-white rounded-xl px-3.5 py-2 text-sm font-extrabold text-indigo-900 text-right focus:outline-none focus:ring-2 focus:ring-indigo-400" placeholder="0">
+            </div>
+          </div>
           <h2 class="text-sm font-bold text-slate-900 border-b border-slate-100 pb-2 mb-4" id="distSectionTitle">Distribusi Tayangan Berdasarkan Jenis Konten</h2>
           <div class="grid grid-cols-2 sm:grid-cols-5 gap-4 text-xs">
             <div>
@@ -951,6 +960,18 @@
       if (waGrpWrap) waGrpWrap.classList.toggle("hidden", !isWA);
       if (secB) secB.classList.toggle("hidden", isWA);
       if (secC) secC.classList.toggle("hidden", isWA);
+      const wrapCC = document.getElementById("wrapContentCount");
+      if (wrapCC) wrapCC.classList.toggle("hidden", isWA);
+      const lblCC = document.getElementById("lblContentCount");
+      if (lblCC && !isWA) {
+        lblCC.textContent = plat === "TIKTOK"
+          ? "Jumlah Konten TikTok yang Dipublikasikan (Minggu Ini)"
+          : "Jumlah Konten Instagram yang Dipublikasikan (Minggu Ini)";
+      }
+      if (isWA) {
+        const ccEl = document.getElementById("contentCount");
+        if (ccEl) ccEl.value = "";
+      }
       const isTT = plat === "TIKTOK";
       const hideTTFields = (id) => {
         const el = document.getElementById(id);
@@ -989,7 +1010,7 @@
         "periodLabel","picName","followersPrev","followers","gainedFollowers","lostFollowers",
         "reachPrev","reach","viewsPrev","views","followerViews","nonFollowerViews",
         "profileVisits","linkClicks","engagement","saves","shares",
-        "peakTraffic","viewsFeed","viewsStory","viewsReels","viewsLive","waGroupCount",
+        "peakTraffic","contentCount","viewsFeed","viewsStory","viewsReels","viewsLive","waGroupCount",
         "topFormatNote","formatRecommendation","demoFemale","demoMale","demoId",
         "age18_24","age25_34","age35_44","age45_54","activeDays","peakHours",
         "bestPostTime","keyWins","challenges","actionPlanSummary"
@@ -1036,6 +1057,8 @@
 
         document.getElementById("peakTraffic").value = traf.peakTraffic || "";
 
+        const ccInput = document.getElementById("contentCount");
+        if (ccInput) ccInput.value = (d.contentCount ?? dist.contentCount ?? "");
         document.getElementById("viewsFeed").value = dist.feed ?? "";
         document.getElementById("viewsStory").value = dist.story ?? "";
         document.getElementById("viewsReels").value = dist.reels ?? "";
@@ -1382,6 +1405,7 @@
         traffic: {
           peakTraffic: document.getElementById("peakTraffic").value,
         },
+        contentCount: platform === "WA" ? 0 : Number(document.getElementById("contentCount")?.value || 0),
         contentDistribution: platform === "WA" ? {
           feed: 0, story: 0, reels: 0, live: 0,
           igPost: 0, ttVideo: 0, igStory: 0, ttStory: 0, igReels: 0, ttSeries: 0, socialLive: 0,

@@ -238,6 +238,44 @@
       </div>
     </div>
 
+    <!-- SECTION 5: JUMLAH KONTEN PER TOKO (IG & TIKTOK) -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="bg-gradient-to-r from-red-700 to-rose-600 px-5 py-3 flex flex-wrap justify-between items-center gap-2 text-white">
+        <h2 class="text-xs font-extrabold uppercase tracking-wider" id="q5HeaderTitle">5. Jumlah Konten per Toko — Instagram &amp; TikTok (Tanpa WA)</h2>
+        <div class="flex items-center gap-2">
+          <span id="ccTotalBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white/20">Total: 0 konten</span>
+          <span id="ccTotalLWBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white text-slate-700">vs LW: -</span>
+        </div>
+      </div>
+      <div class="p-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+        <div class="lg:col-span-7 flex flex-col">
+          <p class="text-[11px] font-semibold text-slate-500 mb-2">Diurutkan dari toko paling banyak menghasilkan konten (Instagram + TikTok)</p>
+          <div class="flex-1 min-h-[260px]">
+            <canvas id="contentCountStoreChart" height="220"></canvas>
+          </div>
+        </div>
+        <div class="lg:col-span-5 flex flex-col">
+          <div class="overflow-x-auto max-h-[300px] overflow-y-auto rounded-xl border border-slate-200 flex-1">
+            <table class="w-full text-[11px] text-left">
+              <thead class="bg-slate-100 text-slate-700 font-bold uppercase sticky top-0 z-10">
+                <tr>
+                  <th class="p-2 text-center w-8">#</th>
+                  <th class="p-2">Toko</th>
+                  <th class="p-2 text-right">IG</th>
+                  <th class="p-2 text-right">TT</th>
+                  <th class="p-2 text-right">Total</th>
+                  <th class="p-2 text-right">vs LW</th>
+                </tr>
+              </thead>
+              <tbody id="contentCountStoreTableBody" class="divide-y divide-slate-100">
+                <tr><td colspan="6" class="p-4 text-center text-slate-400">Belum ada data jumlah konten.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- DETAIL LAPORAN TERSTRUKTUR -->
     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
       <div class="bg-slate-900 text-white px-5 py-3.5 flex flex-wrap justify-between items-center gap-3">
@@ -302,8 +340,11 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-col justify-between">
             <div>
-              <span class="text-slate-500 font-semibold block">Postingan / Broadcast</span>
-              <strong id="detDistFeed" class="text-lg font-extrabold text-slate-900">0</strong>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-slate-500 font-semibold">Postingan / Broadcast</span>
+                <span id="detDistFeedLW" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-500">vs LW: -</span>
+              </div>
+              <strong id="detDistFeed" class="text-lg font-extrabold text-slate-900 block mt-0.5">0</strong>
             </div>
             <div class="mt-2 pt-2 border-t border-slate-200/80 space-y-1 text-[11px]">
               <div class="flex justify-between text-slate-600"><span>IG Post</span><strong id="detSubIgPost" class="text-slate-800">0</strong></div>
@@ -312,8 +353,11 @@
           </div>
           <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-col justify-between">
             <div>
-              <span class="text-slate-500 font-semibold block">Stories / Status</span>
-              <strong id="detDistStory" class="text-lg font-extrabold text-slate-900">0</strong>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-slate-500 font-semibold">Stories / Status</span>
+                <span id="detDistStoryLW" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-500">vs LW: -</span>
+              </div>
+              <strong id="detDistStory" class="text-lg font-extrabold text-slate-900 block mt-0.5">0</strong>
             </div>
             <div class="mt-2 pt-2 border-t border-slate-200/80 space-y-1 text-[11px]">
               <div class="flex justify-between text-slate-600"><span>IG Stories</span><strong id="detSubIgStory" class="text-slate-800">0</strong></div>
@@ -322,8 +366,11 @@
           </div>
           <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-col justify-between">
             <div>
-              <span class="text-slate-500 font-semibold block">Reels / Katalog</span>
-              <strong id="detDistReels" class="text-lg font-extrabold text-slate-900">0</strong>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-slate-500 font-semibold">Reels / Katalog</span>
+                <span id="detDistReelsLW" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-500">vs LW: -</span>
+              </div>
+              <strong id="detDistReels" class="text-lg font-extrabold text-slate-900 block mt-0.5">0</strong>
             </div>
             <div class="mt-2 pt-2 border-t border-slate-200/80 space-y-1 text-[11px]">
               <div class="flex justify-between text-slate-600"><span>IG Reels</span><strong id="detSubIgReels" class="text-slate-800">0</strong></div>
@@ -332,8 +379,11 @@
           </div>
           <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-col justify-between">
             <div>
-              <span class="text-slate-500 font-semibold block">Live / WA Group</span>
-              <strong id="detDistLive" class="text-lg font-extrabold text-slate-900">0</strong>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-slate-500 font-semibold">Live / WA Group</span>
+                <span id="detDistLiveLW" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-500">vs LW: -</span>
+              </div>
+              <strong id="detDistLive" class="text-lg font-extrabold text-slate-900 block mt-0.5">0</strong>
             </div>
             <div class="mt-2 pt-2 border-t border-slate-200/80 space-y-1 text-[11px]">
               <div class="flex justify-between text-slate-600"><span>IG Live / TikTok Live</span><strong id="detSubSocialLive" class="text-slate-800">0</strong></div>
@@ -795,6 +845,7 @@
       renderLeaderboard(currentData);
       renderDashboard(currentData, trendRows, allowedTrendWeeks);
       renderDetailTabs(currentData);
+      if (typeof renderContentCountSection === "function") renderContentCountSection(currentData);
       syncWaDetailTabs();
     }
 
@@ -1281,9 +1332,74 @@
         { label: "Live / WA Group", value: vLive, top: "#F59E0B", side: "#92400E", badge: "bg-amber-50 border-amber-200 text-amber-700", dot: "#F59E0B" }
       ];
 
+      // Hitung perbandingan vs LW (minggu sebelumnya) untuk 4 kartu & Total Jenis Konten
+      const calcPrevDist = () => {
+        const wSel = document.getElementById("filterWeek")?.value || "";
+        const sSel = document.getElementById("filterStore")?.value || "ALL";
+        const pSel = document.getElementById("filterPlatform")?.value || "ALL";
+        const scopedAll = (typeof allReports !== "undefined" ? allReports : []).filter(r =>
+          (sSel === "ALL" || r.loc === sSel) &&
+          (pSel === "ALL" || r.platform === pSel)
+        );
+        const weeksInCur = [...new Set(rows.map(r => r.week).filter(Boolean))].sort();
+        const targetCurWeek = wSel || (weeksInCur.length ? weeksInCur[weeksInCur.length - 1] : "");
+        if (!targetCurWeek) return { prevRows: [], prevWeek: "" };
+        const isoPrev = getPreviousISOWeek(targetCurWeek);
+        let prevRows = scopedAll.filter(r => r.week === isoPrev);
+        let usedPrevWeek = isoPrev;
+        if (!prevRows.length) {
+          const olderWeeks = [...new Set(scopedAll.filter(r => r.week && r.week < targetCurWeek).map(r => r.week))].sort();
+          if (olderWeeks.length) {
+            usedPrevWeek = olderWeeks[olderWeeks.length - 1];
+            prevRows = scopedAll.filter(r => r.week === usedPrevWeek);
+          }
+        }
+        return { prevRows, prevWeek: usedPrevWeek };
+      };
+
+      const { prevRows: distPrevRows, prevWeek: distPrevWeek } = calcPrevDist();
+      const hasDistPrev = distPrevRows.length > 0;
+      const pvFeed = distPrevRows.reduce((a, b) => a + Number(b.contentDistribution?.feed || 0), 0);
+      const pvStory = distPrevRows.reduce((a, b) => a + Number(b.contentDistribution?.story || 0), 0);
+      const pvReels = distPrevRows.reduce((a, b) => a + Number(b.contentDistribution?.reels || 0), 0);
+      const pvLive = distPrevRows.reduce((a, b) => a + Number(b.contentDistribution?.live || 0), 0);
+      const pvTotal = pvFeed + pvStory + pvReels + pvLive;
+
+      const setLWBadge = (elId, curVal, prevVal) => {
+        const el = document.getElementById(elId);
+        if (!el) return;
+        if (!hasDistPrev || prevVal <= 0) {
+          el.className = "text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-500";
+          el.textContent = "vs LW: -";
+          el.title = hasDistPrev ? `Minggu lalu (${distPrevWeek}): ${prevVal.toLocaleString("id-ID")}` : "Belum ada data minggu sebelumnya";
+          return;
+        }
+        const pct = ((curVal - prevVal) / prevVal) * 100;
+        const sign = pct >= 0 ? "+" : "";
+        el.className = pct >= 0
+          ? "text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-50 border border-emerald-200 text-emerald-700"
+          : "text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-50 border border-rose-200 text-rose-700";
+        el.textContent = `vs LW: ${sign}${pct.toFixed(1)}%`;
+        el.title = `${distPrevWeek}: ${prevVal.toLocaleString("id-ID")} → Sekarang: ${curVal.toLocaleString("id-ID")}`;
+      };
+
+      setLWBadge("detDistFeedLW", vFeed, pvFeed);
+      setLWBadge("detDistStoryLW", vStory, pvStory);
+      setLWBadge("detDistReelsLW", vReels, pvReels);
+      setLWBadge("detDistLiveLW", vLive, pvLive);
+
       const totalPie = pieItems.reduce((acc, it) => acc + it.value, 0);
       const totalBadgeEl = document.getElementById("contentPieTotalBadge");
-      if (totalBadgeEl) totalBadgeEl.textContent = `Total: ${totalPie.toLocaleString("id-ID")}`;
+      if (totalBadgeEl) {
+        if (hasDistPrev && pvTotal > 0) {
+          const tPct = ((totalPie - pvTotal) / pvTotal) * 100;
+          const tSign = tPct >= 0 ? "+" : "";
+          const tColor = tPct >= 0 ? "text-emerald-700" : "text-rose-700";
+          totalBadgeEl.innerHTML = `Total: ${totalPie.toLocaleString("id-ID")} <span class="ml-1 ${tColor}">(vs LW: ${tSign}${tPct.toFixed(1)}%)</span>`;
+        } else {
+          totalBadgeEl.textContent = `Total: ${totalPie.toLocaleString("id-ID")}`;
+        }
+      }
 
       const svgEl = document.getElementById("content3DPieSvg");
       const legendEl = document.getElementById("content3DPieLegend");
@@ -3237,6 +3353,169 @@ Balas HANYA JSON valid (tanpa markdown) dengan key persis seperti berikut:
           </tr>
         `;
       }).join("");
+    }
+
+
+    function renderContentCountSection(currentRows) {
+      const tbody = document.getElementById("contentCountStoreTableBody");
+      const canvas = document.getElementById("contentCountStoreChart");
+      const totalBadge = document.getElementById("ccTotalBadge");
+      const lwBadge = document.getElementById("ccTotalLWBadge");
+      if (!tbody || !canvas) return;
+
+      const sSel = document.getElementById("filterStore")?.value || "ALL";
+      const pSel = document.getElementById("filterPlatform")?.value || "ALL";
+      const wSel = document.getElementById("filterWeek")?.value || "";
+
+      const getCC = (r) => {
+        if (!r || r.platform === "WA") return 0;
+        const val = r.contentCount ?? r.contentDistribution?.contentCount ?? 0;
+        return Number(val || 0);
+      };
+
+      const nonWaCur = (currentRows || []).filter(r => r.platform === "IG" || r.platform === "TIKTOK");
+
+      // Cari minggu pembanding sebelumnya (LW)
+      const scopedNonWaAll = (typeof allReports !== "undefined" ? allReports : []).filter(r =>
+        (r.platform === "IG" || r.platform === "TIKTOK") &&
+        (sSel === "ALL" || r.loc === sSel) &&
+        (pSel === "ALL" || r.platform === pSel)
+      );
+      const weeksInCur = [...new Set(nonWaCur.map(r => r.week).filter(Boolean))].sort();
+      const targetCurWeek = wSel || (weeksInCur.length ? weeksInCur[weeksInCur.length - 1] : "");
+      let prevRows = [];
+      let prevWeek = "";
+      if (targetCurWeek) {
+        const isoPrev = getPreviousISOWeek(targetCurWeek);
+        prevRows = scopedNonWaAll.filter(r => r.week === isoPrev);
+        prevWeek = isoPrev;
+        if (!prevRows.length) {
+          const olderWeeks = [...new Set(scopedNonWaAll.filter(r => r.week && r.week < targetCurWeek).map(r => r.week))].sort();
+          if (olderWeeks.length) {
+            prevWeek = olderWeeks[olderWeeks.length - 1];
+            prevRows = scopedNonWaAll.filter(r => r.week === prevWeek);
+          }
+        }
+      }
+
+      const storesToShow = (user && user.role === "admin")
+        ? (sSel === "ALL" ? STORES_SUMATERA_2 : STORES_SUMATERA_2.filter(s => s.loc === sSel))
+        : STORES_SUMATERA_2.filter(s => user && s.loc === user.loc);
+
+      const storeStats = storesToShow.map(st => {
+        const sCur = nonWaCur.filter(r => r.loc === st.loc);
+        const sPrev = prevRows.filter(r => r.loc === st.loc);
+        const ig = sCur.filter(r => r.platform === "IG").reduce((a, b) => a + getCC(b), 0);
+        const tt = sCur.filter(r => r.platform === "TIKTOK").reduce((a, b) => a + getCC(b), 0);
+        const total = ig + tt;
+        const prevTotal = sPrev.reduce((a, b) => a + getCC(b), 0);
+        return { loc: st.loc, name: st.name, ig, tt, total, prevTotal };
+      }).sort((a, b) => b.total - a.total || a.loc.localeCompare(b.loc));
+
+      const grandTotal = storeStats.reduce((a, b) => a + b.total, 0);
+      const grandPrev = storeStats.reduce((a, b) => a + b.prevTotal, 0);
+
+      if (totalBadge) {
+        totalBadge.textContent = `Total: ${grandTotal.toLocaleString("id-ID")} konten`;
+      }
+      if (lwBadge) {
+        if (prevRows.length && grandPrev > 0) {
+          const pct = ((grandTotal - grandPrev) / grandPrev) * 100;
+          const sign = pct >= 0 ? "+" : "";
+          lwBadge.textContent = `vs LW: ${sign}${pct.toFixed(1)}%`;
+          lwBadge.className = pct >= 0
+            ? "px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800"
+            : "px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800";
+          lwBadge.title = `${prevWeek}: ${grandPrev} → Sekarang: ${grandTotal}`;
+        } else {
+          lwBadge.textContent = "vs LW: -";
+          lwBadge.className = "px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white/90 text-slate-600";
+          lwBadge.title = "Belum ada data jumlah konten minggu sebelumnya";
+        }
+      }
+
+      // Render tabel ranking
+      if (!storeStats.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="p-4 text-center text-slate-400">Tidak ada data.</td></tr>`;
+      } else {
+        tbody.innerHTML = storeStats.map((st, idx) => {
+          let lwHtml = `<span class="text-slate-400">-</span>`;
+          if (prevRows.length && st.prevTotal > 0) {
+            const diff = st.total - st.prevTotal;
+            const pct = (diff / st.prevTotal) * 100;
+            const sign = diff >= 0 ? "+" : "";
+            const cls = diff >= 0 ? "text-emerald-700 bg-emerald-50" : "text-rose-700 bg-rose-50";
+            lwHtml = `<span class="px-1.5 py-0.5 rounded font-bold text-[10px] ${cls}" title="${prevWeek}: ${st.prevTotal} → ${st.total}">${sign}${diff} (${sign}${pct.toFixed(0)}%)</span>`;
+          } else if (prevRows.length && st.total > 0 && st.prevTotal === 0) {
+            lwHtml = `<span class="px-1.5 py-0.5 rounded font-bold text-[10px] text-indigo-700 bg-indigo-50" title="${prevWeek}: 0 → ${st.total}">+${st.total} (Baru)</span>`;
+          }
+          return `
+            <tr class="hover:bg-slate-50">
+              <td class="p-2 text-center font-bold text-slate-400">${idx + 1}</td>
+              <td class="p-2 font-bold text-slate-800 whitespace-nowrap">${st.loc} — ${st.name}</td>
+              <td class="p-2 text-right font-semibold text-pink-700">${st.ig.toLocaleString("id-ID")}</td>
+              <td class="p-2 text-right font-semibold text-slate-700">${st.tt.toLocaleString("id-ID")}</td>
+              <td class="p-2 text-right font-extrabold text-slate-900">${st.total.toLocaleString("id-ID")}</td>
+              <td class="p-2 text-right whitespace-nowrap">${lwHtml}</td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      // Render diagram stacked bar (urut dari terbanyak ke terendah)
+      destroyChart("contentCountStore");
+      charts.contentCountStore = new Chart(canvas, {
+        type: "bar",
+        data: {
+          labels: storeStats.map(s => `${s.loc}`),
+          datasets: [
+            {
+              label: "Instagram",
+              data: storeStats.map(s => s.ig),
+              backgroundColor: "#E11D48",
+              borderRadius: 4
+            },
+            {
+              label: "TikTok",
+              data: storeStats.map(s => s.tt),
+              backgroundColor: "#1E293B",
+              borderRadius: 4
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: "bottom", labels: { boxWidth: 10, font: { size: 10, weight: "bold" } } },
+            tooltip: {
+              callbacks: {
+                title: (items) => {
+                  const i = items[0]?.dataIndex ?? 0;
+                  const s = storeStats[i];
+                  return s ? `${s.loc} — ${s.name}` : "";
+                },
+                afterBody: (items) => {
+                  const i = items[0]?.dataIndex ?? 0;
+                  const s = storeStats[i];
+                  if (!s) return "";
+                  const lines = [`Total: ${s.total} konten`];
+                  if (prevRows.length && s.prevTotal > 0) {
+                    const diff = s.total - s.prevTotal;
+                    const pct = (diff / s.prevTotal) * 100;
+                    lines.push(`vs LW (${prevWeek}): ${diff >= 0 ? "+" : ""}${diff} (${pct >= 0 ? "+" : ""}${pct.toFixed(1)}%)`);
+                  }
+                  return lines;
+                }
+              }
+            }
+          },
+          scales: {
+            x: { stacked: true, grid: { display: false }, ticks: { font: { size: 10, weight: "bold" } } },
+            y: { stacked: true, beginAtZero: true, ticks: { precision: 0, font: { size: 10 } } }
+          }
+        }
+      });
     }
 
     loadReports();
