@@ -2370,12 +2370,34 @@ Balas HANYA JSON valid (tanpa markdown) dengan key persis seperti berikut:
           const sumK = (key) => rowsSubset.reduce((a, b) => a + Number(b.kpi?.[key] || 0), 0);
           const avgK = (key) => rowsSubset.length ? rowsSubset.reduce((a, b) => a + Number(b.kpi?.[key] || 0), 0) / rowsSubset.length : 0;
 
+          // Hitung WoW agregat (total minggu terpilih vs total minggu sebelumnya) agar sejalan dengan tren di dashboard
+          const calcAggWoW = (key) => {
+            const curTotal = sumK(key);
+            const weeksInSubset = [...new Set(rowsSubset.map(r => r.week).filter(Boolean))].sort();
+            if (weeksInSubset.length !== 1) return avgK(key + "WoW");
+            const curWeek = weeksInSubset[0];
+            const locsInSubset = new Set(rowsSubset.map(r => r.loc));
+            const platsInSubset = new Set(rowsSubset.map(r => r.platform));
+            const prevWeeks = [...new Set(
+              (typeof allReports !== "undefined" ? allReports : [])
+                .filter(r => r.week && r.week < curWeek && locsInSubset.has(r.loc) && platsInSubset.has(r.platform))
+                .map(r => r.week)
+            )].sort();
+            if (!prevWeeks.length) return avgK(key + "WoW");
+            const prevWeek = prevWeeks[prevWeeks.length - 1];
+            const prevTotal = allReports
+              .filter(r => r.week === prevWeek && locsInSubset.has(r.loc) && platsInSubset.has(r.platform))
+              .reduce((a, b) => a + Number(b.kpi?.[key] || 0), 0);
+            if (prevTotal <= 0) return avgK(key + "WoW");
+            return ((curTotal - prevTotal) / prevTotal) * 100;
+          };
+
           const views = sumK("views");
-          const viewsWoW = avgK("viewsWoW");
+          const viewsWoW = calcAggWoW("views");
           const reach = sumK("reach");
-          const reachWoW = avgK("reachWoW");
+          const reachWoW = calcAggWoW("reach");
           const followers = sumK("followers");
-          const followersWoW = avgK("followersWoW");
+          const followersWoW = calcAggWoW("followers");
           const netGrowth = sumK("netGrowth");
           const gained = sumK("gainedFollowers");
           const lost = sumK("lostFollowers");
@@ -2931,10 +2953,16 @@ Balas HANYA JSON valid (tanpa markdown) dengan key persis seperti berikut:
           if (imgPie3D) {
             s2.addImage({ data: imgPie3D, x: 0.6, y: 2.95, w: 6.1, h: 4.1 });
           }
-          const insightText = document.getElementById("content3DAiInsight")?.innerText || "Tidak ada catatan insight.";
+          const rawInsight = document.getElementById("content3DAiInsight")?.innerText || "Tidak ada catatan insight.";
+          const insightText = rawInsight
+            .replace(/\r/g, "")
+            .split("\n")
+            .map(l => l.trim())
+            .filter(Boolean)
+            .join("\n\n");
           s2.addShape(pptx.ShapeType.roundRect, { x: 7.0, y: 3.0, w: 5.85, h: 3.85, fill: { color: "EEF2FF" }, line: { color: "818CF8", width: 1.2 } });
-          s2.addText("INSIGHT & REKOMENDASI FORMAT KONTEN", { x: 7.25, y: 3.2, w: 5.35, h: 0.35, fontSize: 12, bold: true, color: "3730A3" });
-          s2.addText(insightText, { x: 7.25, y: 3.65, w: 5.35, h: 3.0, fontSize: 11, color: DARK, valign: "top" });
+          s2.addText("INSIGHT & REKOMENDASI FORMAT KONTEN", { x: 7.25, y: 3.18, w: 5.35, h: 0.32, fontSize: 11.5, bold: true, color: "3730A3" });
+          s2.addText(insightText, { x: 7.25, y: 3.58, w: 5.35, h: 3.05, fontSize: 10, color: DARK, valign: "top", fit: "shrink", lineSpacingMultiple: 1.15 });
 
           // SLIDE 5: 3. DEMOGRAFI & JAM AKTIF
           const s3 = pptx.addSlide();
