@@ -319,6 +319,7 @@
 
         localStorage.setItem("mds_session", JSON.stringify(sessionData));
         sessionStorage.setItem("mds_sosmed_user", JSON.stringify(sessionData));
+        if (sessionData.role !== "admin") sessionStorage.setItem("mds_post_login_check", "1");
         window.location.href = sessionData.role === "admin" ? "dashboard.html" : "input.html";
       } catch (err) {
         showAlert("Login gagal: " + err.message);

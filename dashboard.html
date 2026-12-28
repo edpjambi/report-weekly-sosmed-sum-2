@@ -2820,20 +2820,20 @@ Balas HANYA JSON valid (tanpa markdown) dengan key persis seperti berikut:
         const imgSocialBar = canvasToDataUrl("topSocialBarChart");
 
         if (imgTrend) {
-          sOver.addText("Tren Views & Reach", { x: 0.45, y: 2.6, w: 6.1, h: 0.3, fontSize: 11, bold: true, color: DARK });
-          sOver.addImage({ data: imgTrend, x: 0.45, y: 2.9, w: 6.1, h: 2.15 });
+          sOver.addText("Tren Views & Reach", { x: 0.45, y: 2.48, w: 6.1, h: 0.24, fontSize: 10.5, bold: true, color: DARK });
+          sOver.addImage({ data: imgTrend, x: 0.45, y: 2.74, w: 6.1, h: 1.92, sizing: { type: "contain", w: 6.1, h: 1.92 } });
         }
         if (imgChannel) {
-          sOver.addText("Ranking Jangkauan per Toko & Kanal", { x: 6.8, y: 2.6, w: 6.1, h: 0.3, fontSize: 11, bold: true, color: DARK });
-          sOver.addImage({ data: imgChannel, x: 6.8, y: 2.9, w: 6.1, h: 2.15 });
+          sOver.addText("Ranking Jangkauan per Toko & Kanal", { x: 6.8, y: 2.48, w: 6.1, h: 0.24, fontSize: 10.5, bold: true, color: DARK });
+          sOver.addImage({ data: imgChannel, x: 6.8, y: 2.74, w: 6.1, h: 1.92, sizing: { type: "contain", w: 6.1, h: 1.92 } });
         }
         if (imgDoughnut) {
-          sOver.addText("Proporsi Penggunaan Platform", { x: 0.45, y: 5.15, w: 3.1, h: 0.25, fontSize: 10, bold: true, color: DARK });
-          sOver.addImage({ data: imgDoughnut, x: 0.45, y: 5.4, w: 2.9, h: 1.9 });
+          sOver.addText("Proporsi Penggunaan Platform", { x: 0.45, y: 4.78, w: 3.0, h: 0.24, fontSize: 10, bold: true, color: DARK });
+          sOver.addImage({ data: imgDoughnut, x: 0.45, y: 5.04, w: 2.95, h: 2.05, sizing: { type: "contain", w: 2.95, h: 2.05 } });
         }
         if (imgSocialBar) {
-          sOver.addText("Porsi Views per Platform (%)", { x: 3.65, y: 5.15, w: 3.1, h: 0.25, fontSize: 10, bold: true, color: DARK });
-          sOver.addImage({ data: imgSocialBar, x: 3.65, y: 5.4, w: 2.9, h: 1.9 });
+          sOver.addText("Porsi Views per Platform (%)", { x: 3.6, y: 4.78, w: 3.0, h: 0.24, fontSize: 10, bold: true, color: DARK });
+          sOver.addImage({ data: imgSocialBar, x: 3.6, y: 5.04, w: 2.95, h: 2.05, sizing: { type: "contain", w: 2.95, h: 2.05 } });
         }
 
         const heatRows = [
@@ -2851,8 +2851,16 @@ Balas HANYA JSON valid (tanpa markdown) dengan key persis seperti berikut:
           const mk = (p) => ({ text: sReps.some(r => r.platform === p) ? "✓" : "-", options: { align: "center", color: sReps.some(r => r.platform === p) ? "059669" : "94A3B8", bold: true } });
           heatRows.push([st.loc, st.name, mk("IG"), mk("TIKTOK"), mk("WA")]);
         });
-        sOver.addText("Status Input Media Sosial (11 Toko)", { x: 6.8, y: 5.15, w: 6.1, h: 0.25, fontSize: 10, bold: true, color: DARK });
-        sOver.addTable(heatRows, { x: 6.8, y: 5.4, w: 6.1, colW: [0.65, 3.05, 0.8, 0.8, 0.8], fontSize: 7.5, border: { pt: 0.5, color: BORDER }, rowH: 0.16 });
+        sOver.addText("Status Input Media Sosial (11 Toko)", { x: 6.8, y: 4.78, w: 6.1, h: 0.24, fontSize: 10, bold: true, color: DARK });
+        sOver.addTable(heatRows, {
+          x: 6.8, y: 5.04, w: 6.1,
+          colW: [0.65, 3.15, 0.75, 0.8, 0.75],
+          fontSize: 6.8,
+          margin: [0.015, 0.04, 0.015, 0.04],
+          valign: "middle",
+          border: { pt: 0.5, color: BORDER },
+          rowH: 0.155
+        });
 
         // SLIDE 3: 1. RINGKASAN & METRIK
         const s1 = pptx.addSlide();
@@ -2891,9 +2899,13 @@ Balas HANYA JSON valid (tanpa markdown) dengan key persis seperti berikut:
         });
         s1.addText(`Rekap Data Laporan (${currentData.length} baris${currentData.length > 12 ? ", menampilkan 12 teratas" : ""})`, { x: 0.45, y: 3.65, w: 12.4, h: 0.25, fontSize: 10.5, bold: true, color: DARK });
         s1.addTable(tblData, {
-          x: 0.45, y: 3.95, w: 12.4,
+          x: 0.45, y: 3.92, w: 12.4,
           colW: [3.1, 0.9, 1.15, 1.1, 0.85, 1.15, 1.15, 1.05, 0.95, 1.0],
-          fontSize: 8.5, border: { pt: 0.5, color: BORDER }, rowH: 0.26
+          fontSize: 7.5,
+          margin: [0.02, 0.04, 0.02, 0.04],
+          valign: "middle",
+          border: { pt: 0.5, color: BORDER },
+          rowH: 0.23
         });
 
         // SLIDE 4: 2. DISTRIBUSI TAYANGAN BERDASARKAN JENIS KONTEN
@@ -2945,9 +2957,9 @@ Balas HANYA JSON valid (tanpa markdown) dengan key persis seperti berikut:
           const imgGender = canvasToDataUrl("demoGenderChart");
           const imgAge = canvasToDataUrl("demoAgeChart");
           const imgHours = canvasToDataUrl("demoActiveHoursChart");
-          if (imgGender) s3.addImage({ data: imgGender, x: 0.45, y: 2.3, w: 3.9, h: 2.3 });
-          if (imgAge) s3.addImage({ data: imgAge, x: 4.7, y: 2.3, w: 3.9, h: 2.3 });
-          if (imgHours) s3.addImage({ data: imgHours, x: 8.95, y: 2.3, w: 3.9, h: 2.3 });
+          if (imgGender) s3.addImage({ data: imgGender, x: 0.45, y: 2.22, w: 3.9, h: 2.18, sizing: { type: "contain", w: 3.9, h: 2.18 } });
+          if (imgAge) s3.addImage({ data: imgAge, x: 4.7, y: 2.22, w: 3.9, h: 2.18, sizing: { type: "contain", w: 3.9, h: 2.18 } });
+          if (imgHours) s3.addImage({ data: imgHours, x: 8.95, y: 2.22, w: 3.9, h: 2.18, sizing: { type: "contain", w: 3.9, h: 2.18 } });
 
           const demoTblRows = [
             ["Toko", "Kanal", "Akun / Handle", "Wanita / Pria", "Usia 25–34 / 35–44", "Hari Aktif", "Jam Puncak", "Rekomendasi Jam"].map(h => ({
@@ -2969,9 +2981,13 @@ Balas HANYA JSON valid (tanpa markdown) dengan key persis seperti berikut:
             ]);
           });
           s3.addTable(demoTblRows, {
-            x: 0.45, y: 4.8, w: 12.4,
+            x: 0.45, y: 4.6, w: 12.4,
             colW: [2.1, 0.8, 1.7, 1.25, 1.45, 1.5, 1.5, 2.1],
-            fontSize: 8, border: { pt: 0.5, color: BORDER }, rowH: 0.25
+            fontSize: 7.5,
+            margin: [0.02, 0.04, 0.02, 0.04],
+            valign: "middle",
+            border: { pt: 0.5, color: BORDER },
+            rowH: 0.23
           });
 
           showDetailTab(prevTabSec);

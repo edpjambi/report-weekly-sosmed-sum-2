@@ -777,6 +777,15 @@
     }
 
     function onWeekChange() {
+      const _wEl = document.getElementById("weekInput");
+      if (user && user.role !== "admin" && earliestIncompleteInfo && _wEl && _wEl.value && _wEl.value > earliestIncompleteInfo.week) {
+        const attempted = _wEl.value;
+        _wEl.value = earliestIncompleteInfo.week;
+        showMissingWeekModal(
+          earliestIncompleteInfo,
+          `Anda belum dapat mengisi ${attempted} karena laporan ${earliestIncompleteInfo.week} masih belum lengkap. Silakan lengkapi ${earliestIncompleteInfo.week} terlebih dahulu.`
+        );
+      }
       const w = document.getElementById("weekInput").value;
       const computedRange = computeDateRangeFromWeek(w);
       if (computedRange) {
@@ -1123,6 +1132,128 @@
       if (!panel.classList.contains("hidden")) loadSavedHistoryList();
     }
 
+    
+    // === NOTIFIKASI & KUNCI URUTAN WEEK MULAI 2026-W50 ===
+    const MIN_TRACK_WEEK = "2026-W50";
+    const REQUIRED_PLATFORMS = ["IG", "TIKTOK", "WA"];
+    const PLATFORM_NAMES = { IG: "Instagram", TIKTOK: "TikTok", WA: "WhatsApp" };
+    let earliestIncompleteInfo = null; // { week, missing: [...], done: [...] }
+    let allStoreReportsCache = [];
+
+    function getCurrentIsoWeek() {
+      const now = new Date();
+      const d = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
+      const dayNum = d.getUTCDay() || 7;
+      d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+      const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+      const weekNo = Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+      return `${d.getUTCFullYear()}-W${String(weekNo).padStart(2, "0")}`;
+    }
+
+    function nextIsoWeek(weekStr) {
+      const [yStr, wStr] = weekStr.split("-W");
+      let y = parseInt(yStr, 10);
+      let w = parseInt(wStr, 10);
+      const dec28 = new Date(Date.UTC(y, 11, 28));
+      const dayNum = dec28.getUTCDay() || 7;
+      dec28.setUTCDate(dec28.getUTCDate() + 4 - dayNum);
+      const yearStart = new Date(Date.UTC(dec28.getUTCFullYear(), 0, 1));
+      const maxW = Math.ceil((((dec28 - yearStart) / 86400000) + 1) / 7);
+      if (w < maxW) return `${y}-W${String(w + 1).padStart(2, "0")}`;
+      return `${y + 1}-W01`;
+    }
+
+    function getWeeksRange(startW, endW) {
+      const res = [];
+      if (startW > endW) return [startW];
+      let cur = startW;
+      let guard = 0;
+      while (cur <= endW && guard < 120) {
+        res.push(cur);
+        cur = nextIsoWeek(cur);
+        guard++;
+      }
+      return res;
+    }
+
+    function computeEarliestIncompleteWeek(storeReports) {
+      const curWeek = getCurrentIsoWeek();
+      const endWeek = curWeek >= MIN_TRACK_WEEK ? curWeek : MIN_TRACK_WEEK;
+      const weeks = getWeeksRange(MIN_TRACK_WEEK, endWeek);
+      for (const wk of weeks) {
+        const filled = new Set(
+          storeReports.filter(r => r.week === wk).map(r => r.platform)
+        );
+        const missing = REQUIRED_PLATFORMS.filter(p => !filled.has(p));
+        const done = REQUIRED_PLATFORMS.filter(p => filled.has(p));
+        if (missing.length > 0) {
+          return { week: wk, missing, done };
+        }
+      }
+      return null;
+    }
+
+    function showMissingWeekModal(info, customMessage) {
+      if (!info) return;
+      const modal = document.getElementById("missingWeekModal");
+      const title = document.getElementById("mwModalTitle");
+      const desc = document.getElementById("mwModalDesc");
+      const list = document.getElementById("mwModalList");
+      const fillBtn = document.getElementById("mwModalFillBtn");
+      const closeBtn = document.getElementById("mwModalCloseBtn");
+      if (!modal) return;
+
+      title.textContent = `Week ${info.week} Belum Lengkap`;
+      desc.textContent = customMessage ||
+        `Terdeteksi laporan media sosial untuk ${user.storeName || user.loc} pada ${info.week} masih belum lengkap (${info.missing.length} kanal tersisa).`;
+
+      list.innerHTML = REQUIRED_PLATFORMS.map(p => {
+        const isDone = info.done.includes(p);
+        return `
+          <div class="flex items-center justify-between px-3 py-2 rounded-xl border ${isDone ? "bg-emerald-50 border-emerald-200 text-emerald-800" : "bg-rose-50 border-rose-200 text-rose-800"}">
+            <span class="font-bold">${PLATFORM_NAMES[p] || p} (${p})</span>
+            <span class="font-extrabold">${isDone ? "✓ Sudah diisi" : "✗ Belum diisi"}</span>
+          </div>
+        `;
+      }).join("");
+
+      const firstMissing = info.missing[0];
+      fillBtn.textContent = `Isi ${PLATFORM_NAMES[firstMissing] || firstMissing} (${info.week})`;
+      fillBtn.onclick = () => {
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+        const wEl = document.getElementById("weekInput");
+        const pEl = document.getElementById("platformSelect");
+        if (wEl) wEl.value = info.week;
+        if (pEl) pEl.value = firstMissing;
+        if (typeof onWeekChange === "function") onWeekChange();
+        if (typeof onPlatformChange === "function") onPlatformChange();
+        showTab(1);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      };
+      closeBtn.onclick = () => {
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      };
+
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function checkMissingWeeksAndNotify(storeReports, forceShow = false) {
+      if (!user || user.role === "admin") {
+        earliestIncompleteInfo = null;
+        return;
+      }
+      allStoreReportsCache = storeReports || [];
+      earliestIncompleteInfo = computeEarliestIncompleteWeek(allStoreReportsCache);
+      const fromLogin = sessionStorage.getItem("mds_post_login_check") === "1";
+      if (earliestIncompleteInfo && (fromLogin || forceShow)) {
+        sessionStorage.removeItem("mds_post_login_check");
+        showMissingWeekModal(earliestIncompleteInfo);
+      }
+    }
+
     async function loadSavedHistoryList() {
       const tbody = document.getElementById("savedHistoryBody");
       if (!tbody) return;
@@ -1134,6 +1265,8 @@
           list = list.filter(r => r.loc === user.loc);
         }
         list.sort((a, b) => (b.week || "").localeCompare(a.week || "") || (a.loc || "").localeCompare(b.loc || ""));
+        checkMissingWeeksAndNotify(list, window._forceCheckMissingWeeks === true);
+        window._forceCheckMissingWeeks = false;
         if (!list.length) {
           tbody.innerHTML = `<tr><td colspan="8" class="p-3 text-center text-slate-400">Belum ada laporan tersimpan.</td></tr>`;
           return;
@@ -1308,9 +1441,36 @@
       const bannerText = document.getElementById("autoLoadText");
       banner.className = "rounded-2xl p-3.5 text-xs font-semibold flex items-center justify-between border bg-emerald-50 border-emerald-200 text-emerald-800 shadow-sm";
       bannerText.textContent = savedMsg;
+      window._forceCheckMissingWeeks = true;
       loadSavedHistoryList();
       window.scrollTo({ top: 0, behavior: "smooth" });
     });
   </script>
+
+  <!-- Modal Pop-up Notifikasi Week Belum Lengkap (Mulai 2026-W50) -->
+  <div id="missingWeekModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-200">
+      <div class="bg-gradient-to-r from-red-600 to-rose-600 px-6 py-4 text-white">
+        <div class="text-xs font-bold uppercase tracking-wider text-red-100">Pengingat Laporan Mingguan</div>
+        <h3 id="mwModalTitle" class="text-lg font-extrabold mt-0.5">Ada Media Sosial Belum Terisi</h3>
+      </div>
+      <div class="p-6 space-y-4">
+        <p id="mwModalDesc" class="text-sm text-slate-600 leading-relaxed"></p>
+        <div id="mwModalList" class="space-y-2 text-xs"></div>
+        <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-800 font-medium">
+          Silakan selesaikan pengisian minggu tersebut terlebih dahulu agar dapat melanjutkan ke minggu berikutnya.
+        </div>
+        <div class="flex flex-col sm:flex-row gap-2 pt-1">
+          <button type="button" id="mwModalFillBtn" class="flex-1 bg-red-600 hover:bg-red-700 text-white font-bold text-sm py-2.5 px-4 rounded-xl transition">
+            Isi Sekarang
+          </button>
+          <button type="button" id="mwModalCloseBtn" class="sm:w-auto bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm py-2.5 px-4 rounded-xl transition">
+            Tutup
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
 </body>
 </html>
