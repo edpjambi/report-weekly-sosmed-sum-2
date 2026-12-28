@@ -361,6 +361,43 @@
             <div class="lg:col-span-4 flex flex-col justify-between rounded-2xl border border-indigo-200/80 bg-gradient-to-br from-indigo-50/90 via-white to-purple-50/70 p-4 shadow-sm" id="content3DAiInsight"></div>
           </div>
         </div>
+
+        <!-- Tabel Konten Terbanyak & Terendah per Toko & Platform -->
+        <div class="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-sm">
+          <div class="bg-slate-50 border-b border-slate-200 px-4 py-3 flex flex-wrap justify-between items-center gap-2">
+            <div>
+              <h3 class="text-xs font-extrabold text-slate-900 uppercase tracking-wider">Peringkat Konten Terbanyak & Terendah per Toko & Platform</h3>
+              <p class="text-[11px] text-slate-500">Menampilkan format konten tertinggi dan terendah dari setiap toko & media sosial sesuai filter aktif</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <label for="contentRankSort" class="text-[11px] font-semibold text-slate-600">Urutkan:</label>
+              <select id="contentRankSort" onchange="renderContentRankingTable(currentData)" class="border border-slate-300 rounded-lg px-2.5 py-1 text-[11px] font-bold bg-white text-slate-700">
+                <option value="desc">Total Tertinggi → Terendah</option>
+                <option value="asc">Total Terendah → Tertinggi</option>
+                <option value="store">Toko (A–Z)</option>
+              </select>
+            </div>
+          </div>
+          <div class="overflow-x-auto max-h-[380px] overflow-y-auto">
+            <table class="w-full text-[11px] text-left">
+              <thead class="bg-slate-100 text-slate-700 font-bold uppercase sticky top-0 z-10">
+                <tr>
+                  <th class="p-2.5 text-center w-10">#</th>
+                  <th class="p-2.5">Toko</th>
+                  <th class="p-2.5 text-center">Kanal</th>
+                  <th class="p-2.5 text-center">Week</th>
+                  <th class="p-2.5 text-right">Total Konten</th>
+                  <th class="p-2.5">Konten Terbanyak</th>
+                  <th class="p-2.5">Konten Terendah</th>
+                  <th class="p-2.5">Rincian Format</th>
+                </tr>
+              </thead>
+              <tbody id="contentRankingTableBody" class="divide-y divide-slate-100">
+                <tr><td colspan="8" class="p-4 text-center text-slate-400">Memuat data...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
       </div>
 
       <!-- Detail Tab 3: Interaksi & Komunitas -->
@@ -1235,6 +1272,7 @@
       document.getElementById("detSubTtSeries").textContent = subTtSeries.toLocaleString("id-ID");
       document.getElementById("detSubSocialLive").textContent = subSocialLive.toLocaleString("id-ID");
       document.getElementById("detSubWaGroup").textContent = subWaGroup.toLocaleString("id-ID");
+      if (typeof renderContentRankingTable === "function") renderContentRankingTable(rows);
 
       const pieItems = [
         { label: "Postingan / Broadcast", value: vFeed, top: "#F43F5E", side: "#9F1239", badge: "bg-rose-50 border-rose-200 text-rose-700", dot: "#F43F5E" },
@@ -2892,12 +2930,23 @@ Balas HANYA JSON valid (tanpa markdown) dengan key persis seperti berikut:
            { text: "TikTok", options: { bold: true, align: "center", fill: { color: "E2E8F0" } } },
            { text: "WA", options: { bold: true, align: "center", fill: { color: "E2E8F0" } } }]
         ];
-        const targetWk = document.getElementById("filterWeek").value;
-        STORES_SUMATERA_2.forEach(st => {
-          const sReps = targetWk
-            ? allReports.filter(r => r.loc === st.loc && r.week === targetWk)
-            : currentData.filter(r => r.loc === st.loc);
-          const mk = (p) => ({ text: sReps.some(r => r.platform === p) ? "✓" : "-", options: { align: "center", color: sReps.some(r => r.platform === p) ? "059669" : "94A3B8", bold: true } });
+        const storesForHeat = (user && user.role === "admin")
+          ? STORES_SUMATERA_2
+          : STORES_SUMATERA_2.filter(s => user && s.loc === user.loc);
+        storesForHeat.forEach(st => {
+          const sReps = currentData.filter(r => r.loc === st.loc);
+          const mk = (p) => {
+            const has = sReps.some(r => r.platform === p);
+            return {
+              text: has ? "✓" : "•",
+              options: {
+                align: "center",
+                color: has ? "059669" : "94A3B8",
+                bold: true,
+                fill: { color: has ? "FFFFFF" : "F1F5F9" }
+              }
+            };
+          };
           heatRows.push([st.loc, st.name, mk("IG"), mk("TIKTOK"), mk("WA")]);
         });
         sOver.addText("Status Input Media Sosial (11 Toko)", { x: 6.8, y: 4.78, w: 6.1, h: 0.24, fontSize: 10, bold: true, color: DARK });
@@ -3093,6 +3142,101 @@ Balas HANYA JSON valid (tanpa markdown) dengan key persis seperti berikut:
           btn.textContent = origText;
         }
       }
+    }
+
+
+    function renderContentRankingTable(rows) {
+      const tbody = document.getElementById("contentRankingTableBody");
+      if (!tbody) return;
+      const list = Array.isArray(rows) ? rows : [];
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="8" class="p-4 text-center text-slate-400">Tidak ada data laporan untuk filter yang dipilih.</td></tr>`;
+        return;
+      }
+
+      const fmtNum = (n) => Number(n || 0).toLocaleString("id-ID");
+      const pickVal = (cd, key, fb) => {
+        if (cd[key] !== undefined && cd[key] !== null && cd[key] !== "") return Number(cd[key] || 0);
+        return Number(cd[fb] || 0);
+      };
+
+      const mapped = list.map(r => {
+        const cd = r.contentDistribution || {};
+        let formats = [];
+        if (r.platform === "IG") {
+          formats = [
+            { name: "IG Post", val: pickVal(cd, "igPost", "feed") },
+            { name: "IG Stories", val: pickVal(cd, "igStory", "story") },
+            { name: "IG Reels", val: pickVal(cd, "igReels", "reels") },
+            { name: "IG Live", val: pickVal(cd, "socialLive", "live") }
+          ];
+        } else if (r.platform === "TIKTOK") {
+          formats = [
+            { name: "TikTok Video", val: pickVal(cd, "ttVideo", "feed") },
+            { name: "TikTok Stories", val: pickVal(cd, "ttStory", "story") },
+            { name: "TikTok Series", val: pickVal(cd, "ttSeries", "reels") },
+            { name: "TikTok Live", val: pickVal(cd, "socialLive", "live") }
+          ];
+        } else {
+          formats = [
+            { name: "WA Group", val: pickVal(cd, "waGroup", "live") }
+          ];
+        }
+
+        const total = formats.reduce((a, b) => a + b.val, 0);
+        const sortedFmt = [...formats].sort((a, b) => b.val - a.val);
+        const top = sortedFmt[0] || { name: "-", val: 0 };
+        const low = sortedFmt[sortedFmt.length - 1] || { name: "-", val: 0 };
+
+        return {
+          loc: r.loc || "",
+          storeName: r.storeName || "",
+          platform: r.platform || "",
+          week: r.week || "-",
+          total,
+          top,
+          low,
+          formats: sortedFmt
+        };
+      });
+
+      const sortMode = document.getElementById("contentRankSort")?.value || "desc";
+      if (sortMode === "asc") {
+        mapped.sort((a, b) => a.total - b.total || a.loc.localeCompare(b.loc));
+      } else if (sortMode === "store") {
+        mapped.sort((a, b) => a.loc.localeCompare(b.loc) || a.platform.localeCompare(b.platform) || b.week.localeCompare(a.week));
+      } else {
+        mapped.sort((a, b) => b.total - a.total || a.loc.localeCompare(b.loc));
+      }
+
+      const platBadge = (p) => {
+        if (p === "IG") return `<span class="px-2 py-0.5 rounded-full bg-pink-100 text-pink-700 font-bold text-[10px]">IG</span>`;
+        if (p === "TIKTOK") return `<span class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-800 font-bold text-[10px]">TikTok</span>`;
+        return `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-bold text-[10px]">WA</span>`;
+      };
+
+      tbody.innerHTML = mapped.map((m, idx) => {
+        const topHtml = m.total > 0
+          ? `<span class="font-bold text-emerald-700">${m.top.name}</span> <span class="text-slate-500">(${fmtNum(m.top.val)})</span>`
+          : `<span class="text-slate-400">-</span>`;
+        const lowHtml = m.formats.length > 1 && m.total > 0
+          ? `<span class="font-bold text-rose-600">${m.low.name}</span> <span class="text-slate-500">(${fmtNum(m.low.val)})</span>`
+          : `<span class="text-slate-400">-</span>`;
+        const detailHtml = m.formats.map(f => `<span class="inline-block mr-2 text-slate-600"><strong class="text-slate-800">${f.name}:</strong> ${fmtNum(f.val)}</span>`).join("");
+
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="p-2.5 text-center font-bold text-slate-400">${idx + 1}</td>
+            <td class="p-2.5 font-bold text-slate-800 whitespace-nowrap">${m.loc} — ${m.storeName}</td>
+            <td class="p-2.5 text-center">${platBadge(m.platform)}</td>
+            <td class="p-2.5 text-center font-semibold text-slate-600 whitespace-nowrap">${m.week}</td>
+            <td class="p-2.5 text-right font-extrabold text-slate-900">${fmtNum(m.total)}</td>
+            <td class="p-2.5 whitespace-nowrap">${topHtml}</td>
+            <td class="p-2.5 whitespace-nowrap">${lowHtml}</td>
+            <td class="p-2.5 text-[10px] leading-relaxed min-w-[260px]">${detailHtml}</td>
+          </tr>
+        `;
+      }).join("");
     }
 
     loadReports();
